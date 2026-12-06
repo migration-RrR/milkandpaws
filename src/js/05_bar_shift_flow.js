@@ -71,7 +71,7 @@ var HINTS = {
   cinnamon: 'Корица: каждое нажатие — одна щепотка. Сыпь ровно столько, сколько просят.',
   honey: 'Мёд: держи 🍯, капли идут по одной. Отпусти, когда набралось нужное число.'
 };
-function zoneOf(m){ var z = MODS[m].zone, w = .03 * game.upg.steamer; return [Math.max(.02, z[0] - w), Math.min(.98, z[1] + w)]; }
+function zoneOf(m){ if(game.glass.boss && game.glass.bz) return game.glass.bz; var z = MODS[m].zone, w = .03 * game.upg.steamer; return [Math.max(.02, z[0] - w), Math.min(.98, z[1] + w)]; }
 function fxDrop(x, y, col, n, vy){ for(var i = 0; i < n; i++) game.particles.push({x: x + (Math.random() - .5) * 8, y: y, vx: (Math.random() - .5) * 14, vy: vy, col: col, t: .5 + Math.random() * .3, sz: 1.5 + Math.random() * 1.5}); }
 function ingAvail(){
   var g = game.glass;
@@ -84,7 +84,7 @@ function updateTray(show){
   trayEl.style.display = vis ? 'grid' : 'none';
   if(!vis) return;
   for(var m in ingB){
-    var M = MODS[m], b = ingB[m], av = M.kind === 'temp' ? game.upg.temp > 0 : game.upg.spice > 0;
+    var M = MODS[m], b = ingB[m], av = M.kind === 'temp' ? (game.upg.temp > 0 || game.boss) : game.upg.spice > 0;
     b.style.display = av ? 'block' : 'none';
     var st = game.stock[m] || 0, want = g.mods.indexOf(m) >= 0;
     b.className = 'ing' + (want ? ' want' : '') + (want && g.modDone[m] ? ' done' : '') + (M.kind === 'dose' && st <= 0 ? ' empty' : '') + ((g.heat === m || (m === 'honey' && g.honeyHold)) ? ' on' : '');
@@ -94,7 +94,7 @@ function updateTray(show){
 function ingDown(m){
   if(!ingAvail()) return;
   var g = game.glass, M = MODS[m]; au();
-  if(g.mods.indexOf(m) < 0 && !g.wrong[m]){ g.wrong[m] = 1; g.extra = true; addFloat(game.active.x, 245, 'Это не заказывали!', '#e06060'); }
+  if(g.mods.indexOf(m) < 0 && !g.wrong[m] && !(g.boss && M.kind === 'temp')){ g.wrong[m] = 1; g.extra = true; addFloat(game.active.x, 245, 'Это не заказывали!', '#e06060'); }
   if(!game.ach['hint_' + m]){ game.ach['hint_' + m] = 1; showEvent(HINTS[m]); }
   if(M.kind === 'temp'){ g.heat = m; tone(m === 'cold' ? 520 : 380, .08, 'triangle', .04); }
   else{
@@ -153,7 +153,7 @@ function modUpdate(dt){
   if(g.shakeT > 0) g.shakeT -= dt;
   if(g.heat){
     var dir = g.heat === 'warm' ? 1 : -1;
-    g.temp = Math.max(0, Math.min(1, g.temp + dir * .22 * dt));
+    g.temp = Math.max(0, Math.min(1, g.temp + dir * (g.boss ? BOSS_CFG.heatSpeed : .22) * dt));
     if(Math.random() < .5) fxDrop(g.x + (Math.random() - .5) * 20, g.y - 28, g.heat === 'warm' ? 'rgba(255,255,255,.75)' : '#bfe8ff', 1, g.heat === 'warm' ? -40 : 8);
     if(g.temp >= 1 || g.temp <= 0) ingUp(g.heat);
   }
@@ -167,13 +167,14 @@ function drawModFx(g){
   var t = game.time, tm = null, i, k;
   (g.mods || []).forEach(function(m){ if(MODS[m].kind === 'temp') tm = m; });
   if(tm || g.heat){
-    var gx = g.x - 42, gy = 392, gh = 56;
+    var gx = (g.boss ? GX : g.x) - 42, gy = g.boss ? 352 : 392, gh = g.boss ? 104 : 56;
     ctx.fillStyle = 'rgba(20,12,6,.75)'; rr(gx - 7, gy - 6, 14, gh + 22, 6); ctx.fill();
     ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 1.5; rr(gx - 7, gy - 6, 14, gh + 22, 6); ctx.stroke();
     ctx.fillStyle = '#0e0804'; rr(gx - 3, gy, 6, gh, 3); ctx.fill();
     if(tm){
       var z = zoneOf(tm), zy0 = gy + gh * (1 - z[1]), zy1 = gy + gh * (1 - z[0]);
       ctx.fillStyle = 'rgba(120,230,120,' + (.45 + .2 * Math.sin(t * 6)) + ')'; ctx.fillRect(gx - 6, zy0, 12, zy1 - zy0);
+      if(g.boss){ ctx.fillStyle = 'rgba(160,255,160,' + (.7 + .3 * Math.sin(t * 9)) + ')'; ctx.fillRect(gx - 9, (zy0 + zy1) / 2 - .75, 18, 1.5); }
       ctx.fillStyle = '#9be09b'; ctx.fillRect(gx - 8, zy0, 3, 1); ctx.fillRect(gx - 8, zy1, 3, 1); ctx.fillRect(gx + 5, zy0, 3, 1); ctx.fillRect(gx + 5, zy1, 3, 1);
     }
     var tp = Math.max(0, Math.min(1, g.temp)), col = tp > .5 ? 'rgb(' + Math.round(220 + 30*(tp-.5)*2) + ',' + Math.round(110 - 50*(tp-.5)*2) + ',60)' : 'rgb(' + Math.round(70 + 100*tp*2) + ',' + Math.round(160 + 20*tp*2) + ',232)';
@@ -215,6 +216,7 @@ function resetGlass(){
   g.placed = false; g.x = GX; g.y = GY; g.sc = 1; g.level = 0; g.pouring = false; g.inertia = 0; g.used = false;
   g.serving = false; g.settle = 0; g.sp = 0; g.orderType = 'normal'; g.foam = 0; g.whipping = false;
   g.needsDoc = false; g.docVerified = false; g.docData = null; g.needsSnack = null; g.snackGiven = false; g.pressure = 0; g.taste = null; g.mods = []; g.modDone = {}; g.modWait = 14; g.need = {}; g.dose = {}; g.modQ = {}; g.temp = .5; g.heat = null; g.honeyHold = false; g.honeyT = 0; g.modIdle = 0; g.doseM = null; g.extra = false; g.wrong = {}; g.mtaste = null; g.shakeT = 0;
+  g.boss = false; g.bz = null; g.off = 0; g.rs = 'idle'; g.tgoal = null;
 }
 
 function showEvent(txt){
@@ -243,6 +245,7 @@ function startShift(){
   (function(){ var c0 = (game.tutDone && game.clock != null) ? game.clock : (8 * 60 + 30); c0 = Math.max(8 * 60, Math.min(c0, 19 * 60)); game.clock = c0; game.shiftC0 = c0; BAR_CLK = ''; })();
   game.vip = !!game.tutDone && ((game.shiftNo || 0) + 1) % VIP_EVERY === 0; game.vipServed = 0; game.vipSpawned = false; game.vipSave = null;
   game.crit = false; game.critSpawned = false; game.critScores = []; game.critPlan = []; if(!game.vip && game.tutDone && critDue()) game.crit = true;
+  game.boss = false; game.bossDone = false; game.bossStage = 0; game.bossSpawned = false; game.bossRes = null; game.bossRetry = 0;
   st.serve = 0; st.happy = 0; st.perf = 0; st.tips = 0; st.acc = 0; st.err = 0; st.m0 = game.money; st.earn = 0; st.spent = 0; st.fines = 0; st.bc = 0;
   game.cats = []; game.active = null; game.dlg = null; dlgEl.style.display = 'none'; passEl.style.display = 'none'; game.closing = null; game.closedOK = false;
   game.served = 0; game.spawned = 0; game.nextT = .5; game.spawnT = 1.0; game.priceMult = 1; game.canShift = 0; game.police = null;
@@ -390,6 +393,7 @@ function stopWhip(){
 
 function serve(){
   var g = game.glass, c = game.active; if(!c || g.serving) return;
+  if(c.boss){ bossJudge(c, g); return; }
   g.level = Math.max(g.level, .02); g.serving = true; g.sp = 0; c.state = 'reacting';
   var tolBonus = game.upg.nozzle * .014;
   var totalLv = g.level + (g.orderType === 'foam' ? g.foam*.5 : 0);
@@ -485,6 +489,7 @@ function barClockTick(dt){
 
 function afterServe(){
   var g = game.glass, c = game.active; if(!c) return;
+  if(c.boss && !c.bossOK){ bossReject(c, g); return; }
   c.cup = c.cup0 = g.level; c.cupFoam = g.foam; c.state = 'drinking'; c.cyc = 0; c.lift = 0; c.tilt = 0; c.bub = c.d.r[c.res]; c.bt = 4.2;
   c.react = 2.6; c.rr = c.res;
   if(c.res === 0){ c.purr = 2; sPurr(); }
@@ -496,6 +501,7 @@ function leave(c, angry){
   if(angry){ game.combo = 0; addFloat(c.x, 230, 'Ушёл не дождавшись...', '#e06060'); topBar();  }
   c.state = 'leaving'; c.out = c.x < W/2 ? -1 : 1; c.bub = angry ? 'Слишком долго...' : (c.bub || ''); c.bt = angry ? 1.5 : (c.bt || 0);
   if(c.tim){ c.bub = angry ? 'Возмутительное обслуживание. Я напишу об этом.' : critFarewell(); c.bt = 5; }
+  if(c.boss){ c.bub = 'Спасибо, бармен! Спокойной ночи! Мур!'; c.bt = 3.5; }
   if(game.active === c){
     if(game.glass.placed && !game.glass.serving) game.cleanGlasses++;
     pourOff(); game.active = null; resetGlass();
@@ -524,6 +530,7 @@ function openDlg(c){ if(c.d.npc){ c.purr = 1.4; sPurr(); return; }
 
 dlgEl.addEventListener('click', function(e){
   var d = game.dlg; if(!d) return; au(); sClick();
+  if(d.boss){ bossDlgClick(e); return; }
   if(d.stage === 1){ closeDlg(); return; }
   var b = e.target.closest('button'); if(!b) return;
   var ch = (d.qq || d.c.d.q[d.idx])[1][parseInt(b.dataset.i, 10)], rl = rel(d.c.d.id);
@@ -550,7 +557,7 @@ var RATE = ['', 'Тяжёлая смена', 'Неплохо', 'Хорошая �
 function endShift(){
   game.phase = 'summary'; refresh();
   game.shiftNo = (game.shiftNo || 0) + 1;
-  if((game.vip || game.crit) && game.vipSave){ game.cleanGlasses = game.vipSave.c; game.dirtyGlasses = game.vipSave.d; game.milk = game.vipSave.m; game.vipSave = null; }
+  if((game.vip || game.crit || game.boss) && game.vipSave){ game.cleanGlasses = game.vipSave.c; game.dirtyGlasses = game.vipSave.d; game.milk = game.vipSave.m; game.vipSave = null; }
   var s = game.st, e = game.money - s.m0, acc = s.serve ? Math.round(s.acc / s.serve * 100) : 0;
   var gr = 0; (game.goals || []).forEach(function(g){ if(goalDone(g, true)) gr += g.r; });
   var nb = (game.shift >= 3 && !game.vip && !game.crit) ? 25 : 0; if(nb){ game.money += nb; s.earn += nb; e += nb; }
@@ -577,7 +584,8 @@ function endShift(){
     ['Награда за цели', '+' + gr + ' ◈']
   ].concat(latePen ? [['Опоздание на работу (−10%)', '−' + latePen + ' ◈']] : []).concat(nb ? [['Ночная надбавка', '+' + nb + ' ◈']] : []).concat(game.closedOK ? [['Закрытие смены', '✔ стаканы · молоко · стойка']] : [])
     .concat(cvt ? [['Вердикт Тимона', '★'.repeat(cvt.stars) + '☆'.repeat(5 - cvt.stars)], ['Рецензия', cvt.fx.t + (game.review ? ': ' + critEffTxt(game.review) : '')], ['Бонус критика', '+' + cvt.cash + ' ◈']] : [])
-    .concat(revTxt ? [['Отзыв Тимона', revTxt]] : []);
+    .concat(revTxt ? [['Отзыв Тимона', revTxt]] : [])
+    .concat(game.bossRes ? [['🌙 Молька (ночной гость)', '+' + game.bossRes.pay + ' ◈ · попыток: ' + (game.bossRes.tries + 1)]] : []);
   var rowsHtml = '';
   for(var i=0; i<rows.length; i++){
     rowsHtml += '<div class="row"><span>' + rows[i][0] + '</span><b>' + rows[i][1] + '</b></div>';
@@ -598,7 +606,7 @@ function endShift(){
 
 /* ===== ЗАКРЫТИЕ СМЕНЫ: чистые стаканы, молоко от 50%, протереть стойку тряпкой ===== */
 var CLS = {key: ''};
-function closeOrEnd(){ if(game.vip || game.crit || !game.tutDone){ endShift(); return; } if(!game.closing) startClosing(); }
+function closeOrEnd(){ if(game.boss){ if(game.bossDone) endShift(); return; } if(game.vip || game.crit || !game.tutDone){ endShift(); return; } if(!game.closing) startClosing(); }
 function startClosing(){
   var st = [], n = 5 + Math.floor(Math.random() * 3), i;
   for(i = 0; i < n; i++) st.push({x: 34 + i * (280 / n) + Math.random() * 24, y: 378 + Math.random() * 74, r: 13 + Math.random() * 9, d: 1, k: Math.random()});
@@ -608,7 +616,9 @@ function startClosing(){
 function clsStatus(){ var c = game.closing; return {g: game.dirtyGlasses === 0 && !game.wash.active, m: game.milk >= .5 && !(game.pouringCan > 0), t: c.stains.every(function(x){ return x.d <= .04; })}; }
 function finishClosing(){
   if(!game.closing) return; var s = clsStatus(); if(!(s.g && s.m && s.t)) return; au();
-  game.closing = null; game.closedOK = true; $('cls').style.display = 'none'; tone(660, .1, 'triangle'); setTimeout(function(){ tone(990, .14, 'triangle'); }, 110); endShift();
+  game.closing = null; game.closedOK = true; $('cls').style.display = 'none'; tone(660, .1, 'triangle'); setTimeout(function(){ tone(990, .14, 'triangle'); }, 110);
+  if(bossDue()){ bossBegin(); return; }
+  endShift();
 }
 function clsSync(){
   var p = $('cls'); if(!p) return; var c = game.closing;
@@ -770,18 +780,18 @@ function renderBook(){
   var html = '<div class="box"><div class="tabs"><button class="tb' + (bookTab === 'cats' ? ' on' : '') + '" data-t="cats">ГОСТИ</button>' +
     '<button class="tb' + (bookTab === 'vip' ? ' on' : '') + '" data-t="vip">ОСОБЫЕ</button>' + '<button class="tb' + (bookTab === 'ach' ? ' on' : '') + '" data-t="ach">ДОСТИЖЕНИЯ ' + got + '/' + ACH.length + '</button></div>';
   if(bookTab === 'vip'){
-    VIPS.concat([TIMON]).forEach(function(d){
+    VIPS.concat([TIMON, MOLKA]).forEach(function(d){
       var rl = rel(d.id), v = rl.visits > 0;
       html += '<div class="cdet" style="margin-bottom:.8em"><canvas class="vpc" width="110" height="120" data-id="' + d.id + '"></canvas><div class="cinfo"><b class="cn">' + (v ? d.n : '???') + '</b><br>' +
         (v ? 'Визитов: ' + rl.visits + '<br>Статус: встречен ✔' : 'Ещё не приходил<br>Статус: не встречен') +
-        '<div style="font-size:.85em;margin-top:.4em">' + (v ? DESC[d.id] : (d.crit ? 'Заглядывает без предупреждения.' : 'Приходят раз в 5 смен.')) + '</div></div></div>';
+        '<div style="font-size:.85em;margin-top:.4em">' + (v ? DESC[d.id] : (d.boss ? 'Приходит ночью, когда бар уже закрыт.' : (d.crit ? 'Заглядывает без предупреждения.' : 'Приходят раз в 5 смен.'))) + '</div></div></div>';
     });
-    html += '<div class="cdesc">📝 Тимон оценивает каждый стакан. Хороший отзыв поднимает оплату на несколько смен, плохой снижает.' + (game.review ? ' Сейчас: ' + critEffTxt(game.review) + '.' : '') + '</div><div class="cdesc">🎁 Награда за визит: +60 ◈ и рамка с фото Мии и Мао на стене бара' + (game.ach && game.ach.vipframe ? ' (получена)' : '') + '.</div>' +
+    html += '<div class="cdesc">📝 Тимон оценивает каждый стакан. Хороший отзыв поднимает оплату на несколько смен, плохой снижает.' + (game.review ? ' Сейчас: ' + critEffTxt(game.review) + '.' : '') + '</div><div class="cdesc">🌙 Молька приходит после закрытия смены, торгуется и платит вдвое, но налить ей очень непросто. Пока не получит свой заказ, не уйдёт.</div><div class="cdesc">🎁 Награда за визит: +60 ◈ и рамка с фото Мии и Мао на стене бара' + (game.ach && game.ach.vipframe ? ' (получена)' : '') + '.</div>' +
       '<button class="bt p" data-act="close" style="margin:.6em auto 0;display:block">ЗАКРЫТЬ</button></div>';
     bookEl.innerHTML = html;
     var vc = bookEl.querySelectorAll('canvas.vpc');
     for(var vi = 0; vi < vc.length; vi++){
-      var vd = VIPS.concat([TIMON]).filter(function(x){ return x.id === vc[vi].getAttribute('data-id'); })[0];
+      var vd = VIPS.concat([TIMON, MOLKA]).filter(function(x){ return x.id === vc[vi].getAttribute('data-id'); })[0];
       drawPortrait(vc[vi], vd, !(rel(vd.id).visits > 0));
     }
     return;

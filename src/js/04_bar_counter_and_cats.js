@@ -237,8 +237,8 @@ function barK(d, bad){
     es = {rx: es.rx, ry: es.ry, pw: es.rx - 1, ph: es.ry - 1.2, rot: 0, hs: 1, lid: 0, lash: 0};
   }
   return {f: d.f, l: d.l, d: d.d, o: '#e5a055', cl: d.c, cd: d.cd, eye: d.eye, a: d.a, ac: d.ac, vp: d.vip ? p : '',
-    p: d.vip ? 'striped' : p, nocl: !!d.vip, ep: ep, es: es,
-    earc: p === 'points' ? [d.d, d.d] : null, tt: p === 'points' ? d.d : null};
+    p: d.vip ? 'striped' : p, nocl: !!d.vip || !!d.boss, ep: ep, es: es,
+    earc: p === 'points' ? [d.d, d.d] : (p === 'moly' ? [d.d, d.f] : null), tt: (p === 'points' || p === 'moly') ? d.d : null};
 }
 function barCatFig(k, t, ph, o){
   var OL = 'rgba(18,9,4,.75)', sw = Math.sin(t * 1.8 + ph) * 5, bob = Math.sin(t * 2.2 + ph) * .6, ext = o.ext || 0;
@@ -254,6 +254,7 @@ function barCatFig(k, t, ph, o){
   if(k.p === 'calico'){ ctx.save(); fatPath(FW, FB, by, 28 + ext, 12); ctx.clip(); ctx.fillStyle = k.d; ctx.fillRect(-FW, by - 2, 18, 14); ctx.fillStyle = k.o; ctx.beginPath(); ctx.ellipse(11, by + 20 + ext * .5, 10, 8, 0, 0, 7); ctx.fill(); ctx.restore(); }
   if(k.p === 'tuxedo'){ ctx.fillStyle = k.l; rr(-8, by + 6, 16, 20 + ext, 8); ctx.fill(); }
   if(k.p === 'striped'){ ctx.fillStyle = k.d; ctx.globalAlpha = .7; for(var i = 0; i < 3 + (ext > 12 ? 2 : 0); i++){ ctx.fillRect(-FW, by + 6 + i * 7, 4, 2.2); ctx.fillRect(FW - 4, by + 6 + i * 7, 4, 2.2); } ctx.globalAlpha = 1; }
+  if(k.p === 'moly'){ ctx.save(); fatPath(FW, FB, by, 28 + ext, 12); ctx.clip(); ctx.fillStyle = k.d; ctx.beginPath(); ctx.ellipse(-8, by + 9, 7, 6, -.3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(10, by + 17 + ext * .4, 8, 7, .3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(-5, by + 25 + ext * .5, 6, 5, 0, 0, 7); ctx.fill(); ctx.restore(); }
   if(k.vp){ ctx.fillStyle = k.vp === 'mia' ? k.l : 'rgba(190,186,180,.4)'; ctx.beginPath(); ctx.ellipse(0, by + 14 + ext * .4, 11, 12 + ext * .4, 0, 0, 7); ctx.fill(); }
   if(!k.nocl) npcDress(k, by, ext, FW, FB);
   // шарф / галстук
@@ -267,6 +268,7 @@ function barCatFig(k, t, ph, o){
   var g = ctx.createLinearGradient(0, hy - hh / 2, 0, hy + hh / 2); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(0,0,0,.14)'); ctx.fillStyle = g; ctx.fill();
   ctx.save(); rr(hx - hw / 2, hy - hh / 2, hw, hh, 15); ctx.clip();
   if(k.p === 'points'){ ctx.globalAlpha = .8; ctx.fillStyle = k.d; ctx.beginPath(); ctx.ellipse(fx, hy + 3, 12, 10, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  if(k.p === 'moly'){ ctx.fillStyle = k.d; ctx.beginPath(); ctx.ellipse(hx - 12, hy - 7, 9, 8.5, -.35, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(hx + 15, hy + 5, 4.5, 4, 0, 0, 7); ctx.fill(); }
   if(k.p === 'tuxedo'){ ctx.fillStyle = k.l; ctx.beginPath(); ctx.ellipse(fx, hy + 8, 9, 6.5, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(fx, hy - 8); ctx.lineTo(fx - 3, hy + 3); ctx.lineTo(fx + 3, hy + 3); ctx.fill(); }
   else{ ctx.globalAlpha = .6; ctx.fillStyle = k.l; ctx.beginPath(); ctx.ellipse(fx, hy + 8, 9, 6, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   if(k.p === 'striped'){ ctx.fillStyle = k.d; ctx.globalAlpha = .7; ctx.fillRect(hx - 1, hy - 15, 2, 6); ctx.fillRect(hx - 5, hy - 15, 2, 4); ctx.fillRect(hx + 3, hy - 15, 2, 4); ctx.fillRect(hx - 19, hy - 1, 5, 1.6); ctx.fillRect(hx + 14, hy - 1, 5, 1.6); ctx.globalAlpha = 1; }
@@ -328,7 +330,7 @@ function drawCat(c, overrideCtx, ox, oy, scMult){
     X.restore();
   }finally{ ctx = sv; }
 
-  if(!ox && (c.state === 'waiting' || c.state === 'active')){
+  if(!ox && !c.boss && (c.state === 'waiting' || c.state === 'active')){
     var pw = 48, px = x - pw/2, py = hy - 32;
     X.fillStyle = 'rgba(10,7,5,.8)'; X.beginPath(); X.roundRect(px - 2, py - 2, pw + 4, 8, 3); X.fill();
     X.fillStyle = c.pat > .5 ? '#78c878' : (c.pat > .25 ? '#e0a040' : '#e06060');
@@ -343,6 +345,11 @@ function drawCat(c, overrideCtx, ox, oy, scMult){
     X.font = 'bold 10px "Courier New",monospace'; X.textAlign = 'center'; X.textBaseline = 'middle';
     X.fillStyle = 'rgba(10,7,5,.8)'; X.fillRect(x - 32, hy + hh + 6, 64, 13);
     X.fillStyle = '#ffd870'; X.fillText('📝 КРИТИК', x, hy + hh + 12.5);
+  }
+  if(!ox && c.boss && c.state !== 'leaving'){
+    X.font = 'bold 10px "Courier New",monospace'; X.textAlign = 'center'; X.textBaseline = 'middle';
+    X.fillStyle = 'rgba(10,7,5,.8)'; X.fillRect(x - 40, hy + hh + 6, 80, 13);
+    X.fillStyle = '#ffd870'; X.fillText('🌙 МОЛЬКА', x, hy + hh + 12.5);
   }
 }
 
@@ -621,7 +628,7 @@ function hands(c){
   var gx = x, gy = 348;
   if(has){ gx = x; gy = 348 + (q.hy + q.hh*.8 - 348)*c.lift; }
   var sy = q.by + 26*s, shx = 24*s, hxs = has ? [gx - 14, gx + 14] : [x - 26*s, x + 26*s], hy = has ? gy + 4 : 344;
-  var pc = d.p === 'points' ? d.d : d.f, slc = d.vip ? d.f : (d.c || d.f);
+  var pc = d.p === 'points' ? d.d : d.f, slc = (d.vip || d.boss) ? d.f : (d.c || d.f);
   ctx.lineCap = 'round';
   [-1, 1].forEach(function(m, i){
     var ax = x + m*shx, ex = ax + (hxs[i] - ax)*.5, ey2 = sy + (hy - sy)*.5;
@@ -835,9 +842,11 @@ function render(){
         shakeX = 0; shakeY = 0; tilt = 0;
       }
       glass(g.x + shakeX, g.y + shakeY, 34*g.sc, 50*g.sc, g.level, tilt, showTg, g.foam, g.orderType === 'aged', {honey: (g.dose && g.dose.honey) || 0, cin: (g.dose && g.dose.cinnamon) || 0, temp: g.temp == null ? .5 : g.temp});
+      if(game.boss) bossGlassFx(g);
     }
     if(g.placed && (g.pouring || g.inertia > 0)){
       var sy = g.y + 25*g.sc - 50*g.sc*(g.level + g.foam);
+      if(game.boss && bossAway(g)) sy = 462;
       if(sy > NY + 3){
         var w = g.pouring ? 4 : 2;
         ctx.fillStyle = g.orderType === 'aged' ? '#f5dfb4' : '#f5ecd8'; ctx.fillRect(NX - w/2, NY + 3, w, sy - NY - 3);
@@ -1001,10 +1010,11 @@ function updateHud(){
   }else if(game.cleanGlasses <= 0){
     hint = game.dirtyGlasses > 0 ? 'Чистых стаканов нет — помой их на кухне ▶' : 'Стаканов не осталось — купи на складе ◀';
   }
+  if(game.boss && v === 0 && g.boss && a && a.state === 'active' && !g.serving && g.placed) hint = (g.rs === 'warn' || g.rs === 'run') ? 'Стакан убегает! Тапни по нему, чтобы вернуть' : 'Молоко до черты (она прыгает!), температура строго в зелёную полоску';
   var ord = (a && a.state === 'active' && !g.serving) ?
     (g.orderType === 'aged' ? 'Выдержанное 18+' : (g.orderType === 'foam' ? 'Молоко с пенкой' : 'Молоко')) + ' до ' + Math.round(g.target*100) + '%' +
     (g.needsSnack ? ' + ' + (g.needsSnack === 'fish' ? 'рыбка' : 'печенье') : '') + (g.taste ? ' ♥' : '') + modTxt(g) : '';
-  var key = [v, milkP, game.cleanGlasses, game.dirtyGlasses, hint, game.served, ord, game.st.bc, game.st.err, game.st.earn, game.st.happy, game.wash.active ? 1 : 0, NSHIFT, game.vip ? 1 : 0, game.crit ? 1 : 0].join('|');
+  var key = [v, milkP, game.cleanGlasses, game.dirtyGlasses, hint, game.served, ord, game.st.bc, game.st.err, game.st.earn, game.st.happy, game.wash.active ? 1 : 0, NSHIFT, game.vip ? 1 : 0, game.crit ? 1 : 0, game.boss ? 1 : 0].join('|');
   if(key === hudKey) return;
   hudKey = key;
   hudEl.style.display = 'flex';

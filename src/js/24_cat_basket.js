@@ -132,7 +132,7 @@ function update(dt){
   if(game.phase === 'cafe'){ updateCafe(dt); return; }
   if(game.phase === 'store'){ tamSync(); game.time += dt; if(evtT > 0){ evtT -= dt; if(evtT <= 0) $('evt').style.display = 'none'; } if(STO && STO.fade > 0) STO.fade = Math.max(0, STO.fade - 1.5 * dt); if(SM) smUpdate(dt); if(ML) mlUpdate(dt); return; }
   game.time += dt;
-  if((game.vip || game.crit) && game.phase === 'play'){ game.milk = 1; game.cleanGlasses = game.glassTotal; game.dirtyGlasses = 0; }
+  if((game.vip || game.crit || game.boss) && game.phase === 'play'){ game.milk = 1; game.cleanGlasses = game.glassTotal; game.dirtyGlasses = 0; }
   if(evtT > 0){ evtT -= dt; if(evtT <= 0) $('evt').style.display = 'none'; }
   if(game.blackout > 0) game.blackout -= dt;
   if(game.jarT > 0) game.jarT -= dt;
@@ -185,11 +185,11 @@ function update(dt){
     if(c.react > 0) c.react -= dt;
     if(c.state === 'entering'){
       var dir = Math.sign(c.tx - c.x); c.x += dir * 150 * dt;
-      if((c.tx - c.x)*dir <= 0){ c.x = c.tx; c.state = 'waiting'; }
+      if((c.tx - c.x)*dir <= 0){ c.x = c.tx; c.state = c.boss ? 'bossidle' : 'waiting'; }
     }else if(c.state === 'leaving'){
       c.x += c.out * 115 * dt;
     }else if((c.state === 'waiting' || c.state === 'active') && !c.talk && !g.serving && passEl.style.display !== 'block'){
-      c.pat -= (c.vip ? VIP_PAT : patDrain / (c.state === 'active' ? cx0 : 1)) * dt;
+      c.pat -= (c.boss ? 0 : (c.vip ? VIP_PAT : patDrain / (c.state === 'active' ? cx0 : 1))) * dt;
       if(c.pat <= 0) leave(c, true);
     }else if((c.state === 'drinking' || c.state === 'sitting') && !c.talk){
       if(c.state === 'drinking'){
@@ -210,7 +210,7 @@ function update(dt){
           if(c.cup <= .005){
             c.cup = 0; c.cupFoam = 0;
             if((c.vip && game.vipServed < VIP_TOTAL) || (c.tim && game.critScores.length < game.critTotal)){ c.state = 'waiting'; c.pat = 1; c.sip = false; c.lift = 0; c.tilt = 0; c.bub = ''; c.bt = 0; }
-            else{ c.state = 'sitting'; c.sit = c.vip ? 1.0 : (c.tim ? 2.2 : 6 + Math.random()*6); if(!c.vip && !c.tim) game.dirtyGlasses++; }
+            else{ c.state = 'sitting'; c.sit = c.vip ? 1.0 : (c.tim ? 2.2 : (c.boss ? 3.5 : 6 + Math.random()*6)); if(!c.vip && !c.tim && !c.boss) game.dirtyGlasses++; }
           }
         }
       }else{
@@ -237,6 +237,7 @@ function update(dt){
     game.spawnT -= dt;
     if(game.vip){ if(!game.vipSpawned && game.spawnT <= 0) vipSpawn(); }
     else if(game.crit){ if(!game.critSpawned && game.spawnT <= 0) critSpawn(); }
+    else if(game.boss){ if(!game.bossSpawned && game.spawnT <= 0) bossSpawn(); }
     else if(game.spawned < NSHIFT && game.spawnT <= 0 && (game.tutDone || game.spawned < game.tutAllow)){
       game.spawnT = spawn() ? (game.rush ? 8.0 + Math.random()*3.0 : 13.0 + Math.random()*4.0) : 4.0;
     }
@@ -259,7 +260,7 @@ function update(dt){
   }
 
   if(g.pouring){
-    var dm = Math.min(game.milk, pourSpeed * dt);
+    var dm = Math.min(game.milk, pourSpeed * dt); if(game.boss && bossAway(g)) dm = 0;
     g.level = Math.min(1, g.level + dm);
     game.milk = Math.max(0, game.milk - dm * 0.24 / (1 + game.upg.barrel * .3));
     if(pn && ac){ pn.frequency.setValueAtTime(135 + g.level * 190, ac.currentTime); }
@@ -268,10 +269,11 @@ function update(dt){
   }
   if(g.inertia > 0){
     g.inertia -= dt;
-    g.level = Math.min(1, g.level + pourSpeed * .62 * dt);
+    g.level = Math.min(1, g.level + ((game.boss && bossAway(g)) ? 0 : pourSpeed * .62 * dt));
     if(g.inertia <= 0){ g.inertia = 0; g.used = true; g.settle = g.orderType === 'foam' ? 1.6 : .42; }
   }
   if(g.whipping){ g.foam = Math.min(.25, g.foam + .22 * dt); if(g.foam >= .25) stopWhip(); }
+  bossTick(dt);
   modUpdate(dt);
   if(g.used && !g.serving && !g.whipping){
     if(g.settle > 0) g.settle -= dt;

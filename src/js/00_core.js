@@ -229,7 +229,7 @@ var MODS = {
 };
 var DW = {honey: ['капля', 'капли', 'капель'], cinnamon: ['щепотка', 'щепотки', 'щепоток']};
 function dWord(m, n){ var w = DW[m]; return n === 1 ? w[0] : (n < 5 ? w[1] : w[2]); }
-function modPending(g){ var a = g.mods || []; for(var i = 0; i < a.length; i++){ if(!g.modDone[a[i]]) return a[i]; } return null; }
+function modPending(g){ var a = g.mods || []; for(var i = 0; i < a.length; i++){ if(!g.modDone[a[i]] || (g.boss && MODS[a[i]].kind === 'temp' && g.modQ[a[i]] !== 0)) return a[i]; } return null; }
 function modTxt(g){ return (g.mods && g.mods.length) ? ' + ' + g.mods.map(function(m){ var M = MODS[m]; return M.ic + M.n + (g.need && g.need[m] ? ' ×' + g.need[m] : '') + (g.modDone[m] ? '✔' : ''); }).join(', ') : ''; }
 function PAY(b){ return [b+5, b+1, b-3, b-7, b-10]; }
 var SLOTS = [62, 162, 240], NSHIFT = 8, SN = ['Утро', 'Полдень', 'Вечер', 'Ночь'];
@@ -238,6 +238,7 @@ var game = {
   combo: 0, bestCombo: 0, blackout: 0, heavyRain: false, priceMult: 1, rush: false, evtKind: 'calm',
   view: 0,
   shiftNo: 0, vip: false, vipServed: 0, vipSpawned: false, vipSave: null,
+  boss: false, bossDone: false, bossTries: 0, bossStage: 0, bossSpawned: false, bossRes: null, bossRetry: 0, bossLast: null,
   crit: false, critTotal: 0, critScores: [], critPlan: [], critSpawned: false, critLast: null, review: null, revApplied: false,
   dirtyGlasses: 0,
   cleanGlasses: 3,

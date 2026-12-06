@@ -113,7 +113,7 @@ var MTASTE = {
   pirate: {m: 'cinnamon', bonus: 5, say: ' Щепотку специй, юнга!', like: 'молоко с корицей'}
 };
 var STOCKP = {honey: 26, cinnamon: 20};
-function modAvailable(m){ var M = MODS[m]; return M.kind === 'temp' ? game.upg.temp > 0 : (game.upg.spice > 0 && (game.stock[m] || 0) >= 1); }
+function modAvailable(m){ var M = MODS[m]; return M.kind === 'temp' ? (game.upg.temp > 0 || game.boss) : (game.upg.spice > 0 && (game.stock[m] || 0) >= 1); }
 function addMod(g, m){
   if(g.mods.indexOf(m) >= 0) return '';
   var M = MODS[m], say = M.say;
@@ -136,7 +136,9 @@ var ACH = [
   {id: 'meetall', n: 'Все свои', d: 'Познакомиться со всеми котами', i: '🐱'},
   {id: 'petall', n: 'Гладильщик', d: 'Погладить каждого кота', i: '🐾'},
   {id: 'rich', n: 'Копилка', d: 'Накопить 300 ◈', i: '◈'},
-  {id: 'vip', n: 'Друзья Мии и Мао', d: 'Напоить Мию и Мао (10+ стаканов)', i: '⭐'}
+  {id: 'vip', n: 'Друзья Мии и Мао', d: 'Напоить Мию и Мао (10+ стаканов)', i: '⭐'},
+  {id: 'molka', n: 'Ночная клиентка', d: 'Налить заказ Мольке, которая пришла после закрытия', i: '🌙'},
+  {id: 'molka1', n: 'С первого раза', d: 'Угодить Мольке с первой попытки', i: '🥛'}
 ];
 function unlock(id){
   if(!game.ach) game.ach = {};
@@ -185,14 +187,14 @@ function steam(c){
 function save(){
   try{ chkAch(); }catch(e){}
   try{
-    var vs = ((game.vip || game.crit) && game.phase === 'play') ? game.vipSave : null;
+    var vs = ((game.vip || game.crit || game.boss) && game.phase === 'play') ? game.vipSave : null;
     localStorage.setItem(KEY, JSON.stringify({
       shiftNo: game.shiftNo,
       day: game.day, shift: game.shift, money: game.money, total: game.total,
       rel: game.rel, upg: game.upg, snd: game.snd, bestCombo: game.bestCombo,
       cleanGlasses: vs ? vs.c : game.cleanGlasses, dirtyGlasses: vs ? vs.d : game.dirtyGlasses, glassTotal: game.glassTotal,
       milk: vs ? vs.m : game.milk, milkBought: game.milkBought, ach: game.ach, tutDone: game.tutDone, stock: game.stock,
-      lights: game.lights, needs: game.needs, clock: game.clock, outfit: game.outfit, acc: game.acc, owned: game.owned, decor: game.decor, food: game.food, pantry: game.pantry, subUntil: game.subUntil, homeReady: game.homeReady, pendingHome: game.pendingHome, atHome: game.phase === 'home' || game.phase === 'exam' || game.phase === 'cut' || game.phase === 'cafe', lastEarn: game.lastEarn, movieT: game.movieT || 0, critLast: game.critLast, review: game.review, look: game.look, cat: game.cat, late: !!game.late, lic: game.lic, cafe: game.cafe, phone: kpSave(), fam: game.fam || null, ext: game.ext || null
+      lights: game.lights, needs: game.needs, clock: game.clock, outfit: game.outfit, acc: game.acc, owned: game.owned, decor: game.decor, food: game.food, pantry: game.pantry, subUntil: game.subUntil, homeReady: game.homeReady, pendingHome: game.pendingHome, atHome: game.phase === 'home' || game.phase === 'exam' || game.phase === 'cut' || game.phase === 'cafe', lastEarn: game.lastEarn, movieT: game.movieT || 0, critLast: game.critLast, bossLast: game.bossLast, review: game.review, look: game.look, cat: game.cat, late: !!game.late, lic: game.lic, cafe: game.cafe, phone: kpSave(), fam: game.fam || null, ext: game.ext || null
     }));
   }catch(e){}
 }
@@ -212,7 +214,7 @@ function load(){
     game.homeReady = d.homeReady != null ? d.homeReady : true; game.pendingHome = !!d.pendingHome; game.atHomeSaved = !!d.atHome; game.lastEarn = d.lastEarn || 0; game.movieT = d.movieT || 0;
     game.snd = Object.assign({sfx:.7, bgm:.45, muted:false}, d.snd || {});
     game.look = cleanLook(d.look); applyLook(); game.cat = tamClean(d.cat); game.late = !!d.late; game.lic = licClean(d.lic); game.cafe = cafeClean(d.cafe); game.fam = famClean(d.fam); game.ext = extClean(d.ext); kpLoad(d.phone);
-    game.bestCombo = d.bestCombo || 0; game.critLast = d.critLast != null ? d.critLast : null; game.review = d.review || null;
+    game.bestCombo = d.bestCombo || 0; game.critLast = d.critLast != null ? d.critLast : null; game.bossLast = d.bossLast != null ? d.bossLast : null; game.review = d.review || null;
     game.cleanGlasses = d.cleanGlasses != null ? d.cleanGlasses : 3;
     game.dirtyGlasses = d.dirtyGlasses || 0;
     game.glassTotal = Math.max(d.glassTotal || 3, game.cleanGlasses + game.dirtyGlasses);

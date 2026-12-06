@@ -17,12 +17,13 @@ function devRewindDays(day){
   if(!game.tutDone){ showEvent('Сначала заверши обучение'); return false; }
   var old = game.day || 1;
   // временное состояние смены: вернуть настоящие запасы, если шла особая смена
-  if((game.vip || game.crit) && game.vipSave){ game.cleanGlasses = game.vipSave.c; game.dirtyGlasses = game.vipSave.d; game.milk = game.vipSave.m; }
+  if((game.vip || game.crit || game.boss) && game.vipSave){ game.cleanGlasses = game.vipSave.c; game.dirtyGlasses = game.vipSave.d; game.milk = game.vipSave.m; }
   game.vipSave = null; pourOff(); resetGlass();
   game.cats = []; game.active = null; if(game.dlg) closeDlg(); dlgEl.style.display = 'none'; passEl.style.display = 'none';
   game.closing = null; game.closedOK = false;
   game.vip = false; game.vipServed = 0; game.vipSpawned = false;
   game.crit = false; game.critSpawned = false; game.critScores = []; game.critPlan = []; game.critTotal = 0;
+  game.boss = false; game.bossDone = false; game.bossStage = 0; game.bossSpawned = false; game.bossRes = null; game.bossRetry = 0;
   game.served = 0; game.spawned = 0; game.nextT = .5; game.spawnT = 1.0; game.priceMult = 1; game.canShift = 0; game.police = null;
   game.basket.taps = 0; game.basket.reward = 0; game.basket.t = 0;
   game.drag.active = false; game.drag.type = null; game.wash.active = false; game.wash.t = 0; game.kitchenStep = 0; game.view = 0;
@@ -82,6 +83,7 @@ function skipShift(){
   if(game.phase !== 'play'){ showEvent('Сначала начни смену'); return; }
   if(!game.tutDone){ showEvent('Сначала заверши обучение'); return; }
   if(game.vip){ showEvent('🌙 Особую смену пропустить нельзя'); return; }
+  if(game.boss){ showEvent('🌙 Молька ещё в баре'); return; }
   if(game.shift >= 3 && game.spawned >= NSHIFT - 1){ showEvent('Смена уже заканчивается…'); return; }
   game.forceNight = true;
   game.shift = 3;
@@ -129,6 +131,7 @@ function devMount(){
     '<button class="bt" id="dv2" style="margin:.2em;display:inline-block">+1000 ◈</button>' +
     '<button class="bt p" id="dv3" style="margin:.3em auto;display:block">⭐ ВЫЗВАТЬ МИЮ И МАО</button>' +
     '<button class="bt p" id="dv6" style="margin:.3em auto;display:block">📝 ПРИГЛАСИТЬ КРИТИКА</button>' +
+    '<button class="bt p" id="dv9" style="margin:.3em auto;display:block">🌙 ВЫЗВАТЬ МОЛЬКУ (БОСС)</button>' +
     '<button class="bt no" id="dv5" style="margin:.2em auto;display:block">🌙 ПРОПУСТИТЬ СМЕНУ (НОЧЬ)</button>' +
     '<button class="bt p" id="dv7" style="margin:.3em auto;display:block">🥧 РОДИТЕЛИ (ВОСКРЕСЕНЬЕ)</button>' +
     '<button class=\"bt p\" id=\"dv8\" style=\"margin:.3em auto;display:block\">🪪 СДАТЬ НА ПРАВА</button>' +
@@ -149,6 +152,7 @@ function devMount(){
   $('dv2').onclick = function(){ au(); game.money += 1000; tone(900, .1, 'triangle'); topBar(); save(); };
   $('dv3').onclick = function(){ au(); if(devSummon()){ optsEl.classList.add('hid'); refresh(); } };
   $('dv6').onclick = function(){ au(); if(devSummonCritic()){ optsEl.classList.add('hid'); refresh(); } };
+  $('dv9').onclick = function(){ au(); if(devSummonMolka()){ optsEl.classList.add('hid'); refresh(); } };
   $('dv5').onclick = function(){ au(); sClick(); skipShift(); };
   $('dv7').onclick = function(){ au(); sClick(); if(devGoParents()) optsEl.classList.add('hid'); };
   $('dv8').onclick = function(){ au(); sClick();

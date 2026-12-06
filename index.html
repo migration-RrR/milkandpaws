@@ -724,7 +724,7 @@ var MODS = {
 };
 var DW = {honey: ['капля', 'капли', 'капель'], cinnamon: ['щепотка', 'щепотки', 'щепоток']};
 function dWord(m, n){ var w = DW[m]; return n === 1 ? w[0] : (n < 5 ? w[1] : w[2]); }
-function modPending(g){ var a = g.mods || []; for(var i = 0; i < a.length; i++){ if(!g.modDone[a[i]]) return a[i]; } return null; }
+function modPending(g){ var a = g.mods || []; for(var i = 0; i < a.length; i++){ if(!g.modDone[a[i]] || (g.boss && MODS[a[i]].kind === 'temp' && g.modQ[a[i]] !== 0)) return a[i]; } return null; }
 function modTxt(g){ return (g.mods && g.mods.length) ? ' + ' + g.mods.map(function(m){ var M = MODS[m]; return M.ic + M.n + (g.need && g.need[m] ? ' ×' + g.need[m] : '') + (g.modDone[m] ? '✔' : ''); }).join(', ') : ''; }
 function PAY(b){ return [b+5, b+1, b-3, b-7, b-10]; }
 var SLOTS = [62, 162, 240], NSHIFT = 8, SN = ['Утро', 'Полдень', 'Вечер', 'Ночь'];
@@ -733,6 +733,7 @@ var game = {
   combo: 0, bestCombo: 0, blackout: 0, heavyRain: false, priceMult: 1, rush: false, evtKind: 'calm',
   view: 0,
   shiftNo: 0, vip: false, vipServed: 0, vipSpawned: false, vipSave: null,
+  boss: false, bossDone: false, bossTries: 0, bossStage: 0, bossSpawned: false, bossRes: null, bossRetry: 0, bossLast: null,
   crit: false, critTotal: 0, critScores: [], critPlan: [], critSpawned: false, critLast: null, review: null, revApplied: false,
   dirtyGlasses: 0,
   cleanGlasses: 3,
@@ -954,7 +955,7 @@ var MTASTE = {
   pirate: {m: 'cinnamon', bonus: 5, say: ' Щепотку специй, юнга!', like: 'молоко с корицей'}
 };
 var STOCKP = {honey: 26, cinnamon: 20};
-function modAvailable(m){ var M = MODS[m]; return M.kind === 'temp' ? game.upg.temp > 0 : (game.upg.spice > 0 && (game.stock[m] || 0) >= 1); }
+function modAvailable(m){ var M = MODS[m]; return M.kind === 'temp' ? (game.upg.temp > 0 || game.boss) : (game.upg.spice > 0 && (game.stock[m] || 0) >= 1); }
 function addMod(g, m){
   if(g.mods.indexOf(m) >= 0) return '';
   var M = MODS[m], say = M.say;
@@ -977,7 +978,9 @@ var ACH = [
   {id: 'meetall', n: 'Все свои', d: 'Познакомиться со всеми котами', i: '🐱'},
   {id: 'petall', n: 'Гладильщик', d: 'Погладить каждого кота', i: '🐾'},
   {id: 'rich', n: 'Копилка', d: 'Накопить 300 ◈', i: '◈'},
-  {id: 'vip', n: 'Друзья Мии и Мао', d: 'Напоить Мию и Мао (10+ стаканов)', i: '⭐'}
+  {id: 'vip', n: 'Друзья Мии и Мао', d: 'Напоить Мию и Мао (10+ стаканов)', i: '⭐'},
+  {id: 'molka', n: 'Ночная клиентка', d: 'Налить заказ Мольке, которая пришла после закрытия', i: '🌙'},
+  {id: 'molka1', n: 'С первого раза', d: 'Угодить Мольке с первой попытки', i: '🥛'}
 ];
 function unlock(id){
   if(!game.ach) game.ach = {};
@@ -1026,14 +1029,14 @@ function steam(c){
 function save(){
   try{ chkAch(); }catch(e){}
   try{
-    var vs = ((game.vip || game.crit) && game.phase === 'play') ? game.vipSave : null;
+    var vs = ((game.vip || game.crit || game.boss) && game.phase === 'play') ? game.vipSave : null;
     localStorage.setItem(KEY, JSON.stringify({
       shiftNo: game.shiftNo,
       day: game.day, shift: game.shift, money: game.money, total: game.total,
       rel: game.rel, upg: game.upg, snd: game.snd, bestCombo: game.bestCombo,
       cleanGlasses: vs ? vs.c : game.cleanGlasses, dirtyGlasses: vs ? vs.d : game.dirtyGlasses, glassTotal: game.glassTotal,
       milk: vs ? vs.m : game.milk, milkBought: game.milkBought, ach: game.ach, tutDone: game.tutDone, stock: game.stock,
-      lights: game.lights, needs: game.needs, clock: game.clock, outfit: game.outfit, acc: game.acc, owned: game.owned, decor: game.decor, food: game.food, pantry: game.pantry, subUntil: game.subUntil, homeReady: game.homeReady, pendingHome: game.pendingHome, atHome: game.phase === 'home' || game.phase === 'exam' || game.phase === 'cut' || game.phase === 'cafe', lastEarn: game.lastEarn, movieT: game.movieT || 0, critLast: game.critLast, review: game.review, look: game.look, cat: game.cat, late: !!game.late, lic: game.lic, cafe: game.cafe, phone: kpSave(), fam: game.fam || null, ext: game.ext || null
+      lights: game.lights, needs: game.needs, clock: game.clock, outfit: game.outfit, acc: game.acc, owned: game.owned, decor: game.decor, food: game.food, pantry: game.pantry, subUntil: game.subUntil, homeReady: game.homeReady, pendingHome: game.pendingHome, atHome: game.phase === 'home' || game.phase === 'exam' || game.phase === 'cut' || game.phase === 'cafe', lastEarn: game.lastEarn, movieT: game.movieT || 0, critLast: game.critLast, bossLast: game.bossLast, review: game.review, look: game.look, cat: game.cat, late: !!game.late, lic: game.lic, cafe: game.cafe, phone: kpSave(), fam: game.fam || null, ext: game.ext || null
     }));
   }catch(e){}
 }
@@ -1053,7 +1056,7 @@ function load(){
     game.homeReady = d.homeReady != null ? d.homeReady : true; game.pendingHome = !!d.pendingHome; game.atHomeSaved = !!d.atHome; game.lastEarn = d.lastEarn || 0; game.movieT = d.movieT || 0;
     game.snd = Object.assign({sfx:.7, bgm:.45, muted:false}, d.snd || {});
     game.look = cleanLook(d.look); applyLook(); game.cat = tamClean(d.cat); game.late = !!d.late; game.lic = licClean(d.lic); game.cafe = cafeClean(d.cafe); game.fam = famClean(d.fam); game.ext = extClean(d.ext); kpLoad(d.phone);
-    game.bestCombo = d.bestCombo || 0; game.critLast = d.critLast != null ? d.critLast : null; game.review = d.review || null;
+    game.bestCombo = d.bestCombo || 0; game.critLast = d.critLast != null ? d.critLast : null; game.bossLast = d.bossLast != null ? d.bossLast : null; game.review = d.review || null;
     game.cleanGlasses = d.cleanGlasses != null ? d.cleanGlasses : 3;
     game.dirtyGlasses = d.dirtyGlasses || 0;
     game.glassTotal = Math.max(d.glassTotal || 3, game.cleanGlasses + game.dirtyGlasses);
@@ -2291,8 +2294,8 @@ function barK(d, bad){
     es = {rx: es.rx, ry: es.ry, pw: es.rx - 1, ph: es.ry - 1.2, rot: 0, hs: 1, lid: 0, lash: 0};
   }
   return {f: d.f, l: d.l, d: d.d, o: '#e5a055', cl: d.c, cd: d.cd, eye: d.eye, a: d.a, ac: d.ac, vp: d.vip ? p : '',
-    p: d.vip ? 'striped' : p, nocl: !!d.vip, ep: ep, es: es,
-    earc: p === 'points' ? [d.d, d.d] : null, tt: p === 'points' ? d.d : null};
+    p: d.vip ? 'striped' : p, nocl: !!d.vip || !!d.boss, ep: ep, es: es,
+    earc: p === 'points' ? [d.d, d.d] : (p === 'moly' ? [d.d, d.f] : null), tt: (p === 'points' || p === 'moly') ? d.d : null};
 }
 function barCatFig(k, t, ph, o){
   var OL = 'rgba(18,9,4,.75)', sw = Math.sin(t * 1.8 + ph) * 5, bob = Math.sin(t * 2.2 + ph) * .6, ext = o.ext || 0;
@@ -2308,6 +2311,7 @@ function barCatFig(k, t, ph, o){
   if(k.p === 'calico'){ ctx.save(); fatPath(FW, FB, by, 28 + ext, 12); ctx.clip(); ctx.fillStyle = k.d; ctx.fillRect(-FW, by - 2, 18, 14); ctx.fillStyle = k.o; ctx.beginPath(); ctx.ellipse(11, by + 20 + ext * .5, 10, 8, 0, 0, 7); ctx.fill(); ctx.restore(); }
   if(k.p === 'tuxedo'){ ctx.fillStyle = k.l; rr(-8, by + 6, 16, 20 + ext, 8); ctx.fill(); }
   if(k.p === 'striped'){ ctx.fillStyle = k.d; ctx.globalAlpha = .7; for(var i = 0; i < 3 + (ext > 12 ? 2 : 0); i++){ ctx.fillRect(-FW, by + 6 + i * 7, 4, 2.2); ctx.fillRect(FW - 4, by + 6 + i * 7, 4, 2.2); } ctx.globalAlpha = 1; }
+  if(k.p === 'moly'){ ctx.save(); fatPath(FW, FB, by, 28 + ext, 12); ctx.clip(); ctx.fillStyle = k.d; ctx.beginPath(); ctx.ellipse(-8, by + 9, 7, 6, -.3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(10, by + 17 + ext * .4, 8, 7, .3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(-5, by + 25 + ext * .5, 6, 5, 0, 0, 7); ctx.fill(); ctx.restore(); }
   if(k.vp){ ctx.fillStyle = k.vp === 'mia' ? k.l : 'rgba(190,186,180,.4)'; ctx.beginPath(); ctx.ellipse(0, by + 14 + ext * .4, 11, 12 + ext * .4, 0, 0, 7); ctx.fill(); }
   if(!k.nocl) npcDress(k, by, ext, FW, FB);
   // шарф / галстук
@@ -2321,6 +2325,7 @@ function barCatFig(k, t, ph, o){
   var g = ctx.createLinearGradient(0, hy - hh / 2, 0, hy + hh / 2); g.addColorStop(0, 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(0,0,0,.14)'); ctx.fillStyle = g; ctx.fill();
   ctx.save(); rr(hx - hw / 2, hy - hh / 2, hw, hh, 15); ctx.clip();
   if(k.p === 'points'){ ctx.globalAlpha = .8; ctx.fillStyle = k.d; ctx.beginPath(); ctx.ellipse(fx, hy + 3, 12, 10, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  if(k.p === 'moly'){ ctx.fillStyle = k.d; ctx.beginPath(); ctx.ellipse(hx - 12, hy - 7, 9, 8.5, -.35, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(hx + 15, hy + 5, 4.5, 4, 0, 0, 7); ctx.fill(); }
   if(k.p === 'tuxedo'){ ctx.fillStyle = k.l; ctx.beginPath(); ctx.ellipse(fx, hy + 8, 9, 6.5, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(fx, hy - 8); ctx.lineTo(fx - 3, hy + 3); ctx.lineTo(fx + 3, hy + 3); ctx.fill(); }
   else{ ctx.globalAlpha = .6; ctx.fillStyle = k.l; ctx.beginPath(); ctx.ellipse(fx, hy + 8, 9, 6, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   if(k.p === 'striped'){ ctx.fillStyle = k.d; ctx.globalAlpha = .7; ctx.fillRect(hx - 1, hy - 15, 2, 6); ctx.fillRect(hx - 5, hy - 15, 2, 4); ctx.fillRect(hx + 3, hy - 15, 2, 4); ctx.fillRect(hx - 19, hy - 1, 5, 1.6); ctx.fillRect(hx + 14, hy - 1, 5, 1.6); ctx.globalAlpha = 1; }
@@ -2382,7 +2387,7 @@ function drawCat(c, overrideCtx, ox, oy, scMult){
     X.restore();
   }finally{ ctx = sv; }
 
-  if(!ox && (c.state === 'waiting' || c.state === 'active')){
+  if(!ox && !c.boss && (c.state === 'waiting' || c.state === 'active')){
     var pw = 48, px = x - pw/2, py = hy - 32;
     X.fillStyle = 'rgba(10,7,5,.8)'; X.beginPath(); X.roundRect(px - 2, py - 2, pw + 4, 8, 3); X.fill();
     X.fillStyle = c.pat > .5 ? '#78c878' : (c.pat > .25 ? '#e0a040' : '#e06060');
@@ -2397,6 +2402,11 @@ function drawCat(c, overrideCtx, ox, oy, scMult){
     X.font = 'bold 10px "Courier New",monospace'; X.textAlign = 'center'; X.textBaseline = 'middle';
     X.fillStyle = 'rgba(10,7,5,.8)'; X.fillRect(x - 32, hy + hh + 6, 64, 13);
     X.fillStyle = '#ffd870'; X.fillText('📝 КРИТИК', x, hy + hh + 12.5);
+  }
+  if(!ox && c.boss && c.state !== 'leaving'){
+    X.font = 'bold 10px "Courier New",monospace'; X.textAlign = 'center'; X.textBaseline = 'middle';
+    X.fillStyle = 'rgba(10,7,5,.8)'; X.fillRect(x - 40, hy + hh + 6, 80, 13);
+    X.fillStyle = '#ffd870'; X.fillText('🌙 МОЛЬКА', x, hy + hh + 12.5);
   }
 }
 
@@ -2675,7 +2685,7 @@ function hands(c){
   var gx = x, gy = 348;
   if(has){ gx = x; gy = 348 + (q.hy + q.hh*.8 - 348)*c.lift; }
   var sy = q.by + 26*s, shx = 24*s, hxs = has ? [gx - 14, gx + 14] : [x - 26*s, x + 26*s], hy = has ? gy + 4 : 344;
-  var pc = d.p === 'points' ? d.d : d.f, slc = d.vip ? d.f : (d.c || d.f);
+  var pc = d.p === 'points' ? d.d : d.f, slc = (d.vip || d.boss) ? d.f : (d.c || d.f);
   ctx.lineCap = 'round';
   [-1, 1].forEach(function(m, i){
     var ax = x + m*shx, ex = ax + (hxs[i] - ax)*.5, ey2 = sy + (hy - sy)*.5;
@@ -2889,9 +2899,11 @@ function render(){
         shakeX = 0; shakeY = 0; tilt = 0;
       }
       glass(g.x + shakeX, g.y + shakeY, 34*g.sc, 50*g.sc, g.level, tilt, showTg, g.foam, g.orderType === 'aged', {honey: (g.dose && g.dose.honey) || 0, cin: (g.dose && g.dose.cinnamon) || 0, temp: g.temp == null ? .5 : g.temp});
+      if(game.boss) bossGlassFx(g);
     }
     if(g.placed && (g.pouring || g.inertia > 0)){
       var sy = g.y + 25*g.sc - 50*g.sc*(g.level + g.foam);
+      if(game.boss && bossAway(g)) sy = 462;
       if(sy > NY + 3){
         var w = g.pouring ? 4 : 2;
         ctx.fillStyle = g.orderType === 'aged' ? '#f5dfb4' : '#f5ecd8'; ctx.fillRect(NX - w/2, NY + 3, w, sy - NY - 3);
@@ -3055,10 +3067,11 @@ function updateHud(){
   }else if(game.cleanGlasses <= 0){
     hint = game.dirtyGlasses > 0 ? 'Чистых стаканов нет — помой их на кухне ▶' : 'Стаканов не осталось — купи на складе ◀';
   }
+  if(game.boss && v === 0 && g.boss && a && a.state === 'active' && !g.serving && g.placed) hint = (g.rs === 'warn' || g.rs === 'run') ? 'Стакан убегает! Тапни по нему, чтобы вернуть' : 'Молоко до черты (она прыгает!), температура строго в зелёную полоску';
   var ord = (a && a.state === 'active' && !g.serving) ?
     (g.orderType === 'aged' ? 'Выдержанное 18+' : (g.orderType === 'foam' ? 'Молоко с пенкой' : 'Молоко')) + ' до ' + Math.round(g.target*100) + '%' +
     (g.needsSnack ? ' + ' + (g.needsSnack === 'fish' ? 'рыбка' : 'печенье') : '') + (g.taste ? ' ♥' : '') + modTxt(g) : '';
-  var key = [v, milkP, game.cleanGlasses, game.dirtyGlasses, hint, game.served, ord, game.st.bc, game.st.err, game.st.earn, game.st.happy, game.wash.active ? 1 : 0, NSHIFT, game.vip ? 1 : 0, game.crit ? 1 : 0].join('|');
+  var key = [v, milkP, game.cleanGlasses, game.dirtyGlasses, hint, game.served, ord, game.st.bc, game.st.err, game.st.earn, game.st.happy, game.wash.active ? 1 : 0, NSHIFT, game.vip ? 1 : 0, game.crit ? 1 : 0, game.boss ? 1 : 0].join('|');
   if(key === hudKey) return;
   hudKey = key;
   hudEl.style.display = 'flex';
@@ -3280,7 +3293,7 @@ var HINTS = {
   cinnamon: 'Корица: каждое нажатие — одна щепотка. Сыпь ровно столько, сколько просят.',
   honey: 'Мёд: держи 🍯, капли идут по одной. Отпусти, когда набралось нужное число.'
 };
-function zoneOf(m){ var z = MODS[m].zone, w = .03 * game.upg.steamer; return [Math.max(.02, z[0] - w), Math.min(.98, z[1] + w)]; }
+function zoneOf(m){ if(game.glass.boss && game.glass.bz) return game.glass.bz; var z = MODS[m].zone, w = .03 * game.upg.steamer; return [Math.max(.02, z[0] - w), Math.min(.98, z[1] + w)]; }
 function fxDrop(x, y, col, n, vy){ for(var i = 0; i < n; i++) game.particles.push({x: x + (Math.random() - .5) * 8, y: y, vx: (Math.random() - .5) * 14, vy: vy, col: col, t: .5 + Math.random() * .3, sz: 1.5 + Math.random() * 1.5}); }
 function ingAvail(){
   var g = game.glass;
@@ -3293,7 +3306,7 @@ function updateTray(show){
   trayEl.style.display = vis ? 'grid' : 'none';
   if(!vis) return;
   for(var m in ingB){
-    var M = MODS[m], b = ingB[m], av = M.kind === 'temp' ? game.upg.temp > 0 : game.upg.spice > 0;
+    var M = MODS[m], b = ingB[m], av = M.kind === 'temp' ? (game.upg.temp > 0 || game.boss) : game.upg.spice > 0;
     b.style.display = av ? 'block' : 'none';
     var st = game.stock[m] || 0, want = g.mods.indexOf(m) >= 0;
     b.className = 'ing' + (want ? ' want' : '') + (want && g.modDone[m] ? ' done' : '') + (M.kind === 'dose' && st <= 0 ? ' empty' : '') + ((g.heat === m || (m === 'honey' && g.honeyHold)) ? ' on' : '');
@@ -3303,7 +3316,7 @@ function updateTray(show){
 function ingDown(m){
   if(!ingAvail()) return;
   var g = game.glass, M = MODS[m]; au();
-  if(g.mods.indexOf(m) < 0 && !g.wrong[m]){ g.wrong[m] = 1; g.extra = true; addFloat(game.active.x, 245, 'Это не заказывали!', '#e06060'); }
+  if(g.mods.indexOf(m) < 0 && !g.wrong[m] && !(g.boss && M.kind === 'temp')){ g.wrong[m] = 1; g.extra = true; addFloat(game.active.x, 245, 'Это не заказывали!', '#e06060'); }
   if(!game.ach['hint_' + m]){ game.ach['hint_' + m] = 1; showEvent(HINTS[m]); }
   if(M.kind === 'temp'){ g.heat = m; tone(m === 'cold' ? 520 : 380, .08, 'triangle', .04); }
   else{
@@ -3362,7 +3375,7 @@ function modUpdate(dt){
   if(g.shakeT > 0) g.shakeT -= dt;
   if(g.heat){
     var dir = g.heat === 'warm' ? 1 : -1;
-    g.temp = Math.max(0, Math.min(1, g.temp + dir * .22 * dt));
+    g.temp = Math.max(0, Math.min(1, g.temp + dir * (g.boss ? BOSS_CFG.heatSpeed : .22) * dt));
     if(Math.random() < .5) fxDrop(g.x + (Math.random() - .5) * 20, g.y - 28, g.heat === 'warm' ? 'rgba(255,255,255,.75)' : '#bfe8ff', 1, g.heat === 'warm' ? -40 : 8);
     if(g.temp >= 1 || g.temp <= 0) ingUp(g.heat);
   }
@@ -3376,13 +3389,14 @@ function drawModFx(g){
   var t = game.time, tm = null, i, k;
   (g.mods || []).forEach(function(m){ if(MODS[m].kind === 'temp') tm = m; });
   if(tm || g.heat){
-    var gx = g.x - 42, gy = 392, gh = 56;
+    var gx = (g.boss ? GX : g.x) - 42, gy = g.boss ? 352 : 392, gh = g.boss ? 104 : 56;
     ctx.fillStyle = 'rgba(20,12,6,.75)'; rr(gx - 7, gy - 6, 14, gh + 22, 6); ctx.fill();
     ctx.strokeStyle = '#8a6a34'; ctx.lineWidth = 1.5; rr(gx - 7, gy - 6, 14, gh + 22, 6); ctx.stroke();
     ctx.fillStyle = '#0e0804'; rr(gx - 3, gy, 6, gh, 3); ctx.fill();
     if(tm){
       var z = zoneOf(tm), zy0 = gy + gh * (1 - z[1]), zy1 = gy + gh * (1 - z[0]);
       ctx.fillStyle = 'rgba(120,230,120,' + (.45 + .2 * Math.sin(t * 6)) + ')'; ctx.fillRect(gx - 6, zy0, 12, zy1 - zy0);
+      if(g.boss){ ctx.fillStyle = 'rgba(160,255,160,' + (.7 + .3 * Math.sin(t * 9)) + ')'; ctx.fillRect(gx - 9, (zy0 + zy1) / 2 - .75, 18, 1.5); }
       ctx.fillStyle = '#9be09b'; ctx.fillRect(gx - 8, zy0, 3, 1); ctx.fillRect(gx - 8, zy1, 3, 1); ctx.fillRect(gx + 5, zy0, 3, 1); ctx.fillRect(gx + 5, zy1, 3, 1);
     }
     var tp = Math.max(0, Math.min(1, g.temp)), col = tp > .5 ? 'rgb(' + Math.round(220 + 30*(tp-.5)*2) + ',' + Math.round(110 - 50*(tp-.5)*2) + ',60)' : 'rgb(' + Math.round(70 + 100*tp*2) + ',' + Math.round(160 + 20*tp*2) + ',232)';
@@ -3424,6 +3438,7 @@ function resetGlass(){
   g.placed = false; g.x = GX; g.y = GY; g.sc = 1; g.level = 0; g.pouring = false; g.inertia = 0; g.used = false;
   g.serving = false; g.settle = 0; g.sp = 0; g.orderType = 'normal'; g.foam = 0; g.whipping = false;
   g.needsDoc = false; g.docVerified = false; g.docData = null; g.needsSnack = null; g.snackGiven = false; g.pressure = 0; g.taste = null; g.mods = []; g.modDone = {}; g.modWait = 14; g.need = {}; g.dose = {}; g.modQ = {}; g.temp = .5; g.heat = null; g.honeyHold = false; g.honeyT = 0; g.modIdle = 0; g.doseM = null; g.extra = false; g.wrong = {}; g.mtaste = null; g.shakeT = 0;
+  g.boss = false; g.bz = null; g.off = 0; g.rs = 'idle'; g.tgoal = null;
 }
 
 function showEvent(txt){
@@ -3452,6 +3467,7 @@ function startShift(){
   (function(){ var c0 = (game.tutDone && game.clock != null) ? game.clock : (8 * 60 + 30); c0 = Math.max(8 * 60, Math.min(c0, 19 * 60)); game.clock = c0; game.shiftC0 = c0; BAR_CLK = ''; })();
   game.vip = !!game.tutDone && ((game.shiftNo || 0) + 1) % VIP_EVERY === 0; game.vipServed = 0; game.vipSpawned = false; game.vipSave = null;
   game.crit = false; game.critSpawned = false; game.critScores = []; game.critPlan = []; if(!game.vip && game.tutDone && critDue()) game.crit = true;
+  game.boss = false; game.bossDone = false; game.bossStage = 0; game.bossSpawned = false; game.bossRes = null; game.bossRetry = 0;
   st.serve = 0; st.happy = 0; st.perf = 0; st.tips = 0; st.acc = 0; st.err = 0; st.m0 = game.money; st.earn = 0; st.spent = 0; st.fines = 0; st.bc = 0;
   game.cats = []; game.active = null; game.dlg = null; dlgEl.style.display = 'none'; passEl.style.display = 'none'; game.closing = null; game.closedOK = false;
   game.served = 0; game.spawned = 0; game.nextT = .5; game.spawnT = 1.0; game.priceMult = 1; game.canShift = 0; game.police = null;
@@ -3599,6 +3615,7 @@ function stopWhip(){
 
 function serve(){
   var g = game.glass, c = game.active; if(!c || g.serving) return;
+  if(c.boss){ bossJudge(c, g); return; }
   g.level = Math.max(g.level, .02); g.serving = true; g.sp = 0; c.state = 'reacting';
   var tolBonus = game.upg.nozzle * .014;
   var totalLv = g.level + (g.orderType === 'foam' ? g.foam*.5 : 0);
@@ -3694,6 +3711,7 @@ function barClockTick(dt){
 
 function afterServe(){
   var g = game.glass, c = game.active; if(!c) return;
+  if(c.boss && !c.bossOK){ bossReject(c, g); return; }
   c.cup = c.cup0 = g.level; c.cupFoam = g.foam; c.state = 'drinking'; c.cyc = 0; c.lift = 0; c.tilt = 0; c.bub = c.d.r[c.res]; c.bt = 4.2;
   c.react = 2.6; c.rr = c.res;
   if(c.res === 0){ c.purr = 2; sPurr(); }
@@ -3705,6 +3723,7 @@ function leave(c, angry){
   if(angry){ game.combo = 0; addFloat(c.x, 230, 'Ушёл не дождавшись...', '#e06060'); topBar();  }
   c.state = 'leaving'; c.out = c.x < W/2 ? -1 : 1; c.bub = angry ? 'Слишком долго...' : (c.bub || ''); c.bt = angry ? 1.5 : (c.bt || 0);
   if(c.tim){ c.bub = angry ? 'Возмутительное обслуживание. Я напишу об этом.' : critFarewell(); c.bt = 5; }
+  if(c.boss){ c.bub = 'Спасибо, бармен! Спокойной ночи! Мур!'; c.bt = 3.5; }
   if(game.active === c){
     if(game.glass.placed && !game.glass.serving) game.cleanGlasses++;
     pourOff(); game.active = null; resetGlass();
@@ -3733,6 +3752,7 @@ function openDlg(c){ if(c.d.npc){ c.purr = 1.4; sPurr(); return; }
 
 dlgEl.addEventListener('click', function(e){
   var d = game.dlg; if(!d) return; au(); sClick();
+  if(d.boss){ bossDlgClick(e); return; }
   if(d.stage === 1){ closeDlg(); return; }
   var b = e.target.closest('button'); if(!b) return;
   var ch = (d.qq || d.c.d.q[d.idx])[1][parseInt(b.dataset.i, 10)], rl = rel(d.c.d.id);
@@ -3759,7 +3779,7 @@ var RATE = ['', 'Тяжёлая смена', 'Неплохо', 'Хорошая �
 function endShift(){
   game.phase = 'summary'; refresh();
   game.shiftNo = (game.shiftNo || 0) + 1;
-  if((game.vip || game.crit) && game.vipSave){ game.cleanGlasses = game.vipSave.c; game.dirtyGlasses = game.vipSave.d; game.milk = game.vipSave.m; game.vipSave = null; }
+  if((game.vip || game.crit || game.boss) && game.vipSave){ game.cleanGlasses = game.vipSave.c; game.dirtyGlasses = game.vipSave.d; game.milk = game.vipSave.m; game.vipSave = null; }
   var s = game.st, e = game.money - s.m0, acc = s.serve ? Math.round(s.acc / s.serve * 100) : 0;
   var gr = 0; (game.goals || []).forEach(function(g){ if(goalDone(g, true)) gr += g.r; });
   var nb = (game.shift >= 3 && !game.vip && !game.crit) ? 25 : 0; if(nb){ game.money += nb; s.earn += nb; e += nb; }
@@ -3786,7 +3806,8 @@ function endShift(){
     ['Награда за цели', '+' + gr + ' ◈']
   ].concat(latePen ? [['Опоздание на работу (−10%)', '−' + latePen + ' ◈']] : []).concat(nb ? [['Ночная надбавка', '+' + nb + ' ◈']] : []).concat(game.closedOK ? [['Закрытие смены', '✔ стаканы · молоко · стойка']] : [])
     .concat(cvt ? [['Вердикт Тимона', '★'.repeat(cvt.stars) + '☆'.repeat(5 - cvt.stars)], ['Рецензия', cvt.fx.t + (game.review ? ': ' + critEffTxt(game.review) : '')], ['Бонус критика', '+' + cvt.cash + ' ◈']] : [])
-    .concat(revTxt ? [['Отзыв Тимона', revTxt]] : []);
+    .concat(revTxt ? [['Отзыв Тимона', revTxt]] : [])
+    .concat(game.bossRes ? [['🌙 Молька (ночной гость)', '+' + game.bossRes.pay + ' ◈ · попыток: ' + (game.bossRes.tries + 1)]] : []);
   var rowsHtml = '';
   for(var i=0; i<rows.length; i++){
     rowsHtml += '<div class="row"><span>' + rows[i][0] + '</span><b>' + rows[i][1] + '</b></div>';
@@ -3807,7 +3828,7 @@ function endShift(){
 
 /* ===== ЗАКРЫТИЕ СМЕНЫ: чистые стаканы, молоко от 50%, протереть стойку тряпкой ===== */
 var CLS = {key: ''};
-function closeOrEnd(){ if(game.vip || game.crit || !game.tutDone){ endShift(); return; } if(!game.closing) startClosing(); }
+function closeOrEnd(){ if(game.boss){ if(game.bossDone) endShift(); return; } if(game.vip || game.crit || !game.tutDone){ endShift(); return; } if(!game.closing) startClosing(); }
 function startClosing(){
   var st = [], n = 5 + Math.floor(Math.random() * 3), i;
   for(i = 0; i < n; i++) st.push({x: 34 + i * (280 / n) + Math.random() * 24, y: 378 + Math.random() * 74, r: 13 + Math.random() * 9, d: 1, k: Math.random()});
@@ -3817,7 +3838,9 @@ function startClosing(){
 function clsStatus(){ var c = game.closing; return {g: game.dirtyGlasses === 0 && !game.wash.active, m: game.milk >= .5 && !(game.pouringCan > 0), t: c.stains.every(function(x){ return x.d <= .04; })}; }
 function finishClosing(){
   if(!game.closing) return; var s = clsStatus(); if(!(s.g && s.m && s.t)) return; au();
-  game.closing = null; game.closedOK = true; $('cls').style.display = 'none'; tone(660, .1, 'triangle'); setTimeout(function(){ tone(990, .14, 'triangle'); }, 110); endShift();
+  game.closing = null; game.closedOK = true; $('cls').style.display = 'none'; tone(660, .1, 'triangle'); setTimeout(function(){ tone(990, .14, 'triangle'); }, 110);
+  if(bossDue()){ bossBegin(); return; }
+  endShift();
 }
 function clsSync(){
   var p = $('cls'); if(!p) return; var c = game.closing;
@@ -3979,18 +4002,18 @@ function renderBook(){
   var html = '<div class="box"><div class="tabs"><button class="tb' + (bookTab === 'cats' ? ' on' : '') + '" data-t="cats">ГОСТИ</button>' +
     '<button class="tb' + (bookTab === 'vip' ? ' on' : '') + '" data-t="vip">ОСОБЫЕ</button>' + '<button class="tb' + (bookTab === 'ach' ? ' on' : '') + '" data-t="ach">ДОСТИЖЕНИЯ ' + got + '/' + ACH.length + '</button></div>';
   if(bookTab === 'vip'){
-    VIPS.concat([TIMON]).forEach(function(d){
+    VIPS.concat([TIMON, MOLKA]).forEach(function(d){
       var rl = rel(d.id), v = rl.visits > 0;
       html += '<div class="cdet" style="margin-bottom:.8em"><canvas class="vpc" width="110" height="120" data-id="' + d.id + '"></canvas><div class="cinfo"><b class="cn">' + (v ? d.n : '???') + '</b><br>' +
         (v ? 'Визитов: ' + rl.visits + '<br>Статус: встречен ✔' : 'Ещё не приходил<br>Статус: не встречен') +
-        '<div style="font-size:.85em;margin-top:.4em">' + (v ? DESC[d.id] : (d.crit ? 'Заглядывает без предупреждения.' : 'Приходят раз в 5 смен.')) + '</div></div></div>';
+        '<div style="font-size:.85em;margin-top:.4em">' + (v ? DESC[d.id] : (d.boss ? 'Приходит ночью, когда бар уже закрыт.' : (d.crit ? 'Заглядывает без предупреждения.' : 'Приходят раз в 5 смен.'))) + '</div></div></div>';
     });
-    html += '<div class="cdesc">📝 Тимон оценивает каждый стакан. Хороший отзыв поднимает оплату на несколько смен, плохой снижает.' + (game.review ? ' Сейчас: ' + critEffTxt(game.review) + '.' : '') + '</div><div class="cdesc">🎁 Награда за визит: +60 ◈ и рамка с фото Мии и Мао на стене бара' + (game.ach && game.ach.vipframe ? ' (получена)' : '') + '.</div>' +
+    html += '<div class="cdesc">📝 Тимон оценивает каждый стакан. Хороший отзыв поднимает оплату на несколько смен, плохой снижает.' + (game.review ? ' Сейчас: ' + critEffTxt(game.review) + '.' : '') + '</div><div class="cdesc">🌙 Молька приходит после закрытия смены, торгуется и платит вдвое, но налить ей очень непросто. Пока не получит свой заказ, не уйдёт.</div><div class="cdesc">🎁 Награда за визит: +60 ◈ и рамка с фото Мии и Мао на стене бара' + (game.ach && game.ach.vipframe ? ' (получена)' : '') + '.</div>' +
       '<button class="bt p" data-act="close" style="margin:.6em auto 0;display:block">ЗАКРЫТЬ</button></div>';
     bookEl.innerHTML = html;
     var vc = bookEl.querySelectorAll('canvas.vpc');
     for(var vi = 0; vi < vc.length; vi++){
-      var vd = VIPS.concat([TIMON]).filter(function(x){ return x.id === vc[vi].getAttribute('data-id'); })[0];
+      var vd = VIPS.concat([TIMON, MOLKA]).filter(function(x){ return x.id === vc[vi].getAttribute('data-id'); })[0];
       drawPortrait(vc[vi], vd, !(rel(vd.id).visits > 0));
     }
     return;
@@ -4056,12 +4079,13 @@ function devRewindDays(day){
   if(!game.tutDone){ showEvent('Сначала заверши обучение'); return false; }
   var old = game.day || 1;
   // временное состояние смены: вернуть настоящие запасы, если шла особая смена
-  if((game.vip || game.crit) && game.vipSave){ game.cleanGlasses = game.vipSave.c; game.dirtyGlasses = game.vipSave.d; game.milk = game.vipSave.m; }
+  if((game.vip || game.crit || game.boss) && game.vipSave){ game.cleanGlasses = game.vipSave.c; game.dirtyGlasses = game.vipSave.d; game.milk = game.vipSave.m; }
   game.vipSave = null; pourOff(); resetGlass();
   game.cats = []; game.active = null; if(game.dlg) closeDlg(); dlgEl.style.display = 'none'; passEl.style.display = 'none';
   game.closing = null; game.closedOK = false;
   game.vip = false; game.vipServed = 0; game.vipSpawned = false;
   game.crit = false; game.critSpawned = false; game.critScores = []; game.critPlan = []; game.critTotal = 0;
+  game.boss = false; game.bossDone = false; game.bossStage = 0; game.bossSpawned = false; game.bossRes = null; game.bossRetry = 0;
   game.served = 0; game.spawned = 0; game.nextT = .5; game.spawnT = 1.0; game.priceMult = 1; game.canShift = 0; game.police = null;
   game.basket.taps = 0; game.basket.reward = 0; game.basket.t = 0;
   game.drag.active = false; game.drag.type = null; game.wash.active = false; game.wash.t = 0; game.kitchenStep = 0; game.view = 0;
@@ -4121,6 +4145,7 @@ function skipShift(){
   if(game.phase !== 'play'){ showEvent('Сначала начни смену'); return; }
   if(!game.tutDone){ showEvent('Сначала заверши обучение'); return; }
   if(game.vip){ showEvent('🌙 Особую смену пропустить нельзя'); return; }
+  if(game.boss){ showEvent('🌙 Молька ещё в баре'); return; }
   if(game.shift >= 3 && game.spawned >= NSHIFT - 1){ showEvent('Смена уже заканчивается…'); return; }
   game.forceNight = true;
   game.shift = 3;
@@ -4168,6 +4193,7 @@ function devMount(){
     '<button class="bt" id="dv2" style="margin:.2em;display:inline-block">+1000 ◈</button>' +
     '<button class="bt p" id="dv3" style="margin:.3em auto;display:block">⭐ ВЫЗВАТЬ МИЮ И МАО</button>' +
     '<button class="bt p" id="dv6" style="margin:.3em auto;display:block">📝 ПРИГЛАСИТЬ КРИТИКА</button>' +
+    '<button class="bt p" id="dv9" style="margin:.3em auto;display:block">🌙 ВЫЗВАТЬ МОЛЬКУ (БОСС)</button>' +
     '<button class="bt no" id="dv5" style="margin:.2em auto;display:block">🌙 ПРОПУСТИТЬ СМЕНУ (НОЧЬ)</button>' +
     '<button class="bt p" id="dv7" style="margin:.3em auto;display:block">🥧 РОДИТЕЛИ (ВОСКРЕСЕНЬЕ)</button>' +
     '<button class=\"bt p\" id=\"dv8\" style=\"margin:.3em auto;display:block\">🪪 СДАТЬ НА ПРАВА</button>' +
@@ -4188,6 +4214,7 @@ function devMount(){
   $('dv2').onclick = function(){ au(); game.money += 1000; tone(900, .1, 'triangle'); topBar(); save(); };
   $('dv3').onclick = function(){ au(); if(devSummon()){ optsEl.classList.add('hid'); refresh(); } };
   $('dv6').onclick = function(){ au(); if(devSummonCritic()){ optsEl.classList.add('hid'); refresh(); } };
+  $('dv9').onclick = function(){ au(); if(devSummonMolka()){ optsEl.classList.add('hid'); refresh(); } };
   $('dv5').onclick = function(){ au(); sClick(); skipShift(); };
   $('dv7').onclick = function(){ au(); sClick(); if(devGoParents()) optsEl.classList.add('hid'); };
   $('dv8').onclick = function(){ au(); sClick();
@@ -11352,7 +11379,7 @@ function update(dt){
   if(game.phase === 'cafe'){ updateCafe(dt); return; }
   if(game.phase === 'store'){ tamSync(); game.time += dt; if(evtT > 0){ evtT -= dt; if(evtT <= 0) $('evt').style.display = 'none'; } if(STO && STO.fade > 0) STO.fade = Math.max(0, STO.fade - 1.5 * dt); if(SM) smUpdate(dt); if(ML) mlUpdate(dt); return; }
   game.time += dt;
-  if((game.vip || game.crit) && game.phase === 'play'){ game.milk = 1; game.cleanGlasses = game.glassTotal; game.dirtyGlasses = 0; }
+  if((game.vip || game.crit || game.boss) && game.phase === 'play'){ game.milk = 1; game.cleanGlasses = game.glassTotal; game.dirtyGlasses = 0; }
   if(evtT > 0){ evtT -= dt; if(evtT <= 0) $('evt').style.display = 'none'; }
   if(game.blackout > 0) game.blackout -= dt;
   if(game.jarT > 0) game.jarT -= dt;
@@ -11405,11 +11432,11 @@ function update(dt){
     if(c.react > 0) c.react -= dt;
     if(c.state === 'entering'){
       var dir = Math.sign(c.tx - c.x); c.x += dir * 150 * dt;
-      if((c.tx - c.x)*dir <= 0){ c.x = c.tx; c.state = 'waiting'; }
+      if((c.tx - c.x)*dir <= 0){ c.x = c.tx; c.state = c.boss ? 'bossidle' : 'waiting'; }
     }else if(c.state === 'leaving'){
       c.x += c.out * 115 * dt;
     }else if((c.state === 'waiting' || c.state === 'active') && !c.talk && !g.serving && passEl.style.display !== 'block'){
-      c.pat -= (c.vip ? VIP_PAT : patDrain / (c.state === 'active' ? cx0 : 1)) * dt;
+      c.pat -= (c.boss ? 0 : (c.vip ? VIP_PAT : patDrain / (c.state === 'active' ? cx0 : 1))) * dt;
       if(c.pat <= 0) leave(c, true);
     }else if((c.state === 'drinking' || c.state === 'sitting') && !c.talk){
       if(c.state === 'drinking'){
@@ -11430,7 +11457,7 @@ function update(dt){
           if(c.cup <= .005){
             c.cup = 0; c.cupFoam = 0;
             if((c.vip && game.vipServed < VIP_TOTAL) || (c.tim && game.critScores.length < game.critTotal)){ c.state = 'waiting'; c.pat = 1; c.sip = false; c.lift = 0; c.tilt = 0; c.bub = ''; c.bt = 0; }
-            else{ c.state = 'sitting'; c.sit = c.vip ? 1.0 : (c.tim ? 2.2 : 6 + Math.random()*6); if(!c.vip && !c.tim) game.dirtyGlasses++; }
+            else{ c.state = 'sitting'; c.sit = c.vip ? 1.0 : (c.tim ? 2.2 : (c.boss ? 3.5 : 6 + Math.random()*6)); if(!c.vip && !c.tim && !c.boss) game.dirtyGlasses++; }
           }
         }
       }else{
@@ -11457,6 +11484,7 @@ function update(dt){
     game.spawnT -= dt;
     if(game.vip){ if(!game.vipSpawned && game.spawnT <= 0) vipSpawn(); }
     else if(game.crit){ if(!game.critSpawned && game.spawnT <= 0) critSpawn(); }
+    else if(game.boss){ if(!game.bossSpawned && game.spawnT <= 0) bossSpawn(); }
     else if(game.spawned < NSHIFT && game.spawnT <= 0 && (game.tutDone || game.spawned < game.tutAllow)){
       game.spawnT = spawn() ? (game.rush ? 8.0 + Math.random()*3.0 : 13.0 + Math.random()*4.0) : 4.0;
     }
@@ -11479,7 +11507,7 @@ function update(dt){
   }
 
   if(g.pouring){
-    var dm = Math.min(game.milk, pourSpeed * dt);
+    var dm = Math.min(game.milk, pourSpeed * dt); if(game.boss && bossAway(g)) dm = 0;
     g.level = Math.min(1, g.level + dm);
     game.milk = Math.max(0, game.milk - dm * 0.24 / (1 + game.upg.barrel * .3));
     if(pn && ac){ pn.frequency.setValueAtTime(135 + g.level * 190, ac.currentTime); }
@@ -11488,10 +11516,11 @@ function update(dt){
   }
   if(g.inertia > 0){
     g.inertia -= dt;
-    g.level = Math.min(1, g.level + pourSpeed * .62 * dt);
+    g.level = Math.min(1, g.level + ((game.boss && bossAway(g)) ? 0 : pourSpeed * .62 * dt));
     if(g.inertia <= 0){ g.inertia = 0; g.used = true; g.settle = g.orderType === 'foam' ? 1.6 : .42; }
   }
   if(g.whipping){ g.foam = Math.min(.25, g.foam + .22 * dt); if(g.foam >= .25) stopWhip(); }
+  bossTick(dt);
   modUpdate(dt);
   if(g.used && !g.serving && !g.whipping){
     if(g.settle > 0) g.settle -= dt;
@@ -14991,6 +15020,246 @@ function openTvGame(){
   })();
   /*GTADBG*/
   raf = requestAnimationFrame(frame);
+}
+/* ===== БОСС: МОЛЬКА — ночная гостья =====
+   Приходит после закрытия смены. Торгуется, обещает двойную плату и не уходит, пока не получит заказ.
+   Сложность налива:
+     1) чёрточка уровня молока резко прыгает вверх и вниз;
+     2) температура: зелёная зона термометра совсем тонкая, попасть нужно идеально;
+     3) стакан убегает со стойки (тапни по нему, чтобы вернуть); молоко мимо стакана = штраф.
+   Настройки сложности собраны в BOSS_CFG. */
+var BOSS_CFG = {
+  zone: .055,          // ширина зелёной зоны температуры (у обычных гостей ~.18)
+  heatSpeed: .17,      // скорость нагрева/охлаждения (у обычных .22)
+  jumpMin: .55, jumpMax: 1.35,   // как часто прыгает чёрточка, сек
+  jumpMinDist: .14,    // минимальная длина прыжка
+  runEveryMin: 2.2, runEveryMax: 4.2, // как часто стакан пытается убежать, сек
+  runAway: .6,         // сколько сек стакан сидит вдали
+  spillFine: 3,        // штраф за молоко мимо стакана
+  payMult: 2,          // двойная оплата
+  firstTryBonus: 30, perfectBonus: 15, retryPenalty: .15, minPayMult: .5,
+  needGap: 4, chance: .25, guaranteeGap: 10 // не чаще раза в 4 смены, обязательно за 10
+};
+var MOLKA = {id: 'molka', n: 'Молька', fn: 'Молька Пятнышко', by: 2023, f: '#f7f3ec', l: '#ffffff', d: '#1c1c22', e: '#f2b4bc', eye: '#7cc46e', nose: '#e48a9a',
+  p: 'moly', c: '#e2709a', cd: '#a84672', a: 'bow', ac: '#e8405c', s: 1.02, w: 1.08, boss: 1, i: 'Мяу!', q: [],
+  r: ['Идеально! Ты настоящий волшебник!', 'Ну... сойдёт!', 'Так себе...', 'Маловато!', 'Перелив!'], b: 20};
+DESC['molka'] = 'Белая кошка с чёрными пятнами и железным упрямством. Приходит, когда бар уже закрыт, торгуется до последнего и платит двойную цену. Пока не получит свой заказ, не уйдёт.';
+CHAT['molka'] = ['Я не уйду, пока не получу свой заказ!', 'Мурр. Налей как надо.', 'Не зевай, бармен!', 'Температура должна быть идеальной!'];
+SERIOUS.molka = 1;
+
+var BOSS_DLG = [
+  {t: 'Мяу-мяу! Стой, не закрывайся! Я бежала через весь город! Налей мне стаканчик молока!',
+   b: [['Мы уже закрыты. Приходи завтра.', 1], ['Один стакан? Ну ладно...', 4]]},
+  {t: 'Ну пожалуйста, пожалуйста! Я заплачу ДВОЙНУЮ цену!',
+   b: [['Нет. Бар закрыт. Спокойной ночи!', 2], ['Двойную? Хм... Ладно, слушаю.', 4]]},
+  {t: 'Тогда я не уйду, пока не получу свой заказ! Сяду здесь и буду мурлыкать до самого утра!',
+   b: [['Ты серьёзно?..', 3]]},
+  {t: '(Молька сворачивается клубочком прямо на стуле и громко мурлычет.)',
+   b: [['Ладно-ладно. Один стакан. Но только один!', 4]]},
+  {t: 'Ура! Но предупреждаю: я привередливая. Температура ровно в зелёную полоску, а молоко строго до черты. Черта у меня шаловливая, а стаканы любят побегать. Не угодишь — переделаешь!',
+   b: [['Хорошо. Начинаем.', -1]]}
+];
+
+/* --- когда приходит --- */
+function bossDue(){
+  if(!game.tutDone) return false;
+  var n = game.shiftNo || 0; if(n < BOSS_CFG.needGap) return false;
+  var since = n - (game.bossLast != null ? game.bossLast : 0);
+  if(since < BOSS_CFG.needGap) return false; if(since >= BOSS_CFG.guaranteeGap) return true;
+  return Math.random() < BOSS_CFG.chance;
+}
+function bossBegin(){
+  game.boss = true; game.bossDone = false; game.bossTries = 0; game.bossStage = 0; game.bossSpawned = false; game.bossRes = null; game.bossRetry = 0;
+  game.bossLast = game.shiftNo || 0;
+  game.vipSave = {c: game.cleanGlasses, d: game.dirtyGlasses, m: game.milk};
+  game.spawnT = 2.4; game.nextT = .5; game.view = 0;
+  showEvent('🌙 Смена закрыта. Но в дверь кто-то настойчиво скребётся...');
+  tone(150, .09, 'triangle', .06); setTimeout(function(){ tone(150, .09, 'triangle', .06); }, 220); setTimeout(function(){ tone(150, .09, 'triangle', .06); }, 440);
+}
+function bossSpawn(){
+  game.bossSpawned = true; rel(MOLKA.id).visits++; game.view = 0;
+  game.cats.push({
+    d: MOLKA, slot: 1, x: W + 90, tx: SLOTS[1], state: 'entering',
+    bub: '', bt: 0, cup: 0, cup0: 0, cupFoam: 0, cyc: 0, lift: 0, tilt: 0,
+    sip: false, sit: 0, stache: 0, purr: 0, pat: 1, res: 0, talk: false, react: 0, rr: 0,
+    ph: Math.random() * 6, isSpecial: false, gotSnack: false, critic: false, boss: true
+  });
+  sStep(); tone(523, .1, 'triangle'); tone(784, .14, 'triangle');
+}
+
+/* --- торг --- */
+function bossOpenDlg(c, i){
+  var s = BOSS_DLG[i], html = '<div class="nm"><span>МОЛЬКА</span><span class="hearts">🌙</span></div><div class="tx">' + s.t + '</div>';
+  s.b.forEach(function(b){ html += '<button class="bt" data-n="' + b[1] + '">' + b[0] + '</button>'; });
+  game.dlg = {boss: true, c: c, idx: i, stage: 0, t: 0}; c.talk = true;
+  dlgEl.innerHTML = html; dlgEl.style.display = 'block';
+  tone(880, .07, 'triangle', .05); setTimeout(function(){ tone(700, .09, 'triangle', .05); }, 80);
+  refresh();
+}
+function bossDlgClick(e){
+  var d = game.dlg, b = e.target.closest('button'); if(!d || !b) return;
+  var n = parseInt(b.getAttribute('data-n'), 10), c = d.c;
+  if(n >= 0){ bossOpenDlg(c, n); return; }
+  c.talk = false; game.dlg = null; dlgEl.style.display = 'none';
+  game.bossStage = 2; bossActivate(c);
+}
+
+/* --- заказ --- */
+function bossActivate(c){
+  var g = game.glass; game.active = c; c.state = 'active'; resetGlass();
+  var m = Math.random() < .5 ? 'warm' : 'cold', Z = BOSS_CFG.zone;
+  var ctr = m === 'warm' ? .76 + Math.random() * .15 : .09 + Math.random() * .15;
+  g.boss = true; g.mods = [m]; g.bz = [ctr - Z / 2, ctr + Z / 2]; g.modWait = 18;
+  g.target = g.tgoal = .45 + Math.random() * .35; g.jt = 1.6; g.jf = 0;
+  g.rs = 'idle'; g.rt = 2.2 + Math.random() * 1.5; g.off = 0; g.spilled = false;
+  var first = game.bossTries === 0;
+  c.bub = (first ? 'Хочу ' : 'Ещё раз! Хочу ') + (m === 'warm' ? 'ГОРЯЧЕЕ' : 'ХОЛОДНОЕ') + ' молоко. Температура ровно в зелёную полоску, молоко до черты!';
+  c.bt = 8; refresh();
+}
+/* стакан убежал от струи */
+function bossAway(g){ return !!(g.boss && !g.serving && Math.abs(g.x - NX) > 14); }
+function bossTick(dt){
+  if(!game.boss || game.phase !== 'play') return;
+  var g = game.glass, c = null, i;
+  for(i = 0; i < game.cats.length; i++) if(game.cats[i].boss) c = game.cats[i];
+  if(!c) return;
+  if(c.state === 'bossidle'){
+    if(game.bossStage === 0){
+      if(!game.dlg && !game.police && passEl.style.display !== 'block' && game.view === 0){ game.bossStage = 1; bossOpenDlg(c, 0); }
+    }else if(game.bossStage === 2 && game.bossRetry > 0 && !game.dlg){
+      game.bossRetry -= dt; if(game.bossRetry <= 0) bossActivate(c);
+    }
+    return;
+  }
+  if(!g.boss || game.active !== c) return;
+  // прыгающая чёрточка
+  if(g.jf > 0) g.jf -= dt;
+  if(g.tgoal != null && g.target !== g.tgoal){
+    var dd = g.tgoal - g.target, stp = 4.2 * dt;
+    g.target = Math.abs(dd) <= stp ? g.tgoal : g.target + (dd > 0 ? stp : -stp);
+  }
+  if(g.placed && !g.used && !g.serving && g.inertia <= 0){
+    g.jt -= dt;
+    if(g.jt <= 0){
+      var ng, k = 0;
+      do{ ng = .32 + Math.random() * .58; k++; }while(Math.abs(ng - g.tgoal) < BOSS_CFG.jumpMinDist && k < 10);
+      if(Math.abs(ng - g.level) < .1 && Math.random() < .35){ ng = g.level + (Math.random() < .5 ? 1 : -1) * (.15 + Math.random() * .2); ng = Math.max(.3, Math.min(.92, ng)); }
+      g.tgoal = ng; g.jf = .35; g.jt = BOSS_CFG.jumpMin + Math.random() * (BOSS_CFG.jumpMax - BOSS_CFG.jumpMin);
+      tone(260 + Math.random() * 380, .05, 'square', .03);
+    }
+  }
+  // бегущий стакан
+  if(g.placed && !g.serving){
+    if(g.rs === 'idle'){
+      g.off = 0;
+      if(!g.used){ g.rt -= dt; if(g.rt <= 0){ g.rs = 'warn'; g.rt = .45; g.rdir = Math.random() < .5 ? -1 : 1; g.rto = g.rdir * (78 + Math.random() * 36); tone(980, .08, 'triangle', .05); } }
+    }else if(g.rs === 'warn'){
+      g.off = Math.sin(game.time * 60) * 1.8; g.rt -= dt;
+      if(g.rt <= 0){ g.rs = 'run'; g.rt = BOSS_CFG.runAway * (.8 + Math.random() * .6); sStep(); }
+    }else if(g.rs === 'run'){
+      var sp = 620 * dt, df = g.rto - g.off; g.off += Math.abs(df) <= sp ? df : (df > 0 ? sp : -sp);
+      g.rt -= dt; if(g.rt <= 0) g.rs = 'back';
+    }else if(g.rs === 'back'){
+      var sb = 440 * dt; if(Math.abs(g.off) <= sb){ g.off = 0; g.rs = 'idle'; g.rt = BOSS_CFG.runEveryMin + Math.random() * (BOSS_CFG.runEveryMax - BOSS_CFG.runEveryMin); }
+      else g.off += g.off > 0 ? -sb : sb;
+    }
+    g.x = GX + g.off;
+  }
+  // молоко мимо стакана
+  if(bossAway(g) && (g.pouring || g.inertia > 0)){
+    if(!g.spilled){
+      g.spilled = true; game.money = Math.max(0, game.money - BOSS_CFG.spillFine); game.st.fines += BOSS_CFG.spillFine;
+      addFloat(NX, 300, 'Мимо! −' + BOSS_CFG.spillFine + ' ◈', '#e06060'); tone(180, .15, 'sawtooth', .05); vib(30); topBar();
+    }
+    if(Math.random() < .5) addBurst(NX, 462, '#ffffff', 1);
+  }else if(!bossAway(g)){ g.spilled = false; }
+}
+/* тап по бегущему стакану возвращает его (работает и при зажатой кнопке налива) */
+cv.addEventListener('pointerdown', function(e){
+  if(!game.boss || game.phase !== 'play' || game.view !== 0) return;
+  var g = game.glass; if(!g.boss || !g.placed || g.serving || g.rs === 'idle' || g.rs === 'back') return;
+  var r = cv.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width, py = (e.clientY - r.top) * H / r.height;
+  if(Math.abs(px - g.x) < 38 && Math.abs(py - g.y) < 46){
+    if(g.rs === 'warn'){ g.rs = 'idle'; g.off = 0; g.rt = BOSS_CFG.runEveryMin + Math.random() * 1.5; addFloat(g.x, 380, 'Стоять!', '#78c878'); }
+    else{ g.rs = 'back'; addFloat(g.x, 380, 'Поймал!', '#78c878'); }
+    tone(640, .07, 'triangle', .05); vib(12);
+  }
+});
+
+/* --- оценка --- */
+function bossJudge(c, g){
+  if(bossAway(g)) return;                       // подождать, пока стакан вернётся
+  g.level = Math.max(g.level, .02); g.serving = true; g.sp = 0; c.state = 'reacting'; g.rs = 'idle'; g.off = 0;
+  var tol = game.upg.nozzle * .014, diff = Math.abs(g.level - g.target), r;
+  if(diff < .055 + tol) r = 0; else if(diff < .105 + tol) r = 1; else if(diff < .18 + tol) r = 2; else r = g.level < g.target ? 3 : 4;
+  var tm = g.mods[0], tq = g.modDone[tm] ? (g.modQ[tm] || 0) : 2;
+  var okMilk = r <= 1, okTemp = tq === 0;
+  c.bossOK = okMilk && okTemp; c.res = c.bossOK ? r : (r >= 3 ? r : 3);
+  c.temp = tm;
+  if(!c.bossOK){
+    c.bossWhy = (!okMilk && !okTemp) ? 'Всё не так! И температура, и молоко! Переделывай!' :
+      (!okTemp ? 'Это не та температура! Ровно в зелёную полоску, я же сказала!' :
+        (r >= 3 ? (r === 3 ? 'Маловато! Я просила до черты!' : 'Перелив! Переделывай!') : 'Почти, но нет! Черта была не здесь!'));
+    sRes(3); return;
+  }
+  var tries = game.bossTries;
+  var pre = PAY(c.d.b + game.upg.barrel * 6)[r] + Math.round(MODS[tm].b * 1.4);
+  var mult = Math.max(BOSS_CFG.minPayMult, 1 - BOSS_CFG.retryPenalty * tries);
+  var pay = Math.round(pre * payScale() * game.priceMult * BOSS_CFG.payMult * mult);
+  var bonus = (tries === 0 ? BOSS_CFG.firstTryBonus : 0) + (r === 0 ? BOSS_CFG.perfectBonus : 0);
+  pay += bonus;
+  game.money += pay; game.st.earn += pay; game.bossDone = true; game.bossRes = {pay: pay, tries: tries};
+  var rl = rel(c.d.id); rl.aff += 2 + (tries === 0 ? 1 : 0);
+  unlock('molka'); if(tries === 0) unlock('molka1');
+  addFloat(c.x, 235, (r === 0 ? 'ИДЕАЛЬНО! ' : '') + '+' + pay + ' ◈ x2' + (bonus ? ' (бонус +' + bonus + ')' : ''), r === 0 ? '#fff060' : '#ffd890', 2.2);
+  addBurst(c.x, 260, '#ffd890', 10); sRes(r);
+  setTimeout(function(){ tone(1568, .07, 'triangle', .05); setTimeout(function(){ tone(2093, .09, 'triangle', .05); }, 70); }, 160);
+  topBar(); save();
+}
+function bossReject(c, g){
+  game.bossTries++; game.combo = 0; game.st.err++;
+  resetGlass(); game.active = null;
+  c.state = 'bossidle'; c.bub = c.bossWhy || 'Не то! Ещё раз!'; c.bt = 3.4; c.react = 2; c.rr = 3;
+  game.bossRetry = 2.6; addFloat(c.x, 235, 'Не принято! Переделывай', '#e06060', 1.6);
+  refresh();
+}
+
+/* --- отрисовка: ножки и «!» у убегающего стакана, вспышка при прыжке чёрточки --- */
+function bossGlassFx(g){
+  if(!g.boss || g.serving) return;
+  var base = g.y + 25 * g.sc, t = game.time;
+  if(g.rs !== 'idle'){
+    var run = g.rs === 'run' || g.rs === 'back', ph = t * (run ? 34 : 14);
+    ctx.strokeStyle = '#2a1a10'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    [-1, 1].forEach(function(m, i){
+      var sw = Math.sin(ph + i * Math.PI) * (run ? 6 : 1.4), fx = g.x + m * 6 + sw;
+      ctx.beginPath(); ctx.moveTo(g.x + m * 6, base - 1); ctx.lineTo(fx, base + 8); ctx.lineTo(fx + 3 * (g.rdir || 1), base + 8); ctx.stroke();
+    });
+    ctx.lineCap = 'butt';
+    R('#2a1a10', g.x - 7, g.y - 8, 3, 4); R('#2a1a10', g.x + 4, g.y - 8, 3, 4);
+    if(g.rs === 'warn'){ var pu = .6 + .4 * Math.sin(t * 25); TX('!', g.x, g.y - 38, 18, 'rgba(255,110,90,' + pu + ')'); }
+  }
+  if(g.placed && !g.used){
+    var ty = g.y + 25 * g.sc - 50 * g.sc * g.target, a = g.jf > 0 ? .55 + Math.min(.45, g.jf * 2) : .55;
+    ctx.fillStyle = 'rgba(255,224,120,' + a + ')'; ctx.beginPath();
+    ctx.moveTo(g.x + 22 * g.sc, ty); ctx.lineTo(g.x + 30 * g.sc, ty - 5); ctx.lineTo(g.x + 30 * g.sc, ty + 5); ctx.closePath(); ctx.fill();
+    if(g.jf > 0) GL(g.x, ty, 30, Math.min(.35, g.jf), '255,224,120');
+  }
+}
+
+/* --- вызов из панели разработчика --- */
+function devSummonMolka(){
+  if(game.phase !== 'play'){ showEvent('Мольку можно вызвать только во время смены'); return false; }
+  if(!game.tutDone){ showEvent('Сначала заверши обучение'); return false; }
+  if(game.vip || game.crit){ showEvent('В особую смену Молька не придёт'); return false; }
+  if(game.boss){ showEvent('🌙 Молька уже здесь'); return false; }
+  game.cats.forEach(function(c){ if(c.state !== 'leaving') leave(c, false); });
+  game.active = null; resetGlass(); pourOff(); if(game.dlg) closeDlg();
+  passEl.style.display = 'none'; game.closing = null; $('cls').style.display = 'none';
+  game.drag.active = false; game.drag.type = null; game.view = 0;
+  game.spawned = Math.max(game.spawned, NSHIFT); game.closedOK = true;
+  bossBegin(); game.spawnT = .6;
+  return true;
 }
 /* новая одежда */
 OUTFITS.push({n: 'Новогодний свитер', c: '#b8302a', d: '#7a1c18', l: '#e8604c', p: 60}, {n: 'Хэллоуинский плащ', c: '#3a2a52', d: '#221636', l: '#e8801c', p: 70}, {n: 'Бежевый кардиган', c: '#c8a878', d: '#9a7a50', l: '#e0c898', p: 80}, {n: 'Розовое худи', c: '#d86a98', d: '#a8446e', l: '#f090b8', p: 70}, {n: 'Спортивный костюм', c: '#2a7a8a', d: '#1a5662', l: '#4aa0b0', p: 85});
