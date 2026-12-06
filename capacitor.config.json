@@ -1,0 +1,9 @@
+{
+  "appId": "com.milkandpaws.game",
+  "appName": "Milk and Paws",
+  "webDir": "www",
+  "backgroundColor": "#21150f",
+  "android": {
+    "backgroundColor": "#21150f"
+  }
+}

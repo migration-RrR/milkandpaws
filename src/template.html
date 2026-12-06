@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Milk and Paws">
+<meta name="theme-color" content="#21150f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>MILK & PAWS</title>
+<style>{{STYLE}}</style></head><body><div id="w"><canvas id="g"></canvas>
+<div id="ui">
+<div id="top"></div>
+<div id="evt"></div>
+<div id="hud"><div class="hrow"><button class="hnav" id="navL"></button><div class="hroom" id="hroom"></div><button class="hnav" id="navR"></button></div><div class="hchips" id="hchips"></div></div>
+<div id="tut"></div>
+<div id="hint"></div>
+<button class="bt p" id="talk">ПОГОВОРИТЬ</button>
+<div id="btns">
+  <button class="bt" id="bdoc">ПАСПОРТ</button>
+  <button class="bt" id="bsnack">ЗАКУСКА</button>
+  <button class="bt" id="bmod">ДОБАВКА</button>
+  <div id="tray"></div>
+  <button class="bt p" id="hold">НАЛИВАТЬ</button>
+</div>
+<div id="pass"></div>
+<div id="dlg"></div>
+<div id="sum" class="hid"></div>
+<div id="shop" class="hid"></div>
+<div id="book" class="hid"></div>
+<div id="opts" class="hid"></div>
+<div id="carmenu"></div>
+<div id="title"></div>
+</div></div>
+<script>{{SCRIPT}}</script>
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&location.hostname!=='localhost'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script></body></html>
