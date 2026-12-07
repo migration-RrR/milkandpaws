@@ -7,7 +7,9 @@ var PV_WALL = ['#9a4a38', '#c8a060', '#6a7a9a', '#d8c8a8', '#4a8a8a', '#8a5a7a',
 var PV_SIGNS = ['ЛАВКА', 'КНИГИ', 'КОФЕ', 'ПЕКАРНЯ', 'АПТЕКА', 'РЫБА', 'ЦВЕТЫ', 'МОЛОКО'];
 function pcol(c){ if(c.charAt(0) === '#') return hex2rgb(c); var m = c.match(/\d+/g); return [+m[0], +m[1], +m[2]]; }
 function pmix(a, b, t){ var x = pcol(a), y = pcol(b); t = Math.max(0, Math.min(1, t)); return 'rgb(' + Math.round(x[0] + (y[0] - x[0]) * t) + ',' + Math.round(x[1] + (y[1] - x[1]) * t) + ',' + Math.round(x[2] + (y[2] - x[2]) * t) + ')'; }
-function pp(x, y, z){ return [W / 2 + (x - PV.cx) * PV.F / z, PV.HY + (PV.ch - y) * PV.F / z]; }
+/* повороты дороги при ручном вождении: боковой сдвиг мира на дальности z (PV.bends = [[от, до, кривизна], ...] относительно машины, PV.psi = угол машины к дороге) */
+function pBend(z){ var o = -(PV.psi || 0) * z, B = PV.bends, i, a, b; for(i = 0; i < B.length; i++){ a = B[i][0]; if(z <= a) continue; b = B[i][1]; o += B[i][2] * .5 * ((z - a) * (z - a) - (z > b ? (z - b) * (z - b) : 0)); } return o; }
+function pp(x, y, z){ return [W / 2 + (x - PV.cx + (PV.bends ? pBend(z) : 0)) * PV.F / z, PV.HY + (PV.ch - y) * PV.F / z]; }
 function pPoly(col, a){ ctx.fillStyle = col; ctx.beginPath(); for(var i = 0; i < a.length; i++){ if(i) ctx.lineTo(a[i][0], a[i][1]); else ctx.moveTo(a[i][0], a[i][1]); } ctx.closePath(); ctx.fill(); }
 function pWall(xw, y1, y2, za, zb, col){ if(zb < .7) return; if(za < .7) za = .7; pPoly(col, [pp(xw, y1, za), pp(xw, y2, za), pp(xw, y2, zb), pp(xw, y1, zb)]); }
 function pFace(xa, xb, y1, y2, z, col){ if(z < .7) return; pPoly(col, [pp(xa, y1, z), pp(xa, y2, z), pp(xb, y2, z), pp(xb, y1, z)]); }
@@ -144,7 +146,7 @@ function povDestBlock(d, Du, nf, win, fog){
   pWallText(dd[0], -1, xw, d.mode === 'home' ? 5.0 : 3.9, d.mode === 'home' ? 6.0 : 5.3, za + 12, Math.min(20, .8 * dd[0].length + 1.2), pmix(dd[2], fog, fz * .5), '#fff2d0', fz);
 }
 function povStreet(d, Du, v, F, ch, cx, sk, nf, win, wx, hh, honk, acc){
-  PV.F = F; PV.cx = cx; PV.ch = ch; PV.t = d.t; var HY = PV.HY, i, j, n, m, z, z1, z2, fog = sk[1], tt = d.t, BL = 12, S = [], g;
+  PV.F = F; PV.cx = cx; PV.ch = ch; PV.t = (d.man && d.man.on) ? d.man.tt : d.t; var HY = PV.HY, i, j, n, m, z, z1, z2, fog = sk[1], tt = PV.t, BL = 12, S = [], g;
   g = ctx.createLinearGradient(0, 0, 0, HY + 10); g.addColorStop(0, sk[0]); g.addColorStop(1, sk[1]); ctx.fillStyle = g; ctx.fillRect(-8, -8, W + 16, HY + 18);
   if(nf > .3){ ctx.fillStyle = 'rgba(255,255,255,' + (nf * .85) + ')'; for(i = 0; i < 34; i++) ctx.fillRect(hr(i, 5) * W, hr(i, 6) * (HY - 60), 1 + (i % 5 === 0 ? 1 : 0), 1 + (i % 5 === 0 ? 1 : 0)); }
   var cloudy = wx.n !== 'Ясно';
@@ -155,7 +157,7 @@ function povStreet(d, Du, v, F, ch, cx, sk, nf, win, wx, hh, honk, acc){
   for(i = 0; i < 6; i++){ var cxx = ((hr(i, 8) * (W + 160) - tt * (3 + i)) % (W + 160) + W + 160) % (W + 160) - 80, cyy = 40 + hr(i, 9) * 110; ctx.beginPath(); ctx.ellipse(cxx, cyy, 44 + hr(i, 10) * 30, 10 + hr(i, 11) * 6, 0, 0, 7); ctx.ellipse(cxx + 22, cyy - 7, 26, 9, 0, 0, 7); ctx.fill(); }
   for(i = 0; i < 16; i++){ var bx = i * 24 - 14 + hr(i, 12) * 10, bhh = 22 + hr(i, 13) * 66; ctx.fillStyle = pmix(nf > .5 ? '#0c1020' : '#8a9ab8', fog, .5); ctx.fillRect(bx, HY - bhh, 16 + hr(i, 14) * 14, bhh + 2); if(nf > .4){ ctx.fillStyle = 'rgba(255,214,130,.6)'; for(j = 0; j < 3; j++) if(hr(i * 3 + j, 15) < .5) ctx.fillRect(bx + 4 + j * 5, HY - bhh + 8 + hr(i + j, 16) * (bhh - 14), 2, 2); } }
   ctx.fillStyle = win ? mixCol('#3a4466', '#e6eef8', 1 - nf) : mixCol('#14281e', '#5a8a5a', 1 - nf); ctx.fillRect(-8, HY, W + 16, H - HY + 8);
-  var cRoad = mixCol('#14161e', win ? '#4c505e' : '#565a66', 1 - nf), cWalk = mixCol('#2a3048', win ? '#d4deec' : '#9a9aa4', 1 - nf), cCurb = mixCol('#22262e', '#8a8e9a', 1 - nf), N = 22, zN = 1.5, zF = 150;
+  var cRoad = mixCol('#14161e', win ? '#4c505e' : '#565a66', 1 - nf), cWalk = mixCol('#2a3048', win ? '#d4deec' : '#9a9aa4', 1 - nf), cCurb = mixCol('#22262e', '#8a8e9a', 1 - nf), N = (d.man && d.man.on) ? 40 : 22, zN = 1.5, zF = 150;
   for(j = N - 1; j >= 0; j--){
     z1 = zF * Math.pow(zN / zF, j / N); z2 = zF * Math.pow(zN / zF, (j + 1) / N); var fz = Math.min(.9, Math.pow(z2 / 150, .8)), cr = pmix(cRoad, fog, fz), cw = pmix(cWalk, fog, fz);
     pFlat(-4.5, 4.5, 0, z2, z1, cr); pFlat(-9.6, -4.5, .16, z2, z1, cw); pFlat(4.5, 11.6, .16, z2, z1, cw); pWall(-4.5, 0, .16, z2, z1, pmix(cCurb, fog, fz)); pWall(4.5, 0, .16, z2, z1, pmix(cCurb, fog, fz));
@@ -166,6 +168,7 @@ function povStreet(d, Du, v, F, ch, cx, sk, nf, win, wx, hh, honk, acc){
   for(m = Math.floor((Du - 20) / 60); m < Math.floor((Du + 110) / 60); m++){ z1 = m * 60 + 30 - Du - 1.5; if(z1 < .7 || z1 > 100) continue; for(i = 0; i < 9; i++) pFlat(-4.2 + i * 1.05, -4.2 + i * 1.05 + .55, 0, z1, z1 + 3, pmix('#eef1f6', fog, Math.min(.9, z1 / 150))); }
   for(m = Math.floor(Du / 2.2); m < Math.floor((Du + 46) / 2.2); m++){ z1 = m * 2.2 - Du; if(z1 < .8) continue; var jc = pmix(mixCol('#1a2036', win ? '#9aa8c0' : '#6a6a74', 1 - nf), fog, Math.min(.9, z1 / 150)); pFlat(-9.6, -4.5, .17, z1, z1 + .06, jc); pFlat(4.5, 11.6, .17, z1, z1 + .06, jc); }
   pvGround(d, Du, fog);
+  if(d.man && d.man.on) manGround(d, Du, fog);
   var nA = Math.floor(Du / BL) - 1, nB = Math.floor((Du + 125) / BL);
   for(n = nB; n >= nA; n--){ povBlock(d, 1, n, Du, nf, win, fog, BL); povBlock(d, -1, n, Du, nf, win, fog, BL); }
   povDestBlock(d, Du, nf, win, fog);
@@ -179,9 +182,13 @@ function povStreet(d, Du, v, F, ch, cx, sk, nf, win, wx, hh, honk, acc){
   for(j = 0; j < 5; j++){ var X2 = (((20 + j * 41 + hr(j, 71) * 16) + (8.5 + hr(j, 72) * 6.5) * tt - Du) % 250 + 250) % 250; if(X2 > 3 && X2 < 105) S.push({z: X2, k: 'car', x: 0, col: PV_CARS[Math.floor(hr(j, 73) * 8)], front: false, big: hr(j, 74) < .16, br: false}); }
   for(j = 0; j < 7; j++){ var X3 = (((24 + j * 31 + hr(j, 75) * 12) - (8 + hr(j, 76) * 5) * tt - Du) % 240 + 240) % 240; if(X3 > 2.4 && X3 < 105) S.push({z: X3, k: 'car', x: 3, col: PV_CARS[Math.floor(hr(j, 77) * 8)], front: true, big: hr(j, 78) < .18, br: false}); }
   var sp = Math.max(0, Math.min(1, v / 13)), zl = 11 + 6 * (1 - sp) + 1.2 * Math.sin(tt * .4), hopL = honk > 0 ? Math.sin(Math.min(1, honk / .7) * Math.PI) * .09 : 0;
+  if(d.man && d.man.on){ var ml = d.man.lead, zA = ((ml[0] + 7.5 * tt - Du) % 240 + 240) % 240, zB = ((ml[1] + 9.5 * tt - Du) % 240 + 240) % 240; if(zA > 2.4 && zA < 112) S.push({z: zA, k: 'car', x: -3, col: '#3a6ac8', front: false, big: false, br: zA < 14, hop: 0}); if(zB > 2.4 && zB < 112) S.push({z: zB, k: 'car', x: -2.6, col: '#d8a030', front: false, big: false, br: false}); }
+  else{
   S.push({z: zl, k: 'car', x: -3, col: '#3a6ac8', front: false, big: false, br: acc < -.7 || honk > 0, hop: hopL});
   S.push({z: zl + 15 + 4 * Math.sin(tt * .27 + 1), k: 'car', x: -3, col: '#d8a030', front: false, big: false, br: acc < -.7});
+  }
   pvOutside(d, S, Du, tt);
+  if(d.man && d.man.on) d.man.cars = S.filter(function(o){ return o.k === 'car'; }).map(function(o){ return {x: o.x, z: o.z}; });
   S.sort(function(a, b){ return b.z - a.z; });
   for(i = 0; i < S.length; i++){
     var o = S[i], P = pp(o.x, 0, o.z), sc = PV.F / o.z, fzs = Math.min(.85, Math.pow(o.z / 150, .8));
@@ -267,7 +274,7 @@ function povCockpit(d, v, nf, honk, wx, win){
   ctx.fillStyle = '#0a0b0e'; rr(W - 122, 520, 104, 58, 10); ctx.fill(); ctx.fillStyle = nf > .2 ? '#3a2410' : '#2a1c10'; rr(W - 118, 524, 96, 50, 7); ctx.fill();
   smt('MILK&PAWS FM', W - 70, 535, 8, '#ffb04a'); smt(kpTemp() + '° ' + wx.e, W - 70, 551, 11, '#ffd890'); smt('♪ ' + (honk > 0 ? 'БИП!' : 'радио'), W - 70, 566, 8, '#c89a60');
   /* руль */
-  ctx.save(); ctx.translate(cxw, cyw); ctx.rotate(Math.sin(t * 1.1) * .012 * sp + Math.sin(t * 7) * .002 * sp);
+  ctx.save(); ctx.translate(cxw, cyw); ctx.rotate(Math.sin(t * 1.1) * .012 * sp + Math.sin(t * 7) * .002 * sp + ((DRV && DRV.man && DRV.man.on) ? DRV.man.steer * .85 : 0));
   ctx.strokeStyle = '#08090a'; ctx.lineWidth = 21; ctx.beginPath(); ctx.arc(0, 0, R0, 0, 7); ctx.stroke();
   ctx.strokeStyle = '#4a4640'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, R0 - 6, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
   ctx.fillStyle = '#16171a'; ctx.beginPath(); ctx.moveTo(-16, -30); ctx.lineTo(-92, -42); ctx.lineTo(-88, -26); ctx.lineTo(-14, -6); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(16, -30); ctx.lineTo(92, -42); ctx.lineTo(88, -26); ctx.lineTo(14, -6); ctx.closePath(); ctx.fill();
