@@ -376,7 +376,7 @@ function parNear(){
 }
 function parSyncUI(){
   var c = CUT, n = game.needs, room = parRoom(), key = room + '|' + Math.round(n.hunger) + '|' + Math.round(n.thirst) + '|' + Math.round(n.fatigue) + '|' + Math.round(TAM().mood) + '|' + game.money + '|' + (c.busy ? 1 : 0), i;
-  $('homeui').style.display = (c.out || c.kind !== 'parents') ? 'none' : 'block'; $('hren').style.display = 'none';
+  $('homeui').style.display = (c.out || c.kind !== 'parents') ? 'none' : 'block'; $('hren').style.display = 'none'; if($('hbon')) $('hbon').style.display = 'none';
   $('hpanel').style.visibility = (c.busy || c.tw) ? 'hidden' : 'visible';
   if(key !== c.uiKey){
     c.uiKey = key;

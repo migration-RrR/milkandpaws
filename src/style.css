@@ -458,3 +458,10 @@ canvas{display:block;width:100%;height:100%}
 #hren{position:absolute;right:.7em;top:17.6%;padding:.3em .7em;font:bold .82em Georgia,'Times New Roman',serif;letter-spacing:1px;color:#ffd890;background:linear-gradient(#6a4a22,#33200d 55%,#4a3015);border:1px solid #d8b068;border-radius:3px;box-shadow:0 2px 0 #0a0705;cursor:pointer;display:none;z-index:5}
 #hren:active{transform:translateY(2px);box-shadow:none}
 #hmenu .box{max-height:72%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* ежедневный бонус */
+#hbon{position:absolute;right:.7em;top:calc(17.6% + 2.3em);padding:.3em .7em;font:bold .82em Georgia,'Times New Roman',serif;letter-spacing:1px;color:#ffd890;background:linear-gradient(#6a4a22,#33200d 55%,#4a3015);border:1px solid #d8b068;border-radius:3px;box-shadow:0 2px 0 #0a0705;cursor:pointer;display:none;z-index:5}
+#hbon:active{transform:translateY(2px);box-shadow:none}
+#hbon.rdy{animation:hbonGlow 2.6s ease-in-out infinite}
+#hbon.dn{opacity:.55;filter:saturate(.6)}
+@keyframes hbonGlow{0%,100%{box-shadow:0 2px 0 #0a0705,0 0 0 rgba(255,210,100,0)}50%{box-shadow:0 2px 0 #0a0705,0 0 .9em rgba(255,210,100,.75)}}

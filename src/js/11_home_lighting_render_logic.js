@@ -249,7 +249,7 @@ function homeSyncUI(){
     var dc = dreamCost(), pc = dreamPct();
     $('hdream').innerHTML = '<div style="font-size:.8em;color:#c8b898">🎮 МЕЧТА</div><div style="font-size:.78em;color:#ffd890">PS5 + GTA 6</div><div class="nbar" style="margin:.2em 0"><i style="width:' + pc + '%;background:#c87838"></i></div><div style="font-size:.78em;color:#f0e4c8">' + Math.min(game.money, dc) + '/' + dc + ' ◈</div>';
   }
-  $('hren').style.display = 'block';
+  $('hren').style.display = 'block'; dbSync();
   var o2 = HM.near, lab = o2 ? o2.label() : '', lk = o2 ? o2.id + lab : '';
   if(lk !== HM.lblKey){ HM.lblKey = lk; var hb = $('hact'); hb.textContent = lab; hb.style.display = lab ? 'block' : 'none'; }
 }

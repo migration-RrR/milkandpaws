@@ -17,7 +17,7 @@ function extDevDates(){
   EXT_MONN.forEach(function(n, i){ btn(n, i, 1); });
 }
 function extDef(){ return {fuel: 100, can: 0, dirt: 0, sav: 0, debt: 0, photos: [], got: {}, lr: 0, lm: null, skip: 0}; }
-function extClean(o){ var d = extDef(); if(o && typeof o === 'object'){ ['fuel', 'can', 'dirt', 'sav', 'debt', 'lr'].forEach(function(k){ if(typeof o[k] === 'number' && isFinite(o[k])) d[k] = o[k]; }); if(Array.isArray(o.photos)) d.photos = o.photos.slice(0, 10); if(o.got && typeof o.got === 'object') d.got = o.got; if(o.chef && typeof o.chef === 'object') d.chef = o.chef; } return d; }
+function extClean(o){ var d = extDef(); if(o && typeof o === 'object'){ ['fuel', 'can', 'dirt', 'sav', 'debt', 'lr'].forEach(function(k){ if(typeof o[k] === 'number' && isFinite(o[k])) d[k] = o[k]; }); if(Array.isArray(o.photos)) d.photos = o.photos.slice(0, 10); if(o.got && typeof o.got === 'object') d.got = o.got; if(o.chef && typeof o.chef === 'object') d.chef = o.chef; if(o.dbn && typeof o.dbn === 'object') d.dbn = {d: typeof o.dbn.d === 'string' ? o.dbn.d.slice(0, 10) : '', s: Math.max(0, Math.min(9999, o.dbn.s | 0))}; } return d; }
 function EXT(){ if(!game.ext) game.ext = extDef(); return game.ext; }
 function extDate(day){ return new Date(2026, 11, Math.max(1, day || 1)); }
 function extMoney(d, title){ var x = EXT(); game.money += d; x.lm = game.money; try{ if(title) kpTx(title, d); if(typeof KP.lm === 'number') KP.lm = game.money; }catch(e){} topBar(); save(); }
