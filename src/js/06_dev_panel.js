@@ -179,11 +179,13 @@ function openOpts(){
   optsEl.innerHTML = '<div class="box"><div class="st">НАСТРОЙКИ</div>' +
   '<div class="srow">Громкость музыки: <b id="vbgm">' + Math.round(game.snd.bgm*100) + '%</b><input type="range" id="rbgm" min="0" max="100" value="' + Math.round(game.snd.bgm*100) + '"></div>' +
   '<div class="srow">Громкость звуков: <b id="vsfx">' + Math.round(game.snd.sfx*100) + '%</b><input type="range" id="rsfx" min="0" max="100" value="' + Math.round(game.snd.sfx*100) + '"></div>' +
+  '<div class="srow">Размер текста: <b>' + (TS >= 1.35 ? 'очень крупный' : TS >= 1.1 ? 'крупный' : 'обычный') + '</b></div><div style="display:flex;gap:.4em;margin:.2em 0 .6em"><button class="bt ' + (TS < 1.1 ? 'p' : '') + '" data-ts="1" style="flex:1">Обычный</button><button class="bt ' + (TS >= 1.1 && TS < 1.35 ? 'p' : '') + '" data-ts="1.2" style="flex:1">Крупный</button><button class="bt ' + (TS >= 1.35 ? 'p' : '') + '" data-ts="1.4" style="flex:1">Очень</button></div>' +
   '<button class="bt" id="bmute" style="margin:.8em auto;display:block">' + (game.snd.muted ? 'ВКЛЮЧИТЬ ЗВУК' : 'ВЫКЛЮЧИТЬ ЗВУК') + '</button>' +
   '<button class="bt" id="bcc" style="margin:0 auto .8em;display:block">ИЗМЕНИТЬ ВНЕШНОСТЬ</button>' +
   '<button class="bt p" id="optcl" style="margin:0 auto;display:block">ГОТОВО</button></div>';
   $('rbgm').oninput = function(e){ game.snd.bgm = e.target.value / 100; $('vbgm').textContent = e.target.value + '%'; save(); };
   $('rsfx').oninput = function(e){ game.snd.sfx = e.target.value / 100; $('vsfx').textContent = e.target.value + '%'; save(); };
+  Array.prototype.forEach.call(optsEl.querySelectorAll('[data-ts]'), function(b){ b.onclick = function(){ au(); sClick(); setTS(parseFloat(b.getAttribute('data-ts'))); openOpts(); refresh(); }; });
   $('bmute').onclick = function(){ game.snd.muted = !game.snd.muted; if(game.snd.muted) pourOff(); save(); openOpts(); };
   $('bcc').onclick = function(){ au(); sClick(); openCreator('edit'); };
   $('optcl').onclick = function(){ au(); sClick(); optsEl.classList.add('hid'); refresh(); };

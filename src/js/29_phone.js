@@ -41,7 +41,7 @@ function kpSb(){
 function kpRefresh(){ if(!KP.open) return; var ae = document.activeElement; if(ae && ae.tagName === 'INPUT') return; if(KP.app === 'tok' || KP.app === '' || KP.app === 'msg' && KP.ch || KP.app === 'tube' && KP.tv !== null){ if(KP.app === '') kpR(1); else if(KP.app === 'msg') kpR(1); return; } kpR(1); }
 function kpFrame(cls, title, ic, body, foot){ return '<div class="kpap ' + cls + '"><div class="kph"><button class="kpbk" data-a="home">‹</button><b>' + ic + ' ' + title + '</b></div><div class="kpbody">' + body + '</div>' + (foot || '') + '</div>'; }
 function kpR(keep){
-  var a = $('kpa'); if(!a) return; var sc = a.querySelector('.kpbody'), st = sc ? sc.scrollTop : 0, h;
+  var a = $('kpa'); if(!a) return; var kps = a.closest ? a.closest('.kps') : null; if(kps) kps.classList.toggle('dk', kpNight()); var sc = a.querySelector('.kpbody'), st = sc ? sc.scrollTop : 0, h;
   if(KP.bat <= 0){ h = '<div class="kpap kpdead"><div style="font-size:5em">🪫</div><b>Телефон разряжен</b><div>Приложения недоступны до подзарядки.</div>' + (game.phase === 'home' ? '<button data-a="chg">' + (KP.chg ? '⚡ Заряжается...' : '🔌 Поставить на зарядку') + '</button>' : '') + '</div>'; }
   else if(KP.app === '') h = kpHome(); else if(KP.app === 'eda') h = kpEda(); else if(KP.app === 'tok') h = kpTok(); else if(KP.app === 'tube') h = kpTube(); else if(KP.app === 'msg') h = kpMsg(); else if(KP.app === 'bank') h = kpBank(); else if(KP.app === 'todo') h = kpTodo(); else if(KP.app === 'calls') h = kpCalls(); else if(KP.app === 'set') h = kpSet(); else if(KP.app === 'sav') h = extSavHtml(); else if(KP.app === 'cam') h = extCamHtml(); else h = kpWxCal();
   a.innerHTML = h; var f = a.firstChild; if(keep && f && f.classList) f.classList.add('kpst'); var nb = a.querySelector('.kpbody'); if(nb && keep) nb.scrollTop = st;
@@ -248,7 +248,7 @@ function kpSet(){
   function shop(L, own, cur, a, pi){ var x = ''; L.forEach(function(v, i){ var sw = a === 'swp' ? v[1] : 'linear-gradient(145deg,' + v[1] + ',' + v[2] + ')'; x += '<div class="kptr"><span style="display:flex;gap:.6em;align-items:center"><i style="display:block;width:2.2em;height:2.2em;border-radius:.6em;background:' + sw + '"></i>' + v[0] + '</span>' + (own[i] ? (cur === i ? '<b>✓ выбрано</b>' : '<button class="kpbn" data-a="' + a + '" data-b="' + i + '">Выбрать</button>') : '<button class="kpbn" data-a="' + a + '" data-b="' + i + '">' + v[pi] + ' ◈</button>') + '</div>'; }); return x; }
   var h = '<b>Уведомления</b><div class="kptr" style="margin-top:.5em" data-a="sdnd"><span>🔕 Не беспокоить<small>без всплывашек и звука везде</small></span><b>' + (KP.dnd ? 'ВКЛ' : 'выкл') + '</b></div>';
   h += '<b>Звук</b>' + ch('ssnd', KP.snd, [['m', '🔔 Мелодия'], ['s', '🔕 Тихо'], ['v', '📳 Вибрация']]);
-  h += '<b>Тема</b>' + ch('sth', KP.th, [['a', '🌗 Авто'], ['d', '☀️ День'], ['n', '🌙 Ночь']]);
+  h += '<b>Тема</b>' + ch('sth', KP.th, [['a', '🌗 Авто (ночью тёмная)'], ['d', '☀️ Светлая'], ['n', '🌙 Тёмная']]);
   h += '<p style="margin:.7em 0 .3em"><b>Обои</b> <small style="color:#7a6a5a">на счёте ' + game.money + ' ◈</small></p>' + shop(WPS, KP.ownW, KP.wp, 'swp', 2) + '<p style="margin:.7em 0 .3em"><b>Чехлы</b></p>' + shop(KCS, KP.ownC, KP.cs, 'scs', 3);
   return kpFrame('a-set', 'Настройки', '⚙️', h);
 }

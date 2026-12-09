@@ -28,7 +28,7 @@ canvas{display:block;width:100%;height:100%}
 #btns{position:absolute;bottom:2.1em;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:.65em;pointer-events:none;padding:0 .7em}
 #btns .bt{pointer-events:auto;display:none}
 #hold{font-size:1.5em;padding:.8em 1.25em}
-#evt{position:absolute;top:9.4em;left:.8em;right:.8em;background:rgba(34,22,14,.94);border:1px solid #c87838;color:#f5e6c8;padding:.45em .7em;font-size:1.05em;text-align:center;display:none;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.6);z-index:25}
+#evt{position:absolute;top:9.4em;left:.8em;right:.8em;background:rgba(34,22,14,.94);border:1px solid #c87838;color:#f5e6c8;padding:.45em .7em;font-size:calc(1.05em*var(--ts,1));text-align:center;display:none;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.6);z-index:25}
 #dlg{position:absolute;left:.8em;right:.8em;bottom:1em;background:rgba(24,18,14,.98);border:2px solid #7a5530;padding:1em;display:none;box-shadow:0 0 0 3px #0a0705;z-index:15}
 #dlg .nm{color:#c87838;font-size:1.2em;font-weight:bold;letter-spacing:2px;margin-bottom:.4em;display:flex;justify-content:space-between}
 #dlg .tx{color:#f0e8d0;font-size:1.22em;line-height:1.35;margin-bottom:.8em}
@@ -140,7 +140,7 @@ canvas{display:block;width:100%;height:100%}
 .scard .sbtn{width:100%;text-align:center;padding:.5em .2em;font-size:.9em}
 .need{color:#e08070;font-size:.75em;text-align:center}
 /* ===== v11: обучение, книга, звёзды ===== */
-#tut{position:absolute;top:10.4em;left:.8em;right:.8em;background:rgba(40,26,12,.96);border:2px solid #e0a040;color:#fff0d0;padding:.55em .7em;font-size:1.02em;line-height:1.3;display:none;pointer-events:none;z-index:14;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#tut{position:absolute;top:10.4em;left:.8em;right:.8em;background:rgba(40,26,12,.96);border:2px solid #e0a040;color:#fff0d0;padding:.55em .7em;font-size:calc(1.02em*var(--ts,1));line-height:1.3;display:none;pointer-events:none;z-index:14;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 #tut b{color:#ffd870}
 #tut .sbtn{pointer-events:auto;width:auto;font-size:.8em;padding:.3em .5em;margin-top:.4em}
 .tabs{display:flex;gap:.4em;margin-bottom:.7em}
@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%}
 #btns #bdoc{font-size:1.6em;padding:.95em .4em;background:linear-gradient(#8c5726,#6a3c14);border-color:var(--amber2);letter-spacing:2px;animation:glow 1.6s ease-in-out infinite}
 #btns #bdoc.on,#btns #bdoc:active{animation:none}
 #ui>#hint{display:none!important}
-#tut{top:13.6em!important;font-size:.9em!important}
+#tut{top:13.6em!important;font-size:calc(.9em*var(--ts,1))!important}
 .hchips{flex-wrap:wrap;font-size:.85em}
 /* ===== СТАРИННЫЙ HUD ===== */
 :root{--gold:#d8b068;--gold2:#f0d898;--brass:#8a6a34;--serif:'Palatino Linotype','Book Antiqua',Palatino,'Times New Roman',serif}
@@ -469,6 +469,34 @@ canvas{display:block;width:100%;height:100%}
 #hren{position:absolute;right:.7em;top:17.6%;padding:.3em .7em;font:bold .82em Georgia,'Times New Roman',serif;letter-spacing:1px;color:#ffd890;background:linear-gradient(#6a4a22,#33200d 55%,#4a3015);border:1px solid #d8b068;border-radius:3px;box-shadow:0 2px 0 #0a0705;cursor:pointer;display:none;z-index:5}
 #hren:active{transform:translateY(2px);box-shadow:none}
 #hmenu .box{max-height:72%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* ежедневный бонус */
+#hbon{position:absolute;right:.7em;top:calc(17.6% + 2.3em);padding:.3em .7em;font:bold .82em Georgia,'Times New Roman',serif;letter-spacing:1px;color:#ffd890;background:linear-gradient(#6a4a22,#33200d 55%,#4a3015);border:1px solid #d8b068;border-radius:3px;box-shadow:0 2px 0 #0a0705;cursor:pointer;display:none;z-index:5}
+#hbon:active{transform:translateY(2px);box-shadow:none}
+#hbon.rdy{animation:hbonGlow 2.6s ease-in-out infinite}
+#hbon.dn{opacity:.55;filter:saturate(.6)}
+@keyframes hbonGlow{0%,100%{box-shadow:0 2px 0 #0a0705,0 0 0 rgba(255,210,100,0)}50%{box-shadow:0 2px 0 #0a0705,0 0 .9em rgba(255,210,100,.75)}}
+
+/* размер текста (настройка): контейнеры без своего размера */
+#hmenu,#dlg,#hneeds,#hroomlbl,#hdream,#sum,#shop,#book,#opts,#pass,#hpanel{font-size:calc(1em*var(--ts,1))}
+
+/* тёмная тема телефона (Настройки → Тема) */
+.kps.dk .a-eda,.kps.dk .a-td,.kps.dk .a-call,.kps.dk .a-set,.kps.dk .a-bank,.kps.dk .a-msg{background:#15131b;color:#ece6f2}
+.kps.dk .kpit,.kps.dk .kptr,.kps.dk .kptot,.kps.dk .kpct,.kps.dk .kpbb,.kps.dk .kpwk,.kps.dk .kptb,.kps.dk .kpsh,.kps.dk .kpin2.ft{background:#242130;color:#ece6f2}
+.kps.dk .kpbb.me{background:#2a9a66;color:#fff}
+.kps.dk .kptb{border-top-color:#38334a}.kps.dk .kptb button{color:#a89cc0}.kps.dk .kptb button.on{color:#ff8a3c}
+.kps.dk .kpin small,.kps.dk .kptr small,.kps.dk .kpct small,.kps.dk .a-td .kptr small,.kps.dk .a-call .kptr small,.kps.dk .a-set .kptr small{color:#a89cc0}
+.kps.dk .kpch button,.kps.dk .kpq button,.kps.dk .a-td .kptab button{background:#332f44;color:#e4dcf0}
+.kps.dk .kpch button.on,.kps.dk .a-td .kptab button.on{background:#ff7a1c;color:#fff}
+.kps.dk .kprp button{background:#242130;color:#7ae0a8;border-color:#2a9a66}
+.kps.dk .a-eda .kpsr{background:#332f44;color:#ece6f2}
+.kps.dk .kpin2 input{background:#1c1926;color:#ece6f2;border-color:#4a4460}
+.kps.dk .kpst2 i,.kps.dk .kpcb u{background:#38334a}
+.kps.dk .kptot .g{border-top-color:#4a4460}
+.kps.dk .kpsh p b{color:#c8b8e0}
+.kps.dk .kpw1,.kps.dk .kprw{color:#fff}
+.kps.dk .kptr b.p{color:#5ae08a}.kps.dk .kptr b.m{color:#ff7a7a}
+.kps.dk .kpbn{background:#ff8a1c}
 </style></head><body><div id="w"><canvas id="g"></canvas>
 <div id="ui">
 <div id="top"></div>
@@ -501,6 +529,8 @@ function $(i){ return document.getElementById(i); }
 var cv = $('g'), ctx = cv.getContext('2d');
 var DPR = 2; cv.width = W*DPR; cv.height = H*DPR;
 var wr = $('w');
+var TS = 1.2; try{ var _ts = parseFloat(localStorage.getItem('mp_ts')); if(_ts >= 1 && _ts <= 1.6) TS = _ts; }catch(e){}
+function setTS(v){ TS = v; try{ localStorage.setItem('mp_ts', String(v)); }catch(e){} wr.style.setProperty('--ts', v); }
 var evtT = 0, fadeT = 0, skyP = null;
 
 var kpKb = 0;
@@ -510,7 +540,7 @@ function resize(){
   if(w > window.innerWidth){ w = window.innerWidth; h = w * H / W; }
   wr.style.width = w + 'px';
   wr.style.height = h + 'px';
-  wr.style.fontSize = (h / H * 10) + 'px';
+  wr.style.fontSize = (h / H * 10) + 'px'; wr.style.setProperty('--ts', TS);
 }
 window.addEventListener('resize', resize);
 resize();
@@ -4241,11 +4271,13 @@ function openOpts(){
   optsEl.innerHTML = '<div class="box"><div class="st">НАСТРОЙКИ</div>' +
   '<div class="srow">Громкость музыки: <b id="vbgm">' + Math.round(game.snd.bgm*100) + '%</b><input type="range" id="rbgm" min="0" max="100" value="' + Math.round(game.snd.bgm*100) + '"></div>' +
   '<div class="srow">Громкость звуков: <b id="vsfx">' + Math.round(game.snd.sfx*100) + '%</b><input type="range" id="rsfx" min="0" max="100" value="' + Math.round(game.snd.sfx*100) + '"></div>' +
+  '<div class="srow">Размер текста: <b>' + (TS >= 1.35 ? 'очень крупный' : TS >= 1.1 ? 'крупный' : 'обычный') + '</b></div><div style="display:flex;gap:.4em;margin:.2em 0 .6em"><button class="bt ' + (TS < 1.1 ? 'p' : '') + '" data-ts="1" style="flex:1">Обычный</button><button class="bt ' + (TS >= 1.1 && TS < 1.35 ? 'p' : '') + '" data-ts="1.2" style="flex:1">Крупный</button><button class="bt ' + (TS >= 1.35 ? 'p' : '') + '" data-ts="1.4" style="flex:1">Очень</button></div>' +
   '<button class="bt" id="bmute" style="margin:.8em auto;display:block">' + (game.snd.muted ? 'ВКЛЮЧИТЬ ЗВУК' : 'ВЫКЛЮЧИТЬ ЗВУК') + '</button>' +
   '<button class="bt" id="bcc" style="margin:0 auto .8em;display:block">ИЗМЕНИТЬ ВНЕШНОСТЬ</button>' +
   '<button class="bt p" id="optcl" style="margin:0 auto;display:block">ГОТОВО</button></div>';
   $('rbgm').oninput = function(e){ game.snd.bgm = e.target.value / 100; $('vbgm').textContent = e.target.value + '%'; save(); };
   $('rsfx').oninput = function(e){ game.snd.sfx = e.target.value / 100; $('vsfx').textContent = e.target.value + '%'; save(); };
+  Array.prototype.forEach.call(optsEl.querySelectorAll('[data-ts]'), function(b){ b.onclick = function(){ au(); sClick(); setTS(parseFloat(b.getAttribute('data-ts'))); openOpts(); refresh(); }; });
   $('bmute').onclick = function(){ game.snd.muted = !game.snd.muted; if(game.snd.muted) pourOff(); save(); openOpts(); };
   $('bcc').onclick = function(){ au(); sClick(); openCreator('edit'); };
   $('optcl').onclick = function(){ au(); sClick(); optsEl.classList.add('hid'); refresh(); };
@@ -4500,9 +4532,10 @@ function homeMenu(title, items){
   var m = $('hmenu'); HM.menu = true; HM.dir = 0;
   var html = '<div class="box"><div class="nm"><span>КОТИК</span></div><div class="tx">' + title + '</div>';
   for(var i = 0; i < items.length; i++) html += '<button class="bt ' + (items[i].cls || '') + '" data-i="' + i + '">' + items[i].t + '</button>';
-  html += '</div>'; m.innerHTML = html; m.style.display = 'flex';
+  html += '</div>'; m.innerHTML = html; m.style.display = 'flex'; HM.menuAt = Date.now();
   var bs = m.querySelectorAll('button');
   for(var j = 0; j < bs.length; j++){ (function(b){ b.onclick = function(){
+    if(Date.now() - (HM.menuAt || 0) < 420) return; /* тот же тап, что открыл меню, не должен нажать пункт */
     au(); sClick(); var it = items[parseInt(b.getAttribute('data-i'), 10)]; m.style.display = 'none'; HM.menu = false; HM.menuKind = ''; if(it && it.f) it.f(); }; })(bs[j]); }
 }
 var RECIPES = [
@@ -4745,7 +4778,11 @@ function tamBowl(cx, y, kind, lv){
     }
   }
 }
-function tamDrawBowls(){ var c = TAM(); tamBowl(1160, TAM_BOWL_Y, 'w', c.bowlW); tamBowl(1190, TAM_BOWL_Y, 'f', c.bowlF); }
+function tamDrawBowls(){
+  var c = TAM(), A = HM.act, fw = c.bowlW, ff = c.bowlF;
+  if(A && A.k === 'bowl' && A.bk){ var pr = Math.min(1, A.t / A.dur); if(A.bk === 'f') ff = Math.max(0, c.bowlF - A.amt * pr); else fw = Math.max(0, c.bowlW - A.amt * pr); }
+  tamBowl(1160, TAM_BOWL_Y, 'w', fw); tamBowl(1190, TAM_BOWL_Y, 'f', ff);
+}
 function tamFillWater(){
   startAct('wash', 1.7, function(){ TAM().bowlW = 100; save(); sayHm('Свежая вода налита в миску!', 3); tone(700, .08, 'sine', .05); }, 1);
 }
@@ -4754,12 +4791,14 @@ function tamDrinkBowl(){
   if(c.bowlW <= 0){ sayHm('Миска пуста! Налей свежей воды.', 3.2); return; }
   if(game.needs.thirst < 8){ sayHm('Пить не хочется: уже напился.', 2.8); return; }
   startAct('bowl', 2.8, function(){ var a = Math.min(c.bowlW, 45); c.bowlW -= a; game.needs.thirst = cl01(game.needs.thirst - a * 1.1); addMin(5); save(); sayHm('Лак-лак… Свежая водичка!', 3); sGulp(); }, 1);
+  if(HM.act){ HM.act.bk = 'w'; HM.act.amt = Math.min(c.bowlW, 45); }
 }
 function tamEatBowl(){
   var c = TAM();
   if(c.bowlF <= 0){ sayHm('Миска пуста! Насыпь корм.', 3.2); return; }
   if(game.needs.hunger < 8){ sayHm('Не голоден: поесть можно позже.', 2.8); return; }
   startAct('bowl', 3.4, function(){ var a = Math.min(c.bowlF, 50); c.bowlF -= a; game.needs.hunger = cl01(game.needs.hunger - a); addMin(12); save(); sayHm('Ням-ням! Вкусный обед.', 3); }, 1);
+  if(HM.act){ HM.act.bk = 'f'; HM.act.amt = Math.min(c.bowlF, 50); }
 }
 function tamFeedBowl(f){
   var c = TAM(), S = f.src === 'food' ? game.food : game.pantry;
@@ -4934,7 +4973,7 @@ function leaveBar(){
 }
 
 /* ===================== ГРАФИКА КВАРТИРЫ ===================== */
-function smt(t, x, y, sz, col, al){ ctx.font = 'bold ' + sz + 'px "Courier New",monospace'; ctx.textAlign = al || 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(t, x, y); }
+function smt(t, x, y, sz, col, al){ if(sz <= 11) sz = Math.round(sz * TS * 2) / 2; ctx.font = 'bold ' + sz + 'px "Courier New",monospace'; ctx.textAlign = al || 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(t, x, y); }
 function hex2rgb(c){ return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }
 function mixCol(a, b, t){ var x = hex2rgb(a), y = hex2rgb(b); return 'rgb(' + Math.round(x[0] + (y[0] - x[0]) * t) + ',' + Math.round(x[1] + (y[1] - x[1]) * t) + ',' + Math.round(x[2] + (y[2] - x[2]) * t) + ')'; }
 var SKYK = [[0, '#070b1e', '#161c3c'], [5, '#0d1230', '#2a2548'], [6.5, '#3a3e72', '#e89a6a'], [8, '#6aa8e0', '#f4d8a8'], [12, '#4a98e0', '#a8d8f4'], [17, '#5a90d0', '#f4c888'], [19, '#4a3a78', '#f08858'], [21, '#1a1840', '#4a3060'], [24, '#070b1e', '#161c3c']];
@@ -4970,7 +5009,7 @@ function drawSkyIn(x, y, w, h){
   }
 }
 /* ---------- герой-котик ---------- */
-var FURC = '#eba85e', FURD = '#c8782c', CREAMC = '#f6e2bc', HK = 1.45;
+var FURC = '#eba85e', FURD = '#c8782c', CREAMC = '#f6e2bc', HK = 1.45, HOME_HS = 1.4; /* HOME_HS: размер котёнка дома */
 function heroDress0(of, i, by){
   var c = of.c, d = of.d, l = of.l, ST = 'rgba(0,0,0,.4)';
   function body(x, y, w, h, r){ ctx.fillStyle = c; rr(x, y, w, h, r); ctx.fill(); ctx.strokeStyle = ST; ctx.lineWidth = 1; ctx.stroke(); }
@@ -5018,10 +5057,11 @@ function heroDress0(of, i, by){
 function drawHero(x, y, s, face, o){
   o = o || {};
   var t = o.t != null ? o.t : game.time, mode = o.mode || 'stand', wk = !!o.walk, oi = PREV ? PREV.o : (game.outfit || 0), of = OUTFITS[oi], sit = (mode === 'sit' || mode === 'eat' || mode === 'bowl'), tcs = o.clean ? 0 : tamStage();
-  var arm = null;
+  var arm = null, eb = 0, ec = 0;
+  if(mode === 'eat' || mode === 'bowl'){ var eph = (t * .9) % 1; eb = eph < .32 ? Math.sin(eph / .32 * Math.PI) : 0; ec = eph >= .3 ? 15 : 0; } /* eb: наклон за куском, ec: частота жевания */
   if(!wk){
     if(mode === 'drink') arm = -2.2 + Math.sin(t * 6) * .05;
-    else if(mode === 'eat') arm = -2.0 + Math.sin(t * 9) * .18;
+    else if(mode === 'eat') arm = -1.5 - eb * .6;
     else if(mode === 'cook') arm = -1.35 + Math.sin(t * 8) * .3;
     else if(mode === 'prep') arm = -1.1 + Math.sin(t * 14) * .25;
     else if(mode === 'wash') arm = -1.0 + Math.sin(t * 12) * .15;
@@ -5034,7 +5074,7 @@ function drawHero(x, y, s, face, o){
   if(tcs >= 3 && tcs <= 4) ctx.rotate(Math.sin(t * 2.3) * .04);
   ctx.fillStyle = 'rgba(0,0,0,.33)'; ctx.beginPath(); ctx.ellipse(0, 3, (sit ? 36 : 28) * kk, 7 * kk + 1, 0, 0, 7); ctx.fill();
   ctx.scale(HK, HK);
-  smCatFig(K, t, 0, wk, {sit: sit, arm: arm, armItem: o.cup ? 'cup' : mode, cupCol: o.cup ? o.cup.col : null, eyesClosed: o.eyesClosed || tamEyes(t, tcs, o), headDy: (mode === 'bowl' ? 12 + Math.sin(t * 10) * 1.6 : (mode === 'eat' ? Math.sin(t * 9) * .8 : 0)) + (tcs >= 2 && tcs <= 4 ? 2 : 0), sleeve: oi === 3 ? of.d : of.c,
+  smCatFig(K, t, 0, wk, {sit: sit, arm: arm, armItem: o.cup ? 'cup' : mode, cupCol: o.cup ? o.cup.col : null, eyesClosed: o.eyesClosed || tamEyes(t, tcs, o), chew: ec, headDy: (mode === 'bowl' ? 11 + eb * 4 + (ec ? Math.sin(t * 16) * 1.1 : 0) : (mode === 'eat' ? eb * 6 + (ec ? Math.sin(t * 16) * .8 : 0) : 0)) + (tcs >= 2 && tcs <= 4 ? 2 : 0), sleeve: oi === 3 ? of.d : of.c,
     dress: function(by){ heroDress(of, oi, by); },
     after: function(hx, hy, by){
       heroAcc(hx, hy, by); tamFx(hx, hy, by, t, tcs, o);
@@ -5616,8 +5656,21 @@ function artKitchen(){
   // полка с банками и календарь
   ctx.save(); ctx.translate(0, DYK); R('rgba(0,0,0,.3)', 258, 196, 86, 5); R('#1a0f07', 256, 186, 88, 8); R('#a8763e', 257, 187, 86, 5); var jc = ['#e8c070', '#c88858', '#e8e0c8', '#8ab868'];
   for(i = 0; i < 4; i++){ R('#1a0f07', 262 + i * 20, 152, 16, 34); R('rgba(190,215,225,.5)', 263 + i * 20, 153, 14, 33); R(jc[i], 264 + i * 20, 166, 12, 20); R('#8a5a2c', 262 + i * 20, 148, 16, 5); R('#f0e4c8', 267 + i * 20, 170, 7, 7); }
-  R('#1a0f07', 260, 216, 74, 74); R('#f4ecd8', 262, 218, 70, 70); R('#c84a3a', 262, 218, 70, 14); smt('НОЯ', 297, 225, 9, '#fff0d0'); for(i = 0; i < 7; i++) for(var j = 0; j < 5; j++) R('rgba(60,40,20,.5)', 266 + i * 9, 238 + j * 10, 5, 4);
+  kitCalendar();
   DEC3(); ctx.restore(); PEND(258, 126, '#f0c878'); SPEC();
+}
+/* календарь на кухне: месяц и число берутся из игрового дня, сегодняшний день обведён красным */
+function kitCalendar(){
+  ctx.save(); ctx.translate(17, -2);
+  var d = extDate(game.day), mo = d.getMonth(), cur = d.getDate(), off = (((game.day - cur) % 7) + 7) % 7, /* день недели берём из игры, как в шапке: день 1 = понедельник */ dim = new Date(d.getFullYear(), mo + 1, 0).getDate(), i, c, r, n;
+  R('rgba(0,0,0,.3)', 256, 214, 86, 4); R('#1a0f07', 255, 211, 84, 91); R('#f4ecd8', 257, 213, 80, 87); R('#c84a3a', 257, 213, 80, 17);
+  smt(EXT_MONN[mo].toUpperCase(), 297, 222, 10, '#fff0d0'); R('#1a0f07', 276, 207, 3, 6); R('#1a0f07', 315, 207, 3, 6);
+  for(i = 0; i < 7; i++) smt('ПВСЧПСВ'.charAt(i), 263 + i * 11.4, 236, 7, i > 4 ? '#3a5a8a' : '#5a3a20');
+  R('rgba(60,40,20,.35)', 259, 241, 76, 1);
+  for(n = 1; n <= dim; n++){ c = (off + n - 1) % 7; r = Math.floor((off + n - 1) / 7); var cx = 263 + c * 11.4, cy = 248 + r * 8.6;
+    if(n === cur){ R('#1a0f07', cx - 5.5, cy - 4.6, 11, 9.2); R('#d83a2a', cx - 4.5, cy - 3.8, 9, 7.6); smt(String(n), cx, cy + .3, 7, '#ffffff'); }
+    else smt(String(n), cx, cy, 7, c > 4 ? '#3a5a8a' : (n < cur ? 'rgba(60,40,20,.5)' : '#3a2410')); }
+  ctx.restore();
 }
 var ROOMART = [artBath, artBedroom, artLiving, artKitchen];
 var roomLayer = [];
@@ -5628,13 +5681,14 @@ function BIGPLANT(x, y, s){ FS(x, y + 4, 34 * s, 8); ctx.fillStyle = '#1a0f07'; 
 var ROOMX = [
   function(){ SCONCE(101, 285, '#f0c878'); SCONCE(185, 285, '#f0c878'); },
   function(){  },
-  function(){  },
+  function(){ if(DC('ny')[0]) nyDraw(); },
   function(){ }
 ];
 function roomImg(r){
+  if(roomLayer[r] && r === 3 && roomLayer[r].day !== game.day) roomLayer[r] = null; /* календарь меняется вместе с днём */
   if(!roomLayer[r]){
     var c = document.createElement('canvas'); c.width = RW * DPR; c.height = H * DPR; var x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
-    roomLayer[r] = {cv: c, x: x}; var _c = ctx; ctx = x;
+    roomLayer[r] = {cv: c, x: x, day: game.day}; var _c = ctx; ctx = x;
     try{ WD = 100; FL = 438 + WD; ROOMART[r](); ROOMX[r](); var wg = lgr(0, 36, 0, 438, [0, 'rgba(5,8,12,.2)', .3, ['rgba(30,72,78,.1)', 'rgba(20,34,48,.12)', 'rgba(82,43,27,.1)', 'rgba(88,67,38,.08)'][r], 1, 'rgba(5,4,3,.22)']); ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.fillRect(0, 36, RW, 402); }
     finally{ ctx = _c; }
   }
@@ -5655,13 +5709,14 @@ var HOME_LAMPS = [{x: 200, y: 92, r: 120}, {x: RW + 112, y: 92, r: 110}, {x: 2 *
 
 /* ===================== ДОМ: СИСТЕМА ОСВЕЩЕНИЯ ===================== */
 var LIGHTS = [
-  {id: 'bath', n: 'свет в ванной', x: 200, y: 92, cy: 290, rx: 185, ry: 300, s: .95, c: '255,240,215', g: .2, main: 1},
-  {id: 'bed', n: 'свет в спальне', x: RW + 112, y: 92, cy: 290, rx: 185, ry: 300, s: .95, c: '255,214,150', g: .22, main: 1},
-  {id: 'liv', n: 'люстру в гостиной', x: 2 * RW + 180, y: 92, cy: 290, rx: 190, ry: 300, s: .95, c: '255,196,120', g: .24, main: 1},
-  {id: 'kit', n: 'свет на кухне', x: 3 * RW + 258, y: 92, cy: 290, rx: 190, ry: 300, s: .95, c: '255,236,190', g: .2, main: 1},
-  {id: 'bedside', n: 'прикроватную лампу', x: RW + 325, y: 446, cy: 446, rx: 125, ry: 140, s: .8, c: '255,176,96', g: .28},
-  {id: 'floor', n: 'торшер', x: 2 * RW + 172, y: 335, cy: 335, rx: 125, ry: 160, s: .8, c: '255,188,110', g: .26},
-  {id: 'desk', n: 'настольную лампу', x: 2 * RW + 268, y: 460, cy: 470, rx: 105, ry: 105, s: .8, c: '255,214,140', g: .26}
+  {id: 'bath', n: 'свет в ванной', x: 200, y: 92, cy: 290, rx: 250, ry: 330, s: 1, c: '255,240,215', g: .3, main: 1},
+  {id: 'bed', n: 'свет в спальне', x: RW + 112, y: 92, cy: 290, rx: 250, ry: 330, s: 1, c: '255,214,150', g: .32, main: 1},
+  {id: 'liv', n: 'люстру в гостиной', x: 2 * RW + 180, y: 92, cy: 290, rx: 255, ry: 330, s: 1, c: '255,196,120', g: .34, main: 1},
+  {id: 'kit', n: 'свет на кухне', x: 3 * RW + 258, y: 92, cy: 290, rx: 255, ry: 330, s: 1, c: '255,236,190', g: .3, main: 1},
+  {id: 'bedside', n: 'прикроватную лампу', x: RW + 325, y: 446, cy: 446, rx: 170, ry: 190, s: .95, c: '255,176,96', g: .36},
+  {id: 'floor', n: 'торшер', x: 2 * RW + 172, y: 335, cy: 335, rx: 170, ry: 210, s: .95, c: '255,188,110', g: .34},
+  {id: 'tv', n: 'телевизор', tv: 1, x: 2 * RW + 322, y: 443, cy: 443, rx: 230, ry: 190, s: .8, c: '130,170,255', g: .34},
+  {id: 'desk', n: 'настольную лампу', x: 2 * RW + 268, y: 460, cy: 470, rx: 150, ry: 150, s: .95, c: '255,214,140', g: .34}
 ];
 var SWL = [{id: 'bath', x: 336, y: 262}, {id: 'bed', x: RW + 298, y: 360}, {id: 'liv', x: 2 * RW + 140, y: 397}, {id: 'kit', x: 3 * RW + 112, y: 330}];
 var LGO = {};
@@ -5681,15 +5736,17 @@ function lightGo(id){ var o = LGO[id], hx = HM.hx == null ? HM.x : HM.hx; HM.sit
 })();
 function lightTick(dt){
   homeInit(); HM.lv = HM.lv || {};
-  LIGHTS.forEach(function(L){ var tg = game.lights[L.id] ? 1 : 0, v = HM.lv[L.id]; if(v == null) v = tg; HM.lv[L.id] = v < tg ? Math.min(tg, v + dt * 3.2) : Math.max(tg, v - dt * 3.2); });
+  LIGHTS.forEach(function(L){ var tg = (L.tv ? HM.tv : game.lights[L.id]) ? 1 : 0, v = HM.lv[L.id]; if(v == null) v = tg; HM.lv[L.id] = v < tg ? Math.min(tg, v + dt * 3.2) : Math.max(tg, v - dt * 3.2); });
   if(HM.swPend){ var o = LGO[HM.swPend]; if(!o || Math.abs(HM.x - o.cx) > 2 || HM.act || HM.menu) HM.swPend = null; else if(!HM.hwalk && Math.abs((HM.hx == null ? HM.x : HM.hx) - o.cx) < 3){ var id = HM.swPend; HM.swPend = null; lightToggle(id); } }
 }
 function lightCloud(){ try{ var e = kpWx(game.day).e || ''; return ['☁', '🌧', '⛈', '🌫', '🌨', '❄'].some(function(c){ return e.indexOf(c) >= 0; }) ? .6 : 0; }catch(er){ return 0; } }
 var LCV = null;
 function homeLight(cam){
-  var hh = (game.clock / 60) % 24, nf = nightF(game.clock / 60), day = 1 - nf, cl = lightCloud(), i, w, L, e, x, g, A = .76 * nf + .07 * cl * day, wm = hh > 12 && hh < 22 ? 1 : .3, tw = Math.min(1, Math.max(0, (nf - .1) / .6));
+  var hh = (game.clock / 60) % 24, nf = nightF(game.clock / 60), day = 1 - nf, cl = lightCloud(), i, w, L, e, x, g, A = .58 * nf + .06 * cl * day, wm = hh > 12 && hh < 22 ? 1 : .3, tw = Math.min(1, Math.max(0, (nf - .1) / .6));
   var VW = Math.ceil(HV_VW) + 4, VH = 600; HM.lv = HM.lv || {};
-  function lv(id){ var v = HM.lv[id]; if(v == null) v = game.lights[id] ? 1 : 0; return v * v * (3 - 2 * v); }
+  var TVC = ['130,170,255', '140,180,255', '255,150,220', '255,215,120', '130,210,255', '255,130,120', '120,255,190'];
+  LIGHTS.forEach(function(q){ if(q.tv){ q.c = TVC[HM.tv || 0]; q.fl = .8 + .2 * Math.sin(game.time * 7.3) * Math.sin(game.time * 2.9 + 1) + (HM.tvNoise > 0 ? .15 : 0); } });
+  function lv(id){ var v = HM.lv[id]; if(v == null) v = (id === 'tv' ? HM.tv : game.lights[id]) ? 1 : 0; var q = v * v * (3 - 2 * v); for(var k = 0; k < LIGHTS.length; k++) if(LIGHTS[k].id === id && LIGHTS[k].tv) q *= LIGHTS[k].fl; return q; }
   // выключатели и настольная лампа
   SWL.forEach(function(s){ var on = game.lights[s.id]; ctx.fillStyle = '#e6dcc6'; ctx.strokeStyle = '#7a6a52'; ctx.lineWidth = 1; rr(s.x - 7, s.y - 12, 14, 24, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#8a7a62'; ctx.fillRect(s.x - 3, on ? s.y - 8 : s.y + 1, 6, 7); });
   (function(){ var dx = 2 * RW + 268, dy = 496, on = game.lights.desk; ctx.fillStyle = '#3a2a1c'; ctx.fillRect(dx - 7, dy - 2, 14, 3); ctx.fillStyle = '#7a5a3a'; ctx.fillRect(dx - 1, dy - 24, 2, 22); ctx.fillStyle = on ? '#f4d890' : '#a88a5a'; ctx.beginPath(); ctx.moveTo(dx - 9, dy - 24); ctx.lineTo(dx + 9, dy - 24); ctx.lineTo(dx + 5, dy - 36); ctx.lineTo(dx - 5, dy - 36); ctx.closePath(); ctx.fill(); })();
@@ -5698,10 +5755,10 @@ function homeLight(cam){
     if(!LCV){ var cv2 = document.createElement('canvas'); LCV = {cv: cv2, x: cv2.getContext('2d')}; }
     if(LCV.cv.width !== VW){ LCV.cv.width = VW; LCV.cv.height = VH; }
     x = LCV.x; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, VW, VH);
-    var cr = Math.round(8 + (wm * 44 - 8) * (1 - tw)), cg = Math.round(10 + (22 - 10) * (1 - tw)), cb = Math.round(30 + (30 - 30) * (1 - tw));
+    var cr = Math.round(16 + (wm * 44 - 16) * (1 - tw)), cg = Math.round(20 + (22 - 20) * (1 - tw)), cb = Math.round(44 + (30 - 44) * (1 - tw));
     x.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + A + ')'; x.fillRect(0, 0, VW, VH);
     x.globalCompositeOperation = 'destination-out';
-    for(i = 0; i < LIGHTS.length; i++){ L = LIGHTS[i]; e = lv(L.id); if(e < .01) continue; x.save(); x.translate(L.x - cam, L.cy); x.scale(1, L.ry / L.rx); g = x.createRadialGradient(0, 0, 2, 0, 0, L.rx); g.addColorStop(0, 'rgba(0,0,0,' + (L.s * e) + ')'); g.addColorStop(.45, 'rgba(0,0,0,' + (L.s * e * .62) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-L.rx, -L.rx, 2 * L.rx, 2 * L.rx); x.restore(); }
+    for(i = 0; i < LIGHTS.length; i++){ L = LIGHTS[i]; e = lv(L.id); if(e < .01) continue; x.save(); x.translate(L.x - cam, L.cy); x.scale(1, L.ry / L.rx); g = x.createRadialGradient(0, 0, 2, 0, 0, L.rx); g.addColorStop(0, 'rgba(0,0,0,' + (L.s * e) + ')'); g.addColorStop(.6, 'rgba(0,0,0,' + (L.s * e * .85) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-L.rx, -L.rx, 2 * L.rx, 2 * L.rx); x.restore(); }
     for(i = 0; i < WINDOWS.length; i++){ w = WINDOWS[i]; x.fillStyle = 'rgba(0,0,0,' + (.55 * nf) + ')'; x.fillRect(w.r * RW + w.x - cam, w.y, w.w, w.h); }
     ctx.drawImage(LCV.cv, cam, 0);
   }
@@ -5709,7 +5766,7 @@ function homeLight(cam){
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for(i = 0; i < LIGHTS.length; i++){ L = LIGHTS[i]; e = lv(L.id); if(e < .01) continue; var ga = L.g * e * (.3 + .7 * Math.max(nf, .2));
     ctx.save(); ctx.translate(L.x, L.cy); ctx.scale(1, L.ry / L.rx); g = ctx.createRadialGradient(0, 0, 2, 0, 0, L.rx); g.addColorStop(0, 'rgba(' + L.c + ',' + ga + ')'); g.addColorStop(1, 'rgba(' + L.c + ',0)'); ctx.fillStyle = g; ctx.fillRect(-L.rx, -L.rx, 2 * L.rx, 2 * L.rx); ctx.restore();
-    GL(L.x, L.y, L.main ? 34 : 22, Math.min(.9, .55 * e), L.c);
+    if(!L.tv) GL(L.x, L.y, L.main ? 34 : 22, Math.min(.9, .55 * e), L.c);
     ctx.save(); ctx.translate(L.x, 540); ctx.scale(1, .14); g = ctx.createRadialGradient(0, 0, 2, 0, 0, L.rx * .8); g.addColorStop(0, 'rgba(' + L.c + ',' + (.2 * e) + ')'); g.addColorStop(1, 'rgba(' + L.c + ',0)'); ctx.fillStyle = g; ctx.fillRect(-L.rx, -L.rx, 2 * L.rx, 2 * L.rx); ctx.restore(); }
   // солнечный свет из окон
   var sun = day * (1 - .65 * cl), sc = hh < 9 ? '255,206,140' : hh > 16 ? '255,184,112' : '255,234,176';
@@ -5766,8 +5823,8 @@ function renderHome(){
     ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 + Math.sin(mm2 / 60 * 6.2832) * 14, cy0 - Math.cos(mm2 / 60 * 6.2832) * 14); ctx.stroke();
     ctx.restore(); ctx.save(); GTR('tv', B2); drawTVScreen(304, 427, 49, 52);
     ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.moveTo(305, 428); ctx.lineTo(332, 428); ctx.lineTo(305, 456); ctx.fill(); ctx.restore();
-    if(HM.tv){ ctx.fillStyle = 'rgba(120,170,255,' + (.07 + .03 * Math.sin(t * 9)) + ')'; ctx.fillRect(B2 + 120, 0, 240, H); }
   }
+  if(inV(B2, B2 + RW) && DC('ny')[0]) nyTwinkle(B2, t);
   if(inV(B1 + 160, B1 + 360)){
     ctx.save(); GTR('night', B1); R('#0e0e0e', 322, 454, 15, 8); smt(fmtClock(game.clock), 329.5, 458.4, 5, '#ff9a40'); ctx.restore();
     if(HM.bedLie || (HM.act && HM.act.k === 'sleep')){
@@ -5792,7 +5849,7 @@ function renderHome(){
       GL(120, 436, 44, .3, '255,150,60'); ctx.restore();
     }
     if(HM.act && HM.act.k === 'prep'){ctx.save(); GTR('prep', B3);  R('#c8985a', 164, 460, 30, 6); R('#f0d890', 169 + Math.sin(t * 14) * 3, 452, 10, 8); R('#d8d8d8', 178 + Math.sin(t * 14) * 7, 440, 3, 18); R('#f4e0b8', 182, 450, 12, 10); ctx.restore(); }
-    if(HM.act && HM.act.k === 'eat' && HM.x > ko + 220){ ctx.save(); GTR('ktable', B3); ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(HM.hold ? HM.hold.ic : '🍽', 292, 480); ctx.restore(); }
+    if(HM.act && HM.act.k === 'eat' && HM.x > ko + 220){ ctx.save(); GTR('ktable', B3); eatPlate(); ctx.restore(); }
   }
   if(inV(B3 + 60, B3 + 140)) tamDrawBowls();
   if((KD.o > .001 || KD.bub > 0) && inV(B2 + 20, B2 + 200)) kdDraw();
@@ -5804,9 +5861,9 @@ function renderHome(){
     FS(HM.hx, FY + 10 - sitUp, 70, 14);
     if(TAMRT.faintT > 0 || TAM().dead){
       ctx.save(); ctx.translate(HM.hx, FY + 10); ctx.rotate(-HM.face * 1.4); ctx.translate(-HM.hx, -(FY + 10));
-      drawHero(HM.hx, FY + 8, 1.1, HM.face, {mode: 'stand', eyesClosed: true}); ctx.restore();
+      drawHero(HM.hx, FY + 8, HOME_HS, HM.face, {mode: 'stand', eyesClosed: true}); ctx.restore();
       ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('💫', HM.hx + Math.sin(t * 4) * 6, FY - 28 + Math.sin(t * 3) * 3);
-    }else drawHero(HM.hx, FY + 8 - sitUp, 1.1, HM.face, {mode: hm, walk: HM.hwalk && !HM.act, hold: (HM.hold && ak !== 'eat') ? HM.hold.ic : null});
+    }else drawHero(HM.hx, FY + 8 - sitUp, HOME_HS, HM.face, {mode: hm, walk: HM.hwalk && !HM.act, hold: (HM.hold && ak !== 'eat') ? HM.hold.ic : null});
     if(atChair){ ctx.drawImage(roomImg(3), 272 * DPR, 497 * DPR, 76 * DPR, 15 * DPR, 3 * RW + 272, 497, 76, 15); }
   }
   for(i = 0; i < HM.particles.length; i++){
@@ -5840,6 +5897,14 @@ function renderHome(){
   ctx.lineWidth = 7; ctx.strokeStyle = '#1a0f07'; ctx.strokeRect(-3, HV_T - 3, 366, HV_H + 6); ctx.lineWidth = 2; ctx.strokeStyle = '#a8763e'; ctx.strokeRect(1, HV_T + 1, 358, HV_H - 2); ctx.fillStyle = '#e0b060'; ctx.fillRect(0, HV_T + HV_H + 4, 360, 2); ctx.fillStyle = '#7a5530'; ctx.fillRect(0, HV_T + HV_H + 6, 360, 2); [[4, HV_T + 4], [356, HV_T + 4], [4, HV_T + HV_H - 4], [356, HV_T + HV_H - 4]].forEach(function(c){ ctx.fillStyle = '#e0b060'; ctx.beginPath(); ctx.arc(c[0], c[1], 3, 0, 7); ctx.fill(); ctx.fillStyle = '#7a5530'; ctx.beginPath(); ctx.arc(c[0] + .6, c[1] + .6, 1.4, 0, 7); ctx.fill(); });
   if(sbq) speechBubble(sbq[0] * HV_SC, HV_T + (sbq[1] - HV_Y0) * HV_SC, sbq[2], sbq[3]);
 }
+/* тарелка на кухонном столе: еда убывает кусочками, пока котёнок ест */
+function eatPlate(){
+  var a = HM.act, pr = a ? Math.min(1, a.t / a.dur) : 0, st = Math.floor(pr * 5), f = pr * 5 - st, rem = 1 - .92 * (Math.min(5, st + Math.min(1, f * 3))) / 5;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(292, 487, 22, 5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#f4efe4'; ctx.beginPath(); ctx.ellipse(292, 484, 20, 5.5, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#b8a888'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#e4dccb'; ctx.beginPath(); ctx.ellipse(292, 484, 13, 3.4, 0, 0, 7); ctx.fill();
+  if(rem > .1){ ctx.font = Math.max(6, Math.round(24 * Math.sqrt(rem))) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(HM.hold ? HM.hold.ic : '🍽', 292, 482 - 12 * Math.sqrt(rem)); }
+}
 /* ===================== ДОМ: логика ===================== */
 function hpart(x, y, vx, vy, t, col, sz, txt){ HM.particles.push({x: x, y: y, vx: vx, vy: vy, t: t, col: col, sz: sz, txt: txt}); }
 function actFX(dt){
@@ -5849,6 +5914,17 @@ function actFX(dt){
   if(k === 'bath' && Math.random() < .5) hpart(206 + Math.random() * 130, 432, (Math.random() - .5) * 6, -26, 1.2, 'rgba(255,255,255,.85)', 3 + Math.random() * 3);
   if(k === 'sleep' && Math.random() < .035) hpart(RW + 285, 440, 6, -18, 1.8, '#cfe0ff', 0, 'z'), HM.particles[HM.particles.length - 1].sz = 14 + Math.random() * 6;
   if(k === 'drink' && Math.random() < .05) tone(500 + Math.random() * 150, .04, 'sine', .03);
+  if(k === 'eat' || k === 'bowl'){
+    var hx0 = HM.hx == null ? HM.x : HM.hx, ph = (game.time * .9) % 1, chewing = ph >= .3;
+    a.sn = (a.sn || 0) - dt;
+    if(chewing && a.sn <= 0){ a.sn = .17; tone(130 + Math.random() * 60, .04, 'square', .03); } else if(!chewing && a.sn <= 0){ a.sn = .12; tone(260, .03, 'triangle', .03); }
+    if(chewing && Math.random() < 6 * dt){
+      if(k === 'bowl' && a.bk === 'f') hpart(1190 + (Math.random() - .5) * 18, 536, (Math.random() - .5) * 26, -26 - Math.random() * 14, .6, '#c88a4a', 1.5);
+      else if(k === 'bowl') hpart(1160 + (Math.random() - .5) * 16, 536, (Math.random() - .5) * 22, -26 - Math.random() * 12, .5, '#9ad8f0', 1.6);
+      else hpart(hx0 + HM.face * (14 + Math.random() * 8), FY - 52 + Math.random() * 6, HM.face * (6 + Math.random() * 14), -8 - Math.random() * 12, .6, ['#d8a860', '#f0d890', '#b8783a'][Math.floor(Math.random() * 3)], 1.4);
+    }
+    if(k === 'eat' && !chewing && Math.random() < 1.2 * dt && a.t > a.dur * .6) hpart(hx0 - HM.face * 6, FY - 96, 0, -14, 1.1, '#ff7a90', 11, '♥');
+  }
 }
 function homeCapture(){ return HM.menu || HM.act || KP.open || (HM.fadeCb && HM.fade > .3); }
 function updateHome(dt){
@@ -5904,7 +5980,7 @@ function homeSyncUI(){
     var dc = dreamCost(), pc = dreamPct();
     $('hdream').innerHTML = '<div style="font-size:.8em;color:#c8b898">🎮 МЕЧТА</div><div style="font-size:.78em;color:#ffd890">PS5 + GTA 6</div><div class="nbar" style="margin:.2em 0"><i style="width:' + pc + '%;background:#c87838"></i></div><div style="font-size:.78em;color:#f0e4c8">' + Math.min(game.money, dc) + '/' + dc + ' ◈</div>';
   }
-  $('hren').style.display = 'block';
+  $('hren').style.display = 'block'; dbSync();
   var o2 = HM.near, lab = o2 ? o2.label() : '', lk = o2 ? o2.id + lab : '';
   if(lk !== HM.lblKey){ HM.lblKey = lk; var hb = $('hact'); hb.textContent = lab; hb.style.display = lab ? 'block' : 'none'; }
 }
@@ -6817,7 +6893,7 @@ function renderCut(){
 }
 
 /* ===================== РАБОТА: БАР / КОФЕЙНЯ «МУРЛАБ» / ВЫХОДНОЙ ===================== */
-/* Суббота — выходной. После собеседования (приглашение звонком на 8-й день) расписание на каждую неделю
+/* Суббота и воскресенье — выходные. После собеседования (приглашение звонком на 8-й день) расписание на каждую неделю
    строится заново: часть дней кот работает в баре, часть — в кофейне. Зарплата кофейни выплачивается раз в 7 дней (по воскресеньям). */
 var CAFE_NAME = 'Кофейня «МУРЛАБ»', CAFE_CALL_DAY = 8, CF_WAGE_DAY = 0;
 function cafeDef(){ return {pend: false, nextRing: 0, invite: false, hired: false, hireDay: 0, shifts: 0, wage: 0, lastPay: 0, lastPayDay: 0}; }
@@ -6826,10 +6902,10 @@ function CF(){ if(!game.cafe) game.cafe = cafeDef(); return game.cafe; }
 function mulb(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function weekOf(day){ return Math.floor((day - 1) / 7); }
 function jobFor(day){
-  if(day % 7 === 6) return 'off';
+  if(day % 7 === 6 || day % 7 === 0) return 'off';
   if(game.fam && game.fam.off === day) return 'off';
   var c = CF(); if(!c.hired || day <= c.hireDay) return 'bar';
-  var r = mulb(weekOf(day) * 7919 + 17), days = [1, 2, 3, 4, 5, 0], n = 2 + Math.floor(r() * 3), i, j, t;
+  var r = mulb(weekOf(day) * 7919 + 17), days = [1, 2, 3, 4, 5], n = 2 + Math.floor(r() * 3), i, j, t;
   for(i = days.length - 1; i > 0; i--){ j = Math.floor(r() * (i + 1)); t = days[i]; days[i] = days[j]; days[j] = t; }
   return days.slice(0, n).indexOf(day % 7) >= 0 ? 'cafe' : 'bar';
 }
@@ -6876,7 +6952,7 @@ function openSchedule(){
   }
   h += '</div>';
   if(c.hired) h += '<div style="margin-top:.5em;font-size:.9em;opacity:.9">💰 К выплате: <b>' + c.wage + ' ◈</b> · зарплата кофейни по воскресеньям (день ' + nextPayDay() + '). График меняется каждую неделю.</div>';
-  else h += '<div style="margin-top:.5em;font-size:.9em;opacity:.9">Суббота — выходной: можно съездить в магазин одежды или в супермаркет.</div>';
+  else h += '<div style="margin-top:.5em;font-size:.9em;opacity:.9">Суббота и воскресенье — выходные: можно съездить в магазин одежды или в супермаркет.</div>';
   homeMenu('📅 <b>ГРАФИК РАБОТЫ</b> · неделя ' + (weekOf(game.day) + 1) + h, [{t: 'Закрыть', cls: 'p', f: null}]);
 }
 function leaveTo(kind){ game.useBus = false; HM.fade = 0; HM.fadeTo = 1; HM.fadeCb = function(){ $('homeui').style.display = 'none'; startDrive(kind, 'home'); }; }
@@ -6897,7 +6973,7 @@ function doorGo(job, car, lateBus, skipWarn){
     var fo = FAMS(), famDay = fo.off === game.day;
     if(fo.inv === game.day && fo.last !== game.day && game.day % 7 === 0) go.unshift({t: '🥧 К маме и папе на пирог', cls: 'p', f: famStart});
     go.push({t: 'Остаться дома', f: null});
-    homeMenu(famDay ? (fo.last === game.day ? '🥧 <b>Ты уже побывал у родителей.</b> Сегодня работать не нужно: можно съездить в магазин или отдохнуть дома.' : '🥧 <b>Отгул взят!</b> Работать сегодня не нужно. Можно поехать к родителям на пирог.') : '🏖 <b>Суббота — выходной!</b> Работать не нужно. Можно съездить в супермаркет или в магазин одежды.', go); return;
+    homeMenu(famDay ? (fo.last === game.day ? '🥧 <b>Ты уже побывал у родителей.</b> Сегодня работать не нужно: можно съездить в магазин или отдохнуть дома.' : '🥧 <b>Отгул взят!</b> Работать сегодня не нужно. Можно поехать к родителям на пирог.') : '🏖 <b>' + weekdayName(game.day) + ' — выходной!</b> Работать не нужно. Можно съездить в супермаркет или в магазин одежды.', go); return;
   }
   var wn = job === 'cafe' ? 'в кофейню' : 'на работу';
   var tr = [{t: car ? (lateBus ? '🚗 Ехать ' + wn + ' (опоздаю)' : '🚗 Поехать ' + wn + ' на машине') : (lateBus ? '🏃 Бежать пешком ' + wn : '🚌 На автобус ' + wn), cls: 'p', f: function(){ leaveHome(false); }}];
@@ -6970,7 +7046,7 @@ function intVerdict(){
 }
 function intContract(){
   INT.stage = 'contract';
-  exPanel(exHead('ТРУДОВОЙ ДОГОВОР') + '<div class="tx"><b>☕ Бариста, «МУРЛАБ».</b> Работа в кофейне чередуется с баром: график <b>меняется каждую неделю</b>. Суббота — выходной. Зарплата кофейни — <b>раз в неделю</b>, по воскресеньям. Рецепты кофе подскажут наставники в первые смены.<small>Расписание всегда можно посмотреть у входной двери дома.</small></div><button class="bt p" id="intgo" style="display:block;width:100%">✍ Подписать лапкой</button>');
+  exPanel(exHead('ТРУДОВОЙ ДОГОВОР') + '<div class="tx"><b>☕ Бариста, «МУРЛАБ».</b> Работа в кофейне чередуется с баром: график <b>меняется каждую неделю</b>. Суббота и воскресенье — выходные. Зарплата кофейни — <b>раз в неделю</b>, по воскресеньям. Рецепты кофе подскажут наставники в первые смены.<small>Расписание всегда можно посмотреть у входной двери дома.</small></div><button class="bt p" id="intgo" style="display:block;width:100%">✍ Подписать лапкой</button>');
   $('intgo').onclick = function(){ au(); sClick(); tone(700, .08, 'square', .04); intFinish(); };
 }
 function intFinish(){
@@ -7194,7 +7270,7 @@ function parNear(){
 }
 function parSyncUI(){
   var c = CUT, n = game.needs, room = parRoom(), key = room + '|' + Math.round(n.hunger) + '|' + Math.round(n.thirst) + '|' + Math.round(n.fatigue) + '|' + Math.round(TAM().mood) + '|' + game.money + '|' + (c.busy ? 1 : 0), i;
-  $('homeui').style.display = (c.out || c.kind !== 'parents') ? 'none' : 'block'; $('hren').style.display = 'none';
+  $('homeui').style.display = (c.out || c.kind !== 'parents') ? 'none' : 'block'; $('hren').style.display = 'none'; if($('hbon')) $('hbon').style.display = 'none';
   $('hpanel').style.visibility = (c.busy || c.tw) ? 'hidden' : 'visible';
   if(key !== c.uiKey){
     c.uiKey = key;
@@ -8349,6 +8425,11 @@ function smCatFig(k, t, ph, walk, o){
   [fx - 8, fx + 8].forEach(function(e, ei){ drawEye(ctx, e, ey, ei ? 1 : -1, k.es || EYE_N, ei ? (k.eye2 || k.eye) : k.eye, blink, k.d, k.f); });
   // нос, рот, усы
   smMuzzle(k, fx, hy);
+  if(o.chew){ /* жуёт: рот открывается и закрывается, щёчки надуваются */
+    var cp = .5 + .5 * Math.sin(t * o.chew);
+    ctx.fillStyle = '#8a2a38'; ctx.beginPath(); ctx.ellipse(fx, hy + 10.4, 2.6 + cp * 1.4, .6 + cp * 2.6, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a2414'; ctx.lineWidth = .7; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,130,150,' + (.2 + .3 * cp) + ')'; ctx.beginPath(); ctx.ellipse(fx - 13, hy + 6, 4.5 + cp * 2, 3.2 + cp * 1.4, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(fx + 13, hy + 6, 4.5 + cp * 2, 3.2 + cp * 1.4, 0, 0, 7); ctx.fill();
+  }
   // аксессуары
   if(k.a === 'cap'){ ctx.fillStyle = k.ac; rr(hx - 15, hy - 20, 30, 11, 5); ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = '#2a180c'; ctx.fillRect(hx - 18, hy - 11, 36, 2.6); }
   if(k.a === 'bow'){ ctx.fillStyle = k.ac; ctx.beginPath(); ctx.moveTo(hx + 12, hy - 15); ctx.lineTo(hx + 20, hy - 20); ctx.lineTo(hx + 20, hy - 10); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(hx + 12, hy - 15); ctx.lineTo(hx + 4, hy - 20); ctx.lineTo(hx + 4, hy - 10); ctx.closePath(); ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.stroke(); }
@@ -11764,7 +11845,7 @@ var KE = [
 [0, 'Вспомнила: в детстве самым любимым местом у тебя была коробка из-под обуви 😹 А сейчас чем любишь заниматься, когда никто не видит?', [], 'hobby'],
 [0, 'Что тебе приготовить на ужин, когда приедешь в гости? Папа уже составляет меню.', [], 'favfood'],
 [0, 'О чём ты сейчас мечтаешь? Просто захотелось спросить.', [], 'dream'],
-[0, 'Котёнок, в воскресенье жду тебя на пирог с рыбкой! Отпросись на работе, пожалуйста. Папа делает вид, что ему всё равно, а сам уже дважды протёр твоё кресло 😹', [['Приеду!', 'Ура! Испеку твой любимый 🥧 К обеду жду, не опаздывай.'], ['Постараюсь отпроситься', 'Постарайся, мой хороший! Скажи начальнику, что мама очень просит 😽'], ['Не получится', 'Жалко... Но мама понимает, работа. Оставлю тебе кусочек.']], 'sunday', 'fam', 'inv'],
+[0, 'Котёнок, в воскресенье жду тебя на пирог с рыбкой! Приезжай обязательно. Папа делает вид, что ему всё равно, а сам уже дважды протёр твоё кресло 😹', [['Приеду!', 'Ура! Испеку твой любимый 🥧 К обеду жду, не опаздывай.'], ['Постараюсь отпроситься', 'Постарайся, мой хороший! Скажи начальнику, что мама очень просит 😽'], ['Не получится', 'Жалко... Но мама понимает, работа. Оставлю тебе кусочек.']], 'sunday', 'fam', 'inv'],
 [0, 'Завтра жду на пирог! Не забудь отпроситься с работы, дорога неблизкая 🥧', [['Не забуду!', 'Умница. Целую в носик 😽'], ['Ещё не решил', 'Решай, мой хороший. Мы будем рады, как бы ты ни решил.']], '', 'fam'],
 [0, 'Папа полчаса учил соседского котёнка ловить лазерную точку. Потом сам час за ней бегал. Говорит, «исследование» 😹', [['Это шедевр 😹', 'Я сняла на видео, потом покажу. Папе не говори!'], ['Передай ему привет', 'Передам! Он сделает вид, что ему всё равно, а сам расцветёт.']], ''],
 [0, 'Нашла на антресолях твой первый ошейник с бубенчиком. Звенит до сих пор! Положила на видное место 🔔', [['Хочу посмотреть', 'Приезжай, примеришь. Вдруг ещё налезет 😹'], ['Ой, мам...', 'Не смущайся. Я его просто храню.']], ''],
@@ -12365,7 +12446,7 @@ function kpSb(){
 function kpRefresh(){ if(!KP.open) return; var ae = document.activeElement; if(ae && ae.tagName === 'INPUT') return; if(KP.app === 'tok' || KP.app === '' || KP.app === 'msg' && KP.ch || KP.app === 'tube' && KP.tv !== null){ if(KP.app === '') kpR(1); else if(KP.app === 'msg') kpR(1); return; } kpR(1); }
 function kpFrame(cls, title, ic, body, foot){ return '<div class="kpap ' + cls + '"><div class="kph"><button class="kpbk" data-a="home">‹</button><b>' + ic + ' ' + title + '</b></div><div class="kpbody">' + body + '</div>' + (foot || '') + '</div>'; }
 function kpR(keep){
-  var a = $('kpa'); if(!a) return; var sc = a.querySelector('.kpbody'), st = sc ? sc.scrollTop : 0, h;
+  var a = $('kpa'); if(!a) return; var kps = a.closest ? a.closest('.kps') : null; if(kps) kps.classList.toggle('dk', kpNight()); var sc = a.querySelector('.kpbody'), st = sc ? sc.scrollTop : 0, h;
   if(KP.bat <= 0){ h = '<div class="kpap kpdead"><div style="font-size:5em">🪫</div><b>Телефон разряжен</b><div>Приложения недоступны до подзарядки.</div>' + (game.phase === 'home' ? '<button data-a="chg">' + (KP.chg ? '⚡ Заряжается...' : '🔌 Поставить на зарядку') + '</button>' : '') + '</div>'; }
   else if(KP.app === '') h = kpHome(); else if(KP.app === 'eda') h = kpEda(); else if(KP.app === 'tok') h = kpTok(); else if(KP.app === 'tube') h = kpTube(); else if(KP.app === 'msg') h = kpMsg(); else if(KP.app === 'bank') h = kpBank(); else if(KP.app === 'todo') h = kpTodo(); else if(KP.app === 'calls') h = kpCalls(); else if(KP.app === 'set') h = kpSet(); else if(KP.app === 'sav') h = extSavHtml(); else if(KP.app === 'cam') h = extCamHtml(); else h = kpWxCal();
   a.innerHTML = h; var f = a.firstChild; if(keep && f && f.classList) f.classList.add('kpst'); var nb = a.querySelector('.kpbody'); if(nb && keep) nb.scrollTop = st;
@@ -12572,7 +12653,7 @@ function kpSet(){
   function shop(L, own, cur, a, pi){ var x = ''; L.forEach(function(v, i){ var sw = a === 'swp' ? v[1] : 'linear-gradient(145deg,' + v[1] + ',' + v[2] + ')'; x += '<div class="kptr"><span style="display:flex;gap:.6em;align-items:center"><i style="display:block;width:2.2em;height:2.2em;border-radius:.6em;background:' + sw + '"></i>' + v[0] + '</span>' + (own[i] ? (cur === i ? '<b>✓ выбрано</b>' : '<button class="kpbn" data-a="' + a + '" data-b="' + i + '">Выбрать</button>') : '<button class="kpbn" data-a="' + a + '" data-b="' + i + '">' + v[pi] + ' ◈</button>') + '</div>'; }); return x; }
   var h = '<b>Уведомления</b><div class="kptr" style="margin-top:.5em" data-a="sdnd"><span>🔕 Не беспокоить<small>без всплывашек и звука везде</small></span><b>' + (KP.dnd ? 'ВКЛ' : 'выкл') + '</b></div>';
   h += '<b>Звук</b>' + ch('ssnd', KP.snd, [['m', '🔔 Мелодия'], ['s', '🔕 Тихо'], ['v', '📳 Вибрация']]);
-  h += '<b>Тема</b>' + ch('sth', KP.th, [['a', '🌗 Авто'], ['d', '☀️ День'], ['n', '🌙 Ночь']]);
+  h += '<b>Тема</b>' + ch('sth', KP.th, [['a', '🌗 Авто (ночью тёмная)'], ['d', '☀️ Светлая'], ['n', '🌙 Тёмная']]);
   h += '<p style="margin:.7em 0 .3em"><b>Обои</b> <small style="color:#7a6a5a">на счёте ' + game.money + ' ◈</small></p>' + shop(WPS, KP.ownW, KP.wp, 'swp', 2) + '<p style="margin:.7em 0 .3em"><b>Чехлы</b></p>' + shop(KCS, KP.ownC, KP.cs, 'scs', 3);
   return kpFrame('a-set', 'Настройки', '⚙️', h);
 }
@@ -12663,7 +12744,7 @@ function extDevDates(){
   EXT_MONN.forEach(function(n, i){ btn(n, i, 1); });
 }
 function extDef(){ return {fuel: 100, can: 0, dirt: 0, sav: 0, debt: 0, photos: [], got: {}, lr: 0, lm: null, skip: 0}; }
-function extClean(o){ var d = extDef(); if(o && typeof o === 'object'){ ['fuel', 'can', 'dirt', 'sav', 'debt', 'lr'].forEach(function(k){ if(typeof o[k] === 'number' && isFinite(o[k])) d[k] = o[k]; }); if(Array.isArray(o.photos)) d.photos = o.photos.slice(0, 10); if(o.got && typeof o.got === 'object') d.got = o.got; if(o.chef && typeof o.chef === 'object') d.chef = o.chef; } return d; }
+function extClean(o){ var d = extDef(); if(o && typeof o === 'object'){ ['fuel', 'can', 'dirt', 'sav', 'debt', 'lr'].forEach(function(k){ if(typeof o[k] === 'number' && isFinite(o[k])) d[k] = o[k]; }); if(Array.isArray(o.photos)) d.photos = o.photos.slice(0, 10); if(o.got && typeof o.got === 'object') d.got = o.got; if(o.chef && typeof o.chef === 'object') d.chef = o.chef; if(o.dbn && typeof o.dbn === 'object') d.dbn = {d: typeof o.dbn.d === 'string' ? o.dbn.d.slice(0, 10) : '', s: Math.max(0, Math.min(9999, o.dbn.s | 0))}; } return d; }
 function EXT(){ if(!game.ext) game.ext = extDef(); return game.ext; }
 function extDate(day){ return new Date(2026, 11, Math.max(1, day || 1)); }
 function extMoney(d, title){ var x = EXT(); game.money += d; x.lm = game.money; try{ if(title) kpTx(title, d); if(typeof KP.lm === 'number') KP.lm = game.money; }catch(e){} topBar(); save(); }
@@ -13017,7 +13098,9 @@ var PV_WALL = ['#9a4a38', '#c8a060', '#6a7a9a', '#d8c8a8', '#4a8a8a', '#8a5a7a',
 var PV_SIGNS = ['ЛАВКА', 'КНИГИ', 'КОФЕ', 'ПЕКАРНЯ', 'АПТЕКА', 'РЫБА', 'ЦВЕТЫ', 'МОЛОКО'];
 function pcol(c){ if(c.charAt(0) === '#') return hex2rgb(c); var m = c.match(/\d+/g); return [+m[0], +m[1], +m[2]]; }
 function pmix(a, b, t){ var x = pcol(a), y = pcol(b); t = Math.max(0, Math.min(1, t)); return 'rgb(' + Math.round(x[0] + (y[0] - x[0]) * t) + ',' + Math.round(x[1] + (y[1] - x[1]) * t) + ',' + Math.round(x[2] + (y[2] - x[2]) * t) + ')'; }
-function pp(x, y, z){ return [W / 2 + (x - PV.cx) * PV.F / z, PV.HY + (PV.ch - y) * PV.F / z]; }
+/* повороты дороги при ручном вождении: боковой сдвиг мира на дальности z (PV.bends = [[от, до, кривизна], ...] относительно машины, PV.psi = угол машины к дороге) */
+function pBend(z){ var o = -(PV.psi || 0) * z, B = PV.bends, i, a, b; for(i = 0; i < B.length; i++){ a = B[i][0]; if(z <= a) continue; b = B[i][1]; o += B[i][2] * .5 * ((z - a) * (z - a) - (z > b ? (z - b) * (z - b) : 0)); } return o; }
+function pp(x, y, z){ return [W / 2 + (x - PV.cx + (PV.bends ? pBend(z) : 0)) * PV.F / z, PV.HY + (PV.ch - y) * PV.F / z]; }
 function pPoly(col, a){ ctx.fillStyle = col; ctx.beginPath(); for(var i = 0; i < a.length; i++){ if(i) ctx.lineTo(a[i][0], a[i][1]); else ctx.moveTo(a[i][0], a[i][1]); } ctx.closePath(); ctx.fill(); }
 function pWall(xw, y1, y2, za, zb, col){ if(zb < .7) return; if(za < .7) za = .7; pPoly(col, [pp(xw, y1, za), pp(xw, y2, za), pp(xw, y2, zb), pp(xw, y1, zb)]); }
 function pFace(xa, xb, y1, y2, z, col){ if(z < .7) return; pPoly(col, [pp(xa, y1, z), pp(xa, y2, z), pp(xb, y2, z), pp(xb, y1, z)]); }
@@ -13154,7 +13237,7 @@ function povDestBlock(d, Du, nf, win, fog){
   pWallText(dd[0], -1, xw, d.mode === 'home' ? 5.0 : 3.9, d.mode === 'home' ? 6.0 : 5.3, za + 12, Math.min(20, .8 * dd[0].length + 1.2), pmix(dd[2], fog, fz * .5), '#fff2d0', fz);
 }
 function povStreet(d, Du, v, F, ch, cx, sk, nf, win, wx, hh, honk, acc){
-  PV.F = F; PV.cx = cx; PV.ch = ch; PV.t = d.t; var HY = PV.HY, i, j, n, m, z, z1, z2, fog = sk[1], tt = d.t, BL = 12, S = [], g;
+  PV.F = F; PV.cx = cx; PV.ch = ch; PV.t = (d.man && d.man.on) ? d.man.tt : d.t; var HY = PV.HY, i, j, n, m, z, z1, z2, fog = sk[1], tt = PV.t, BL = 12, S = [], g;
   g = ctx.createLinearGradient(0, 0, 0, HY + 10); g.addColorStop(0, sk[0]); g.addColorStop(1, sk[1]); ctx.fillStyle = g; ctx.fillRect(-8, -8, W + 16, HY + 18);
   if(nf > .3){ ctx.fillStyle = 'rgba(255,255,255,' + (nf * .85) + ')'; for(i = 0; i < 34; i++) ctx.fillRect(hr(i, 5) * W, hr(i, 6) * (HY - 60), 1 + (i % 5 === 0 ? 1 : 0), 1 + (i % 5 === 0 ? 1 : 0)); }
   var cloudy = wx.n !== 'Ясно';
@@ -13165,7 +13248,7 @@ function povStreet(d, Du, v, F, ch, cx, sk, nf, win, wx, hh, honk, acc){
   for(i = 0; i < 6; i++){ var cxx = ((hr(i, 8) * (W + 160) - tt * (3 + i)) % (W + 160) + W + 160) % (W + 160) - 80, cyy = 40 + hr(i, 9) * 110; ctx.beginPath(); ctx.ellipse(cxx, cyy, 44 + hr(i, 10) * 30, 10 + hr(i, 11) * 6, 0, 0, 7); ctx.ellipse(cxx + 22, cyy - 7, 26, 9, 0, 0, 7); ctx.fill(); }
   for(i = 0; i < 16; i++){ var bx = i * 24 - 14 + hr(i, 12) * 10, bhh = 22 + hr(i, 13) * 66; ctx.fillStyle = pmix(nf > .5 ? '#0c1020' : '#8a9ab8', fog, .5); ctx.fillRect(bx, HY - bhh, 16 + hr(i, 14) * 14, bhh + 2); if(nf > .4){ ctx.fillStyle = 'rgba(255,214,130,.6)'; for(j = 0; j < 3; j++) if(hr(i * 3 + j, 15) < .5) ctx.fillRect(bx + 4 + j * 5, HY - bhh + 8 + hr(i + j, 16) * (bhh - 14), 2, 2); } }
   ctx.fillStyle = win ? mixCol('#3a4466', '#e6eef8', 1 - nf) : mixCol('#14281e', '#5a8a5a', 1 - nf); ctx.fillRect(-8, HY, W + 16, H - HY + 8);
-  var cRoad = mixCol('#14161e', win ? '#4c505e' : '#565a66', 1 - nf), cWalk = mixCol('#2a3048', win ? '#d4deec' : '#9a9aa4', 1 - nf), cCurb = mixCol('#22262e', '#8a8e9a', 1 - nf), N = 22, zN = 1.5, zF = 150;
+  var cRoad = mixCol('#14161e', win ? '#4c505e' : '#565a66', 1 - nf), cWalk = mixCol('#2a3048', win ? '#d4deec' : '#9a9aa4', 1 - nf), cCurb = mixCol('#22262e', '#8a8e9a', 1 - nf), N = (d.man && d.man.on) ? 40 : 22, zN = 1.5, zF = 150;
   for(j = N - 1; j >= 0; j--){
     z1 = zF * Math.pow(zN / zF, j / N); z2 = zF * Math.pow(zN / zF, (j + 1) / N); var fz = Math.min(.9, Math.pow(z2 / 150, .8)), cr = pmix(cRoad, fog, fz), cw = pmix(cWalk, fog, fz);
     pFlat(-4.5, 4.5, 0, z2, z1, cr); pFlat(-9.6, -4.5, .16, z2, z1, cw); pFlat(4.5, 11.6, .16, z2, z1, cw); pWall(-4.5, 0, .16, z2, z1, pmix(cCurb, fog, fz)); pWall(4.5, 0, .16, z2, z1, pmix(cCurb, fog, fz));
@@ -13176,6 +13259,7 @@ function povStreet(d, Du, v, F, ch, cx, sk, nf, win, wx, hh, honk, acc){
   for(m = Math.floor((Du - 20) / 60); m < Math.floor((Du + 110) / 60); m++){ z1 = m * 60 + 30 - Du - 1.5; if(z1 < .7 || z1 > 100) continue; for(i = 0; i < 9; i++) pFlat(-4.2 + i * 1.05, -4.2 + i * 1.05 + .55, 0, z1, z1 + 3, pmix('#eef1f6', fog, Math.min(.9, z1 / 150))); }
   for(m = Math.floor(Du / 2.2); m < Math.floor((Du + 46) / 2.2); m++){ z1 = m * 2.2 - Du; if(z1 < .8) continue; var jc = pmix(mixCol('#1a2036', win ? '#9aa8c0' : '#6a6a74', 1 - nf), fog, Math.min(.9, z1 / 150)); pFlat(-9.6, -4.5, .17, z1, z1 + .06, jc); pFlat(4.5, 11.6, .17, z1, z1 + .06, jc); }
   pvGround(d, Du, fog);
+  if(d.man && d.man.on) manGround(d, Du, fog);
   var nA = Math.floor(Du / BL) - 1, nB = Math.floor((Du + 125) / BL);
   for(n = nB; n >= nA; n--){ povBlock(d, 1, n, Du, nf, win, fog, BL); povBlock(d, -1, n, Du, nf, win, fog, BL); }
   povDestBlock(d, Du, nf, win, fog);
@@ -13189,9 +13273,13 @@ function povStreet(d, Du, v, F, ch, cx, sk, nf, win, wx, hh, honk, acc){
   for(j = 0; j < 5; j++){ var X2 = (((20 + j * 41 + hr(j, 71) * 16) + (8.5 + hr(j, 72) * 6.5) * tt - Du) % 250 + 250) % 250; if(X2 > 3 && X2 < 105) S.push({z: X2, k: 'car', x: 0, col: PV_CARS[Math.floor(hr(j, 73) * 8)], front: false, big: hr(j, 74) < .16, br: false}); }
   for(j = 0; j < 7; j++){ var X3 = (((24 + j * 31 + hr(j, 75) * 12) - (8 + hr(j, 76) * 5) * tt - Du) % 240 + 240) % 240; if(X3 > 2.4 && X3 < 105) S.push({z: X3, k: 'car', x: 3, col: PV_CARS[Math.floor(hr(j, 77) * 8)], front: true, big: hr(j, 78) < .18, br: false}); }
   var sp = Math.max(0, Math.min(1, v / 13)), zl = 11 + 6 * (1 - sp) + 1.2 * Math.sin(tt * .4), hopL = honk > 0 ? Math.sin(Math.min(1, honk / .7) * Math.PI) * .09 : 0;
+  if(d.man && d.man.on){ var ml = d.man.lead, zA = ((ml[0] + 7.5 * tt - Du) % 240 + 240) % 240, zB = ((ml[1] + 9.5 * tt - Du) % 240 + 240) % 240; if(zA > 2.4 && zA < 112) S.push({z: zA, k: 'car', x: -3, col: '#3a6ac8', front: false, big: false, br: zA < 14, hop: 0}); if(zB > 2.4 && zB < 112) S.push({z: zB, k: 'car', x: -2.6, col: '#d8a030', front: false, big: false, br: false}); }
+  else{
   S.push({z: zl, k: 'car', x: -3, col: '#3a6ac8', front: false, big: false, br: acc < -.7 || honk > 0, hop: hopL});
   S.push({z: zl + 15 + 4 * Math.sin(tt * .27 + 1), k: 'car', x: -3, col: '#d8a030', front: false, big: false, br: acc < -.7});
+  }
   pvOutside(d, S, Du, tt);
+  if(d.man && d.man.on) d.man.cars = S.filter(function(o){ return o.k === 'car'; }).map(function(o){ return {x: o.x, z: o.z}; });
   S.sort(function(a, b){ return b.z - a.z; });
   for(i = 0; i < S.length; i++){
     var o = S[i], P = pp(o.x, 0, o.z), sc = PV.F / o.z, fzs = Math.min(.85, Math.pow(o.z / 150, .8));
@@ -13277,7 +13365,7 @@ function povCockpit(d, v, nf, honk, wx, win){
   ctx.fillStyle = '#0a0b0e'; rr(W - 122, 520, 104, 58, 10); ctx.fill(); ctx.fillStyle = nf > .2 ? '#3a2410' : '#2a1c10'; rr(W - 118, 524, 96, 50, 7); ctx.fill();
   smt('MILK&PAWS FM', W - 70, 535, 8, '#ffb04a'); smt(kpTemp() + '° ' + wx.e, W - 70, 551, 11, '#ffd890'); smt('♪ ' + (honk > 0 ? 'БИП!' : 'радио'), W - 70, 566, 8, '#c89a60');
   /* руль */
-  ctx.save(); ctx.translate(cxw, cyw); ctx.rotate(Math.sin(t * 1.1) * .012 * sp + Math.sin(t * 7) * .002 * sp);
+  ctx.save(); ctx.translate(cxw, cyw); ctx.rotate(Math.sin(t * 1.1) * .012 * sp + Math.sin(t * 7) * .002 * sp + ((DRV && DRV.man && DRV.man.on) ? DRV.man.steer * .85 : 0));
   ctx.strokeStyle = '#08090a'; ctx.lineWidth = 21; ctx.beginPath(); ctx.arc(0, 0, R0, 0, 7); ctx.stroke();
   ctx.strokeStyle = '#4a4640'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, R0 - 6, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
   ctx.fillStyle = '#16171a'; ctx.beginPath(); ctx.moveTo(-16, -30); ctx.lineTo(-92, -42); ctx.lineTo(-88, -26); ctx.lineTo(-14, -6); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(16, -30); ctx.lineTo(92, -42); ctx.lineTo(88, -26); ctx.lineTo(14, -6); ctx.closePath(); ctx.fill();
@@ -13805,6 +13893,7 @@ var DECOR = [
   {id: 'lrug', room: 2, ic: '🟫', n: 'Ковёр', price: 250, opts: dcOpts([
     {n: 'Красный (как было)', c: ['#3a1a14', '#7a2a2a', '#e8c078']}, {n: 'Синий', c: '#2a4a7a'}, {n: 'Зелёный', c: '#2a6a4a'}, {n: 'Горчичный', c: '#b8882c'}, {n: 'Серый', c: '#6a6a72'}], dcRug, 1)},
   {id: 'lcurt', room: 2, ic: '🪟', n: 'Шторы', price: 200, opts: dcFlat([['Бордо (как было)', '#7a3030'], ['Синие', '#30487a'], ['Зелёные', '#306a48'], ['Горчичные', '#a8802c'], ['Кремовые', '#d8d0b8'], ['Серые', '#5a5a64']])},
+  {id: 'ny', room: 2, ic: '🎄', n: 'Новогоднее оформление', price: 350, opts: [{n: 'Без украшений (как было)', c: [0], sw: '#6a5a48'}, {n: 'ёлка, гирлянда, венок, носки', c: [1], sw: '#2f7a3a'}], deco: true},
   /* ванная (комната 0) */
   {id: 'hwall', room: 0, ic: '🧱', n: 'Стены', price: 500, opts: dcOpts([
     {n: 'Морская бирюза (как было)', c: ['#3f6c76', '#6f9ea6', '#2a5a64']}, {n: 'Мятный', c: '#4a7a62'}, {n: 'Лавандовый', c: '#6a5a8a'}, {n: 'Песочный', c: '#8a7452'}, {n: 'Нежно-розовый', c: '#a8607a'}, {n: 'Графитовый', c: '#4a4e58'}], dcBathWall)},
@@ -13846,6 +13935,7 @@ function DC(id){
   return (it.opts[i] || it.opts[0]).c;
 }
 function decorRefresh(room){ roomLayer[room] = null; }
+function decorPrice(it, i){ return (it.deco && i === 0) ? 0 : it.price; }
 
 function decorSwatch(col){ return '<span style="display:inline-block;width:1.05em;height:1.05em;border-radius:3px;background:' + col + ';border:1px solid #f0e0c0;vertical-align:-.18em;margin-right:.5em"></span>'; }
 function decorEnd(){ if(REN.pre){ var it = DECOR_BY[REN.pre.id]; REN.pre = null; decorRefresh(it.room); } }
@@ -13870,19 +13960,19 @@ function openDecorItem(it){
       REN.pre = {id: it.id, i: i}; decorRefresh(it.room); decorPreview(it); }};
   });
   items.push({t: '← Назад', f: function(){ decorEnd(); openDecor(); }});
-  homeMenu(it.ic + ' ' + it.n.toUpperCase() + ': выбери цвет, он сразу виден в комнате. Перекраска ' + it.price + ' ◈', items);
+  homeMenu(it.ic + ' ' + it.n.toUpperCase() + (it.deco ? ': выбери, как оформить, это сразу видно в комнате. Стоит ' : ': выбери цвет, он сразу виден в комнате. Перекраска ') + it.price + ' ◈', items);
 }
 function decorPreview(it){
-  var i = REN.pre.i, o = it.opts[i], can = game.money >= it.price;
-  homeMenu('Примерка: ' + it.n.toLowerCase() + ' — ' + o.n + '. Цена ' + it.price + ' ◈, у тебя ' + game.money + ' ◈', [
-    can ? {t: '✔ Купить за ' + it.price + ' ◈', cls: 'p', f: function(){ decorBuy(it, i); }} : {t: 'Не хватает ' + (it.price - game.money) + ' ◈', f: function(){ decorEnd(); openDecor(); }},
+  var i = REN.pre.i, o = it.opts[i], pr = decorPrice(it, i), can = game.money >= pr;
+  homeMenu('Примерка: ' + it.n.toLowerCase() + ' — ' + o.n + '. Цена ' + pr + ' ◈, у тебя ' + game.money + ' ◈', [
+    can ? {t: pr ? '✔ Купить за ' + pr + ' ◈' : '✔ Убрать украшения (бесплатно)', cls: 'p', f: function(){ decorBuy(it, i); }} : {t: 'Не хватает ' + (pr - game.money) + ' ◈', f: function(){ decorEnd(); openDecor(); }},
     {t: 'Выбрать другой цвет', f: function(){ openDecorItem(it); }},
     {t: 'Отмена (оставить как было)', f: function(){ decorEnd(); openDecor(); }}
   ]);
 }
 function decorBuy(it, i){
-  if(game.money < it.price){ decorEnd(); return; }
-  game.money -= it.price; if(!game.decor) game.decor = {}; game.decor[it.id] = i;
+  var pr = decorPrice(it, i); if(game.money < pr){ decorEnd(); return; }
+  game.money -= pr; if(!game.decor) game.decor = {}; game.decor[it.id] = i;
   REN.pre = null; decorRefresh(it.room); topBar(); save(); tone(660, .1, 'triangle', .05); tone(990, .14, 'triangle', .04);
   sayHm('Готово! ' + it.n + ' теперь: ' + it.opts[i].n.toLowerCase() + '. Уютненько!', 3.6);
 }
@@ -15260,6 +15350,406 @@ function devSummonMolka(){
   game.spawned = Math.max(game.spawned, NSHIFT); game.closedOK = true;
   bossBegin(); game.spawnT = .6;
   return true;
+}
+/* ===================== РУЧНОЕ УПРАВЛЕНИЕ МАШИНОЙ =====================
+   Поездка на машине (дом, работа, магазин еды, ТЦ, АЗС) идёт по прежним маршрутам и с прежними переходами:
+   сначала привычное вступление (заводим машину), потом игрок сам рулит по дороге с поворотами,
+   останавливается у цели, а дальше играет прежний финал поездки (приехали → дверь/магазин/бар).
+   Мир, кабина, светофоры, прохожие, топливо и оплата берутся из существующих систем (32_pov_drive_views, 33_trip_stops, 34_gas_station).
+   Управление: ◀ ▶ руль, ГАЗ, ТОРМОЗ (на стоянке тормоз включает задний ход).
+   Клавиатура: W/↑ газ, S/↓ тормоз и задний ход, A/← и D/→ повороты, Space/H сигнал.
+   Всё, что можно подкрутить, собрано в MAN. */
+var MAN = {
+  vmax: 15,          // максимальная скорость вперёд, ед/с (на спидометре ×4 = км/ч)
+  rmax: 4,           // максимальная скорость назад
+  accel: 5.4,        // разгон
+  brake: 12,         // торможение
+  coast: .55,        // накат: постоянное замедление без газа
+  drag: .1,          // сопротивление, растёт со скоростью
+  steerK: .05,       // максимальная кривизна руля (поворот на малой скорости)
+  steerV: 8,         // на этой скорости руль «тяжелеет»
+  curbV: 4.5,        // предел скорости по тротуару
+  len: {home: 440, work: 460, food: 320, cloth: 380, gas: 260}, // длина маршрута, м
+  zoneA: 2, zoneB: 20, // участок парковки перед целью (относительно начала здания)
+  redFine: 5           // штраф за красный
+};
+var MAN_IN = {L: 0, R: 0, G: 0, B: 0}, MAN_KB = {L: 0, R: 0, G: 0, B: 0};
+var MAN_NAME = {home: 'ДОМ', work: 'MILK & PAWS', food: 'МАГАЗИН ЕДЫ', cloth: 'ТОРГОВЫЙ ЦЕНТР', gas: 'АЗС'};
+
+function manEligible(d){ return !!(d && d.pov === 'car' && d.mode !== 'country' && d.mode !== 'car' && d.mode !== 'walk' && DRV_SEG[d.mode] && MAN.len[d.mode] && d.pvStops); }
+function manClamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+/* ---- маршрут: повороты и светофоры ---- */
+function manBuildBends(d, L, stopsX){
+  var bends = [], s = 55 + hr(game.day, 91) * 20, k = 0, sg = hr(game.day + 3, 92) < .5 ? -1 : 1, len, c, bad;
+  while(s < L - 75){
+    len = 38 + hr(k + game.day, 93) * 34; c = (.0068 + hr(k + game.day, 94) * .0042) * sg;
+    bad = stopsX.some(function(x){ return s < x + 34 && s + len > x - 34; });
+    if(!bad){ bends.push({a: s, b: s + len, c: c}); sg = -sg; }
+    s += len + 28 + hr(k + game.day, 95) * 45; k++;
+  }
+  return bends;
+}
+function manStart(d){
+  var L = MAN.len[d.mode], K = d.pvStops.length, sx = [];
+  d.pvStops.forEach(function(st, i){ st.X = L * (i + 1) / (K + 1); st.ts = 1e9; st.trig = 0; st.fined = 0; sx.push(st.X); });
+  d.pvEnd = L + 6;                         // здание цели стоит на отметке L
+  d.fade = 0; d.fadeTo = 0;
+  d.man = {on: true, phase: 'drive', s: 0, v: 0, lat: -3.05, psi: 0, steer: 0, thr: 0, brk: 0, acc: 0, tt: 0, L: L,
+    bends: manBuildBends(d, L, sx), lead: [24 + hr(game.day, 96) * 14, 52 + hr(game.day, 97) * 20], cars: [], hit: 0, shake: 0, flash: 0, msg: '', msgT: 0, engT: 0, hint0: 6, park: 0, out: 0, rev: false};
+  MAN_IN.L = MAN_IN.R = MAN_IN.G = MAN_IN.B = 0; MAN_KB.L = MAN_KB.R = MAN_KB.G = MAN_KB.B = 0;
+  manUI(true);
+}
+function manMsg(m, txt, life){ m.msg = txt; m.msgT = life || 2; }
+
+/* ---- физика и правила ---- */
+function manUpdate(d, dt){
+  var m = d.man; game.time += dt; if(evtT > 0){ evtT -= dt; if(evtT <= 0) $('evt').style.display = 'none'; }
+  dt = Math.min(dt, .05); m.tt += dt; if(d.honk > 0) d.honk -= dt; if(m.hit > 0) m.hit -= dt; if(m.shake > 0) m.shake -= dt * 1.6; if(m.flash > 0) m.flash -= dt; if(m.msgT > 0) m.msgT -= dt; if(m.hint0 > 0) m.hint0 -= dt;
+  var locked = m.phase !== 'drive', L = m.L;
+  var inL = (MAN_IN.L || MAN_KB.L) && !locked, inR = (MAN_IN.R || MAN_KB.R) && !locked, gas = (MAN_IN.G || MAN_KB.G) && !locked, brk = (MAN_IN.B || MAN_KB.B) && !locked;
+  if(gas && brk) gas = false;
+  /* руль и педали плавные */
+  var st = (inR ? 1 : 0) - (inL ? 1 : 0);
+  m.steer += (st - m.steer) * Math.min(1, dt * (st ? 6.5 : 9));
+  m.thr += ((gas ? 1 : 0) - m.thr) * Math.min(1, dt * (gas ? 3.4 : 7));
+  m.brk += ((brk ? 1 : 0) - m.brk) * Math.min(1, dt * 9);
+  var v = m.v, onWalk = Math.abs(m.lat - 3) > 7.9 ? false : (m.lat < -4.9 || m.lat > 4.9), vmax = onWalk ? MAN.curbV : MAN.vmax, a = 0;
+  if(m.thr > .01){ a += v < 0 ? MAN.accel * 1.6 * m.thr : MAN.accel * m.thr * Math.max(0, 1 - v / vmax); }
+  if(m.brk > .01){
+    if(v > .35) a -= MAN.brake * m.brk;
+    else if(v > -MAN.rmax){ a -= 3.4 * m.brk; m.rev = true; }
+    else a += (v + MAN.rmax) * -4;
+  }
+  if(!gas && !(brk && v <= .35)){ var cs = (MAN.coast + MAN.drag * Math.abs(v)) * (v > 0 ? -1 : 1); if(Math.abs(v) < .45 && !brk){ v *= Math.max(0, 1 - dt * 5); } else a += cs; }
+  if(v > vmax) a -= 9;
+  var v0 = v; v += a * dt;
+  if(!gas && !brk && ((v0 > 0 && v < 0) || (v0 < 0 && v > 0))) v = 0;
+  if(v > vmax + 1) v = vmax + 1; if(v < -MAN.rmax) v = -MAN.rmax;
+  m.acc = (v - m.v) / Math.max(dt, .001); m.v = v;
+  /* поворот: на малой скорости руль послушный, на большой тяжелее */
+  var kap = m.steer * MAN.steerK / (1 + Math.pow(Math.abs(v) / MAN.steerV, 2) * .55);
+  var rc = manCurv(m, m.s);
+  m.psi += v * (kap - rc) * dt;
+  if(Math.abs(st) < .05 && Math.abs(v) > 1.5) m.psi -= m.psi * Math.min(1, dt * .4);   // лёгкая помощь: машина сама ровняется по дороге
+  m.psi = manClamp(m.psi, -.9, .9);
+  m.s += v * Math.cos(m.psi) * dt; m.lat += v * Math.sin(m.psi) * dt;
+  if(m.s < -2){ m.s = -2; m.v = Math.max(0, m.v); }
+  /* обочина и стены домов */
+  if(m.lat < -8.9){ m.lat = -8.9; m.v *= .5; m.psi *= .5; manBump(m, 'Стена!'); }
+  if(m.lat > 10.6){ m.lat = 10.6; m.v *= .5; m.psi *= .5; manBump(m, 'Стена!'); }
+  if(onWalk && Math.abs(m.v) > 1.5){ m.shake = Math.max(m.shake, .25); if(!m.walkMsg){ manMsg(m, 'Это тротуар! Вернись на дорогу', 2); m.walkMsg = 1; } } else if(!onWalk) m.walkMsg = 0;
+  /* другие машины */
+  if(m.hit <= 0 && m.cars){
+    for(var i = 0; i < m.cars.length; i++){ var o = m.cars[i];
+      if(o.z > 2.3 && o.z < 4.0 && Math.abs(o.x - m.lat) < 1.75){
+        m.hit = 1.3; m.flash = .45; m.shake = .55; m.v = m.v > 0 ? m.v * .25 : m.v; m.psi += (m.lat > o.x ? 1 : -1) * .1; m.lat += (m.lat > o.x ? .7 : -.7);
+        manMsg(m, 'Осторожно! Машина!', 1.6); tone(110, .22, 'sawtooth', .07); vib(40); break;
+      }
+    }
+  }
+  /* светофоры по ходу маршрута: красный включается, когда подъезжаешь */
+  d.pvStops.forEach(function(sp){
+    if(sp.kind !== 'light') return;
+    if(!sp.trig && m.s > sp.X - 58 && m.s < sp.X + 4){ sp.trig = 1; sp.ts = m.tt + 4.4; }
+    if(sp.trig && !sp.fined && m.s > sp.X + .7 && m.s < sp.X + 6 && Math.abs(m.v) > 1.2 && pvLight(sp, m.tt) === 'r'){
+      sp.fined = 1; var f = Math.min(game.money, MAN.redFine); game.money -= f; if(game.st) game.st.fines += f; topBar();
+      manMsg(m, '🚦 Красный! Штраф −' + f + ' ◈', 2.4); tone(200, .2, 'sawtooth', .06);
+    }
+  });
+  /* часы и бензин идут по пройденному пути */
+  var pr = manClamp(m.s / L, 0, 1);
+  if(d.mode === 'work'){ var arr = d.carLate ? Math.min(1499, d.c0 + 10) : BUS_ARR, c = d.c0 + (arr - d.c0) * pr, ch = Math.floor(c) !== Math.floor(game.clock); game.clock = c; if(ch) topBar(); }
+  if(d.fuelUse != null) EXT().fuel = Math.max(.01, d.fuel0 - d.fuelUse * pr);
+  /* звук мотора */
+  m.engT -= dt; if(m.engT <= 0 && (Math.abs(v) > .4 || m.thr > .1)){ m.engT = .15; tone(52 + Math.abs(v) * 3.2 + m.thr * 6, .13, 'sawtooth', .012); }
+  /* парковка у цели */
+  if(m.phase === 'drive'){
+    var zoneOK = m.s >= L + MAN.zoneA && m.s <= L + MAN.zoneB, slow = Math.abs(m.v) < 1.1;
+    if(zoneOK && slow && m.lat < .5 && m.v >= -.5){ m.phase = 'park'; m.park = 0; manUI(false); tone(660, .12, 'triangle', .05); setTimeout(function(){ tone(880, .16, 'triangle', .05); }, 120); }
+  }else if(m.phase === 'park'){
+    m.v *= Math.max(0, 1 - dt * 6); m.s += m.v * dt; m.park += dt; m.steer *= .9; m.thr = 0;
+    if(m.park > .7) { m.phase = 'out'; m.out = 0; }
+  }else if(m.phase === 'out'){
+    m.out += dt / .6; m.v = 0;
+    if(m.out >= 1){
+      var s = d.seg; d.t = s[2] + (s[3] - s[2]) * .6; m.on = false; manUI(false); d.fade = 0; d.fadeTo = 0;   // дальше играет прежний финал поездки
+    }
+  }
+}
+function manCurv(m, s){ for(var i = 0; i < m.bends.length; i++){ var b = m.bends[i]; if(s >= b.a && s <= b.b) return b.c; } return 0; }
+function manBump(m, txt){ if(m.hit > 0) return; m.hit = .8; m.shake = .4; manMsg(m, txt, 1.2); tone(120, .15, 'sawtooth', .06); vib(25); }
+
+/* ---- отрисовка ---- */
+function manGround(d, Du, fog){
+  var m = d.man, L = m.L, za = L - Du, zb = L + 22 - Du; if(zb < .9 || za > 120) return;
+  var a = Math.max(za, .9), f = Math.min(.9, a / 150), pu = .2 + .1 * Math.sin(game.time * 4);
+  pFlat(-4.45, -1.3, .015, a, zb, 'rgba(110,255,150,' + pu + ')');
+  pFlat(-4.45, -4.3, .02, a, zb, 'rgba(255,255,255,.55)'); pFlat(-1.45, -1.3, .02, a, zb, 'rgba(255,255,255,.55)');
+  if(za > .9) pFlat(-4.45, -1.3, .02, za, za + .25, 'rgba(255,255,255,.55)');
+  if(zb - .25 > .9) pFlat(-4.45, -1.3, .02, zb - .25, zb, 'rgba(255,255,255,.55)');
+}
+function manRender(d){
+  var m = d.man, hh = game.clock / 60, nf = nightF(hh), win = EXT_MT[extDate(game.day).getMonth()] <= 1, wx = kpWx(game.day), sk = skyAt(hh), v = Math.abs(m.v), sp = Math.min(1, v / 13), t = m.tt;
+  d.carX = 150;
+  var bob = Math.sin(t * 13) * sp * 1.1 + (m.shake > 0 ? (Math.random() - .5) * 7 * m.shake : 0);
+  /* повороты дороги относительно машины */
+  var B = [], i, b; for(i = 0; i < m.bends.length; i++){ b = m.bends[i]; if(b.b > m.s && b.a < m.s + 150) B.push([Math.max(0, b.a - m.s), b.b - m.s, b.c]); }
+  PV.bends = B; PV.psi = m.psi;
+  ctx.save(); ctx.translate(0, bob);
+  povStreet(d, m.s, m.v, 360, 1.15, m.lat, sk, nf, win, wx, hh, d.honk || 0, m.acc);
+  /* значок цели над зданием */
+  var zp = m.L + 12 - m.s;
+  if(zp > 3 && zp < 130){
+    var P = pp(-9.4, 7.6, zp), bobp = Math.sin(game.time * 3) * 3; ctx.globalAlpha = Math.min(1, (130 - zp) / 30);
+    ctx.fillStyle = '#6cf08a'; ctx.beginPath(); ctx.moveTo(P[0], P[1] + 12 + bobp); ctx.lineTo(P[0] - 9, P[1] - 2 + bobp); ctx.lineTo(P[0] + 9, P[1] - 2 + bobp); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#0c2a14'; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  PV.bends = null; PV.psi = 0;
+  povWeather(wx, m.v, nf, win, sk[1]); ctx.restore();
+  povCockpit(d, m.v, nf, d.honk || 0, wx, win);
+  if(nf > 0){ ctx.fillStyle = 'rgba(8,8,36,' + (nf * .18) + ')'; ctx.fillRect(0, 0, W, H); }
+  var vg = ctx.createRadialGradient(W / 2, H / 2, 190, W / 2, H / 2, 430); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.4)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  if(m.flash > 0){ ctx.fillStyle = 'rgba(255,70,50,' + (m.flash * .5) + ')'; ctx.fillRect(0, 0, W, H); }
+  manHud(d);
+  if(m.phase === 'out'){ ctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, m.out) + ')'; ctx.fillRect(0, 0, W, H); }
+}
+function manHud(d){
+  var m = d.man, L = m.L, rem = Math.max(0, Math.round(L - m.s)), pr = manClamp(m.s / L, 0, 1), name = MAN_NAME[d.mode] || '', t = game.time;
+  /* плашка цели и полоса маршрута под верхней панелью */
+  ctx.fillStyle = 'rgba(14,9,5,.82)'; ctx.fillRect(14, 46, W - 28, 30); ctx.fillStyle = 'rgba(200,120,56,.9)'; ctx.fillRect(14, 46, W - 28, 1.5);
+  smt('ЦЕЛЬ: ' + name, 22, 56, 10, '#ffd890', 'left'); smt(m.s > L + MAN.zoneB ? 'проехали!' : rem + ' м', W - 22, 56, 10, m.s > L + MAN.zoneB ? '#ff8a6a' : '#e8dcc0', 'right');
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(22, 67, W - 44, 4);
+  var zx = 22 + (W - 44) * Math.min(1, (L + MAN.zoneA) / (L + 30)); ctx.fillStyle = 'rgba(108,240,138,.55)'; ctx.fillRect(22 + (W - 44) * Math.min(1, (L + MAN.zoneA) / (L + 30)), 66, (W - 44) * 18 / (L + 30), 6);
+  ctx.fillStyle = '#ffb04a'; ctx.fillRect(22, 67, (W - 44) * Math.min(1, m.s / (L + 30)), 4);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(22 + (W - 44) * Math.min(1, Math.max(0, m.s) / (L + 30)), 69, 4, 0, 7); ctx.fill();
+  /* скорость */
+  var kmh = Math.round(Math.abs(m.v) * 4), gear = m.v < -.2 ? 'R' : (Math.abs(m.v) < .2 ? 'P' : 'D');
+  ctx.fillStyle = 'rgba(14,9,5,.7)'; ctx.fillRect(14, 82, 74, 24); smt(kmh + ' км/ч', 44, 94, 10, kmh > 52 ? '#ffb04a' : '#e8dcc0'); smt(gear, 76, 94, 11, gear === 'R' ? '#ff8a6a' : '#6cf08a');
+  /* сообщение и подсказки */
+  var txt = '', col = '#e8dcc0';
+  if(m.msgT > 0){ txt = m.msg; col = '#ffd890'; }
+  else if(m.phase === 'park'){ txt = 'Приехали!'; col = '#6cf08a'; }
+  else if(m.hint0 > 0 && m.s < 12){ txt = 'ГАЗ — ехать · ◀ ▶ — руль · ТОРМОЗ — стоп'; }
+  else if(m.s > m.L + MAN.zoneB + 2){ txt = 'Проехали! Включи задний ход: ТОРМОЗ (S)'; col = '#ff8a6a'; }
+  else if(m.s > m.L - 40 && m.s <= m.L + MAN.zoneB){ txt = m.lat >= .5 ? 'Прижмись к краю дороги слева' : 'Остановись на зелёной разметке'; col = '#6cf08a'; }
+  if(txt){ var w = txt.length * 6.4 + 22; ctx.fillStyle = 'rgba(14,9,5,.78)'; ctx.fillRect(W / 2 - w / 2, 114, w, 22); smt(txt, W / 2, 125, 10, col); }
+}
+
+/* ---- кнопки на экране и клавиатура ---- */
+var MAN_UI = null;
+function manStyle(){
+  if(document.getElementById('mancss')) return;
+  var st = document.createElement('style'); st.id = 'mancss';
+  st.textContent = [
+    '#mnc{position:absolute;left:0;right:0;bottom:0;height:15em;z-index:18;display:none;pointer-events:none}',
+    '#mnc .mnb{position:absolute;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff0d0;font:bold 1em "Courier New",monospace;letter-spacing:1px;background:rgba(58,36,20,.7);border:2px solid rgba(200,120,56,.9);border-radius:1em;box-shadow:0 .2em 0 rgba(10,7,5,.8),inset 0 0 1em rgba(0,0,0,.35);user-select:none;-webkit-user-select:none;cursor:pointer;bottom:.8em}',
+    '#mnc .mnb b{font-size:2.2em;line-height:1;pointer-events:none}',
+    '#mnc .mnb small{font-size:.8em;letter-spacing:0;font-weight:normal;opacity:.85;margin-top:.2em;pointer-events:none}',
+    '#mnc .mnb.on{background:rgba(200,120,56,.92);color:#2a1608;transform:translateY(.15em);box-shadow:none}',
+    '#mnc .mnl{left:.8em;width:5.6em;height:5.6em}',
+    '#mnc .mnr{left:7em}',
+    '#mnc .mng{right:.8em;bottom:5.8em;width:8em;height:5.4em;background:rgba(48,92,44,.72);border-color:rgba(130,220,120,.9)}',
+    '#mnc .mng.on{background:rgba(130,220,120,.95);color:#10300c}',
+    '#mnc .mnk{right:.8em;width:8em;height:4.6em;background:rgba(110,40,32,.72);border-color:rgba(230,110,90,.9)}',
+    '#mnc .mnk.on{background:rgba(230,110,90,.95);color:#3a0e08}',
+    '#mnc .mnb:not(.mnl) b{font-size:1.5em}'
+  ].join('');
+  document.head.appendChild(st);
+}
+function manUI(show){
+  manStyle();
+  if(!MAN_UI){
+    var el = document.createElement('div'); el.id = 'mnc';
+    el.innerHTML = '<div class="mnb mnl" data-k="L"><b>◀</b></div><div class="mnb mnl mnr" data-k="R"><b>▶</b></div><div class="mnb mng" data-k="G"><b>ГАЗ</b><small>W / ↑</small></div><div class="mnb mnk" data-k="B"><b>ТОРМОЗ</b><small>назад: S / ↓</small></div>';
+    $('ui').appendChild(el); MAN_UI = el;
+    el.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    Array.prototype.forEach.call(el.querySelectorAll('.mnb'), function(b){
+      var k = b.getAttribute('data-k');
+      function on(e){ e.preventDefault(); e.stopPropagation(); MAN_IN[k] = 1; b.classList.add('on'); try{ b.setPointerCapture(e.pointerId); }catch(x){} }
+      function off(e){ MAN_IN[k] = 0; b.classList.remove('on'); }
+      b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off); b.addEventListener('pointerleave', off);
+    });
+  }
+  MAN_UI.style.display = show ? 'block' : 'none';
+  if(!show){ MAN_IN.L = MAN_IN.R = MAN_IN.G = MAN_IN.B = 0; Array.prototype.forEach.call(MAN_UI.querySelectorAll('.mnb'), function(b){ b.classList.remove('on'); }); }
+}
+(function(){
+  var map = {KeyW: 'G', ArrowUp: 'G', KeyS: 'B', ArrowDown: 'B', KeyA: 'L', ArrowLeft: 'L', KeyD: 'R', ArrowRight: 'R'};
+  function act(){ return game.phase === 'drive' && DRV && DRV.man && DRV.man.on; }
+  window.addEventListener('keydown', function(e){
+    if(!act()) return;
+    var k = map[e.code];
+    if(k){ e.preventDefault(); MAN_KB[k] = 1; return; }
+    if((e.code === 'Space' || e.code === 'KeyH') && !e.repeat){ e.preventDefault(); DRV.honk = .7; tone(392, .22, 'square', .05); setTimeout(function(){ tone(330, .26, 'square', .05); }, 120); }
+  });
+  window.addEventListener('keyup', function(e){ var k = map[e.code]; if(k) MAN_KB[k] = 0; });
+  window.addEventListener('blur', function(){ MAN_KB.L = MAN_KB.R = MAN_KB.G = MAN_KB.B = 0; MAN_IN.L = MAN_IN.R = MAN_IN.G = MAN_IN.B = 0; });
+  setInterval(function(){ if(MAN_UI && MAN_UI.style.display !== 'none' && !(act() && DRV.man.phase === 'drive')) manUI(false); }, 250);
+})();
+
+/* ---- подключение к существующей поездке ---- */
+var _ud3 = updateDrive;
+updateDrive = function(dt){
+  var d = DRV;
+  if(d && d.man && d.man.on){ manUpdate(d, dt); return; }
+  _ud3(dt);
+  d = DRV;
+  if(d && !d.man && manEligible(d)){ var tin = d.inCar ? d.seg[0] : d.seg[0] + .55; if(d.t >= tin + .36) manStart(d); }
+};
+var _rd3 = renderDrive;
+renderDrive = function(){ var d = DRV; if(d && d.man && d.man.on){ manRender(d); return; } _rd3(); };
+/* ===== ЕЖЕДНЕВНЫЙ БОНУС =====
+   Маленькая кнопка 🎁 на экране дома (под «Ремонтом»). Ничего не всплывает само:
+   игрок сам нажимает кнопку и забирает награду. Награда растёт за дни подряд (цикл из 7 дней).
+   Данные лежат в game.ext.dbn = {d: 'ГГГГ-ММ-ДД последнего получения', s: дней подряд}. */
+var DB_REW = [10, 15, 20, 25, 30, 40, 60];
+var dbLastKey = '';
+function dbNow(){ return new Date(); }
+function dbKey(off){
+  var d = dbNow(); d.setDate(d.getDate() + (off || 0));
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+function DBN(){ var x = EXT(); if(!x.dbn) x.dbn = {d: '', s: 0}; return x.dbn; }
+function dbInfo(){
+  var b = DBN(), today = dbKey(0), s = b.s || 0;
+  var claimed = !!b.d && b.d >= today;            // «>=» чтобы нельзя было получать снова, переведя часы назад
+  var cont = claimed || (!!b.d && b.d === dbKey(-1));
+  var next = claimed ? s + 1 : (cont ? s + 1 : 1);
+  return {claimed: claimed, cont: cont, broken: !cont && s > 0, streak: cont ? s : 0, next: next, reward: DB_REW[(next - 1) % DB_REW.length]};
+}
+function dbSync(){
+  var b = $('hbon'); if(!b) return;
+  var i = dbInfo(), k = (i.claimed ? 'd' : 'r') + i.streak;
+  if(k !== dbLastKey){
+    dbLastKey = k;
+    b.textContent = i.claimed ? '🎁 ✓' : '🎁 Бонус';
+    b.className = i.claimed ? 'dn' : 'rdy';
+  }
+  b.style.display = 'block';
+}
+function dbClaim(){
+  var i = dbInfo(); if(i.claimed) return;
+  var b = DBN(); b.d = dbKey(0); b.s = i.next;
+  extMoney(i.reward, 'Ежедневный бонус');
+  tone(660, .1, 'triangle', .05); setTimeout(function(){ try{ tone(880, .14, 'triangle', .05); }catch(e){} }, 110);
+  sayHm('🎁 Бонус за ' + i.next + '-й день подряд: +' + i.reward + ' ◈', 3.4);
+  dbLastKey = ''; dbSync();
+}
+function dbOpen(){
+  var i = dbInfo(), pos = i.claimed ? (i.streak - 1) % DB_REW.length : (i.next - 1) % DB_REW.length;
+  var strip = '<div style="display:flex;gap:.25em;justify-content:center;margin:.55em 0">';
+  for(var k = 0; k < DB_REW.length; k++){
+    var done = k < pos || (k === pos && i.claimed), now = k === pos && !i.claimed;
+    strip += '<div style="flex:1;min-width:0;padding:.35em 0;border-radius:3px;font-size:.78em;text-align:center;border:1px solid ' + (now ? '#ffd890' : '#6a4a22') + ';background:' + (done ? '#5a3a16' : (now ? '#7a4a1e' : 'rgba(0,0,0,.25)')) + ';color:' + (done ? '#c8b898' : '#fff0d0') + ';opacity:' + (done || now ? 1 : .7) + '">' + (done ? '✓' : '+' + DB_REW[k]) + '</div>';
+  }
+  strip += '</div>';
+  var head = '🎁 ЕЖЕДНЕВНЫЙ БОНУС<br><span style="font-size:.85em;color:#c8b898">Дней подряд: ' + i.streak + '</span>' + strip, items = [];
+  if(i.claimed){
+    head += 'Сегодняшний бонус уже получен. Завтра: +' + DB_REW[i.streak % DB_REW.length] + ' ◈';
+  }else{
+    head += (i.broken ? 'Серия прервалась, начинаем заново. ' : '') + 'Сегодня: +' + i.reward + ' ◈';
+    items.push({t: 'Забрать +' + i.reward + ' ◈', cls: 'p', f: dbClaim});
+  }
+  items.push({t: 'Закрыть', f: null});
+  homeMenu(head, items);
+}
+(function(){
+  var u = $('homeui'); if(!u) return;
+  var b = document.createElement('button'); b.id = 'hbon'; u.appendChild(b);
+  b.addEventListener('click', function(){ if(game.phase === 'home' && !homeCapture()){ au(); sClick(); dbOpen(); } });
+})();
+/* ===== НОВОГОДНЕЕ ОФОРМЛЕНИЕ ГОСТИНОЙ =====
+   Покупается в «🎨 Ремонт» → гостиная → «Новогоднее оформление» (350 ◈), id 'ny' в DECOR (35_home_decor.js).
+   nyDraw() рисует украшения в кэш комнаты (вызывается из ROOMX[2]), nyTwinkle() мерцает огоньками каждый кадр (из renderHome). */
+var NY_COL = ['#ff5a4a', '#ffd24a', '#5ad46a', '#5aa8ff'];
+var NY_L = null; /* огоньки [x, y, цвет]: общие для рисунка и мерцания */
+var NY_TREE = {x: 40, y: 562, h: 128};
+
+function nyStar(cx, cy, ro, ri, col, line){
+  var i, a;
+  ctx.beginPath(); for(i = 0; i < 10; i++){ a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(cx + Math.cos(a) * (i % 2 ? ri : ro), cy + Math.sin(a) * (i % 2 ? ri : ro)); } ctx.closePath();
+  ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = line || '#1a0f07'; ctx.stroke();
+}
+function nyBall(x, y, r, c){
+  ctx.fillStyle = '#1a0f07'; ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 7); ctx.fill();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(x - r * .35, y - r * .4, r * .32, 0, 7); ctx.fill();
+}
+function nyTier(cx, y0, y1, hw, k){
+  var o = 2;
+  ctx.fillStyle = '#1a0f07'; ctx.beginPath(); ctx.moveTo(cx, y0 - o); ctx.lineTo(cx + hw + o, y1 + o); ctx.lineTo(cx - hw - o, y1 + o); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = k % 2 ? '#2a6e3a' : '#25603a'; ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx + hw, y1); ctx.lineTo(cx - hw, y1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(120,220,140,.22)'; ctx.beginPath(); ctx.moveTo(cx, y0 + 2); ctx.lineTo(cx - hw + 3, y1 - 1); ctx.lineTo(cx - hw * .3, y1 - 1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.moveTo(cx + 2, y0 + 4); ctx.lineTo(cx + hw - 1, y1 - 1); ctx.lineTo(cx + hw * .35, y1 - 1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(cx - hw * .55, y1 - 2); ctx.quadraticCurveTo(cx - hw * .3, y1 + 3, cx - hw * .05, y1 - 2); ctx.quadraticCurveTo(cx + hw * .2, y1 + 3, cx + hw * .5, y1 - 2); ctx.lineTo(cx + hw * .5, y1 - 4); ctx.lineTo(cx - hw * .55, y1 - 4); ctx.fill();
+}
+function nyBuild(){
+  var L = [], T = NY_TREE, i, t, k, cx = T.x, top = T.y - T.h - 8;
+  for(k = 0; k < 4; k++){
+    var y1 = top + 34 + k * 28, hw = 10 + k * 8;
+    for(i = 0; i < 3 + k; i++){ var f = (i + .5) / (3 + k); L.push([cx - hw * .8 + hw * 1.6 * f, y1 - 6 - (i % 2) * 7, NY_COL[(i + k) % 4]]); }
+  }
+  for(i = 0; i < 9; i++){ t = i / 8; L.push([128 * (1 - t) * (1 - t) + 2 * 182 * (1 - t) * t + 234 * t * t, 156 * (1 - t) * (1 - t) + 2 * 194 * (1 - t) * t + 156 * t * t + 3, NY_COL[(i + 1) % 4]]); }
+  for(i = 0; i < 5; i++){ var a = i / 5 * Math.PI * 2 + .6; L.push([76 + Math.cos(a) * 16, 342 + Math.sin(a) * 16, NY_COL[i % 4]]); }
+  NY_L = L;
+}
+function nyDraw(){
+  var i, t, x, y, T = NY_TREE, cx = T.x, by = T.y, top = by - T.h - 8;
+  nyBuild();
+  ctx.save();
+  /* гирлянда из еловых веток на карнизе у окна */
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(128, 156); ctx.quadraticCurveTo(182, 194, 234, 156); ctx.strokeStyle = '#1a0f07'; ctx.lineWidth = 9; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(128, 156); ctx.quadraticCurveTo(182, 194, 234, 156); ctx.strokeStyle = '#2a6e3a'; ctx.lineWidth = 6.5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(128, 155); ctx.quadraticCurveTo(182, 192, 234, 155); ctx.strokeStyle = 'rgba(140,230,150,.35)'; ctx.lineWidth = 1.6; ctx.stroke();
+  for(i = 1; i < 14; i++){ t = i / 14; x = 128 * (1 - t) * (1 - t) + 2 * 182 * (1 - t) * t + 234 * t * t; y = 156 * (1 - t) * (1 - t) + 2 * 194 * (1 - t) * t + 156 * t * t; ctx.strokeStyle = '#1f5a30'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x + (i % 2 ? -4 : 4), y + 7); ctx.stroke(); }
+  [.2, .5, .8].forEach(function(tt, n){ var px = 128 * (1 - tt) * (1 - tt) + 2 * 182 * (1 - tt) * tt + 234 * tt * tt, py = 156 * (1 - tt) * (1 - tt) + 2 * 194 * (1 - tt) * tt + 156 * tt * tt; nyBall(px, py + 6, 4, ['#d84a3a', '#e8c048', '#d84a3a'][n]); });
+  /* венок на двери (глазок смотрит через серединку) */
+  ctx.beginPath(); ctx.arc(76, 342, 15, 0, 7); ctx.strokeStyle = '#1a0f07'; ctx.lineWidth = 9; ctx.stroke();
+  ctx.beginPath(); ctx.arc(76, 342, 15, 0, 7); ctx.strokeStyle = '#2a6e3a'; ctx.lineWidth = 6.5; ctx.stroke();
+  for(i = 0; i < 12; i++){ var wa = i / 12 * Math.PI * 2; ctx.strokeStyle = i % 2 ? '#1f5a30' : '#3a8a4a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(76 + Math.cos(wa) * 12, 342 + Math.sin(wa) * 12); ctx.lineTo(76 + Math.cos(wa) * 19, 342 + Math.sin(wa) * 19); ctx.stroke(); }
+  for(i = 0; i < 5; i++){ var ba = i * 1.3 + .3; ctx.fillStyle = '#d84a3a'; ctx.beginPath(); ctx.arc(76 + Math.cos(ba) * 15, 342 + Math.sin(ba) * 15, 2, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#1a0f07'; ctx.beginPath(); ctx.moveTo(76, 358); ctx.lineTo(66, 352); ctx.lineTo(66, 365); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(76, 358); ctx.lineTo(86, 352); ctx.lineTo(86, 365); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d83a30'; ctx.beginPath(); ctx.moveTo(76, 358); ctx.lineTo(68, 354); ctx.lineTo(68, 363); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(76, 358); ctx.lineTo(84, 354); ctx.lineTo(84, 363); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1a0f07'; ctx.beginPath(); ctx.arc(76, 358, 4, 0, 7); ctx.fill(); ctx.fillStyle = '#f0c040'; ctx.beginPath(); ctx.arc(76, 358, 2.8, 0, 7); ctx.fill();
+  /* снежинки за стеклом */
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  for(i = 0; i < 12; i++){ ctx.beginPath(); ctx.arc(170 + (i * 37) % 24, 182 + (i * 53) % 150, i % 3 ? 1.2 : 1.8, 0, 7); ctx.fill(); }
+  /* носки на полке */
+  [[283, '#d83a30', '#f4f0e0'], [304, '#2f8a4a', '#f4f0e0'], [325, '#d83a30', '#f4f0e0']].forEach(function(s){
+    var sx = s[0], sy = 337;
+    ctx.fillStyle = '#1a0f07'; ctx.beginPath(); ctx.moveTo(sx - 7, sy - 1); ctx.lineTo(sx + 7, sy - 1); ctx.lineTo(sx + 7, sy + 16); ctx.lineTo(sx + 15, sy + 22); ctx.lineTo(sx + 15, sy + 29); ctx.lineTo(sx - 4, sy + 29); ctx.lineTo(sx - 7, sy + 16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = s[1]; ctx.beginPath(); ctx.moveTo(sx - 5, sy + 3); ctx.lineTo(sx + 5, sy + 3); ctx.lineTo(sx + 5, sy + 16); ctx.lineTo(sx + 13, sy + 22); ctx.lineTo(sx + 13, sy + 27); ctx.lineTo(sx - 3, sy + 27); ctx.lineTo(sx - 5, sy + 16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = s[2]; ctx.fillRect(sx - 7, sy, 14, 5); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(sx + 3, sy + 5, 2, 11);
+  });
+  /* ёлка */
+  FS(cx, by + 2, 78, 10);
+  R('#1a0f07', cx - 6, by - 14, 12, 16); R('#5a381e', cx - 4, by - 14, 8, 15);
+  for(i = 0; i < 4; i++) nyTier(cx, top + i * 28, top + 34 + i * 28, 10 + i * 8, i);
+  /* мишура и шары */
+  ctx.lineWidth = 2; ctx.strokeStyle = '#f0c848';
+  for(i = 0; i < 3; i++){ var ty = top + 52 + i * 28, hw = 10 + (i + 1) * 8 - 8; ctx.beginPath(); ctx.moveTo(cx - hw * .85, ty); ctx.quadraticCurveTo(cx, ty + 9, cx + hw * .85, ty - 2); ctx.stroke(); }
+  [[-14, 52, '#d84a3a'], [12, 58, '#4a8ae0'], [-3, 74, '#e8c048'], [-22, 94, '#4a8ae0'], [18, 92, '#d84a3a'], [4, 110, '#e8c048'], [-12, 112, '#d84a3a'], [26, 112, '#e8c048']].forEach(function(b){ nyBall(cx + b[0], top + b[1], 3.6, b[2]); });
+  nyStar(cx, top - 3, 9, 4, '#ffd84a');
+  /* огоньки (ночью их оживляет nyTwinkle) */
+  NY_L.forEach(function(p){ ctx.fillStyle = '#1a0f07'; ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 7); ctx.fill(); ctx.fillStyle = p[2]; ctx.beginPath(); ctx.arc(p[0], p[1], 2.1, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(p[0] - 1, p[1] - 1, 1, 1); });
+  /* подарки */
+  [[cx - 24, by - 11, 20, 13, '#c83a3a', '#f0d070'], [cx + 8, by - 8, 18, 10, '#3a6ab0', '#f4f0e0'], [cx - 2, by - 16, 12, 9, '#4a9a5a', '#f0d070']].forEach(function(g){
+    R('#1a0f07', g[0] - 1, g[1] - 1, g[2] + 2, g[3] + 2); R(g[4], g[0], g[1], g[2], g[3]); R(g[5], g[0] + g[2] / 2 - 1, g[1], 2, g[3]); R(g[5], g[0], g[1] + g[3] / 2 - 1, g[2], 2); R('rgba(255,255,255,.25)', g[0], g[1], g[2], 2);
+  });
+  ctx.restore();
+}
+/* мерцание огоньков поверх комнаты: ox — левый край гостиной в мире */
+function nyTwinkle(ox, t){
+  if(!NY_L) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for(var i = 0; i < NY_L.length; i++){
+    var p = NY_L[i], a = .22 + .78 * Math.max(0, Math.sin(t * 2.6 + i * 1.9));
+    ctx.globalAlpha = a * .5; ctx.fillStyle = p[2]; ctx.beginPath(); ctx.arc(ox + p[0], p[1], 5.5, 0, 7); ctx.fill();
+    ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(ox + p[0], p[1], 2.2, 0, 7); ctx.fill();
+  }
+  ctx.restore();
 }
 /* новая одежда */
 OUTFITS.push({n: 'Новогодний свитер', c: '#b8302a', d: '#7a1c18', l: '#e8604c', p: 60}, {n: 'Хэллоуинский плащ', c: '#3a2a52', d: '#221636', l: '#e8801c', p: 70}, {n: 'Бежевый кардиган', c: '#c8a878', d: '#9a7a50', l: '#e0c898', p: 80}, {n: 'Розовое худи', c: '#d86a98', d: '#a8446e', l: '#f090b8', p: 70}, {n: 'Спортивный костюм', c: '#2a7a8a', d: '#1a5662', l: '#4aa0b0', p: 85});

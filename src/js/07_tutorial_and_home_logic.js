@@ -246,9 +246,10 @@ function homeMenu(title, items){
   var m = $('hmenu'); HM.menu = true; HM.dir = 0;
   var html = '<div class="box"><div class="nm"><span>КОТИК</span></div><div class="tx">' + title + '</div>';
   for(var i = 0; i < items.length; i++) html += '<button class="bt ' + (items[i].cls || '') + '" data-i="' + i + '">' + items[i].t + '</button>';
-  html += '</div>'; m.innerHTML = html; m.style.display = 'flex';
+  html += '</div>'; m.innerHTML = html; m.style.display = 'flex'; HM.menuAt = Date.now();
   var bs = m.querySelectorAll('button');
   for(var j = 0; j < bs.length; j++){ (function(b){ b.onclick = function(){
+    if(Date.now() - (HM.menuAt || 0) < 420) return; /* тот же тап, что открыл меню, не должен нажать пункт */
     au(); sClick(); var it = items[parseInt(b.getAttribute('data-i'), 10)]; m.style.display = 'none'; HM.menu = false; HM.menuKind = ''; if(it && it.f) it.f(); }; })(bs[j]); }
 }
 var RECIPES = [
@@ -491,7 +492,11 @@ function tamBowl(cx, y, kind, lv){
     }
   }
 }
-function tamDrawBowls(){ var c = TAM(); tamBowl(1160, TAM_BOWL_Y, 'w', c.bowlW); tamBowl(1190, TAM_BOWL_Y, 'f', c.bowlF); }
+function tamDrawBowls(){
+  var c = TAM(), A = HM.act, fw = c.bowlW, ff = c.bowlF;
+  if(A && A.k === 'bowl' && A.bk){ var pr = Math.min(1, A.t / A.dur); if(A.bk === 'f') ff = Math.max(0, c.bowlF - A.amt * pr); else fw = Math.max(0, c.bowlW - A.amt * pr); }
+  tamBowl(1160, TAM_BOWL_Y, 'w', fw); tamBowl(1190, TAM_BOWL_Y, 'f', ff);
+}
 function tamFillWater(){
   startAct('wash', 1.7, function(){ TAM().bowlW = 100; save(); sayHm('Свежая вода налита в миску!', 3); tone(700, .08, 'sine', .05); }, 1);
 }
@@ -500,12 +505,14 @@ function tamDrinkBowl(){
   if(c.bowlW <= 0){ sayHm('Миска пуста! Налей свежей воды.', 3.2); return; }
   if(game.needs.thirst < 8){ sayHm('Пить не хочется: уже напился.', 2.8); return; }
   startAct('bowl', 2.8, function(){ var a = Math.min(c.bowlW, 45); c.bowlW -= a; game.needs.thirst = cl01(game.needs.thirst - a * 1.1); addMin(5); save(); sayHm('Лак-лак… Свежая водичка!', 3); sGulp(); }, 1);
+  if(HM.act){ HM.act.bk = 'w'; HM.act.amt = Math.min(c.bowlW, 45); }
 }
 function tamEatBowl(){
   var c = TAM();
   if(c.bowlF <= 0){ sayHm('Миска пуста! Насыпь корм.', 3.2); return; }
   if(game.needs.hunger < 8){ sayHm('Не голоден: поесть можно позже.', 2.8); return; }
   startAct('bowl', 3.4, function(){ var a = Math.min(c.bowlF, 50); c.bowlF -= a; game.needs.hunger = cl01(game.needs.hunger - a); addMin(12); save(); sayHm('Ням-ням! Вкусный обед.', 3); }, 1);
+  if(HM.act){ HM.act.bk = 'f'; HM.act.amt = Math.min(c.bowlF, 50); }
 }
 function tamFeedBowl(f){
   var c = TAM(), S = f.src === 'food' ? game.food : game.pantry;

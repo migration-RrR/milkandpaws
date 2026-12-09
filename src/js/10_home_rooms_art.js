@@ -230,8 +230,21 @@ function artKitchen(){
   // полка с банками и календарь
   ctx.save(); ctx.translate(0, DYK); R('rgba(0,0,0,.3)', 258, 196, 86, 5); R('#1a0f07', 256, 186, 88, 8); R('#a8763e', 257, 187, 86, 5); var jc = ['#e8c070', '#c88858', '#e8e0c8', '#8ab868'];
   for(i = 0; i < 4; i++){ R('#1a0f07', 262 + i * 20, 152, 16, 34); R('rgba(190,215,225,.5)', 263 + i * 20, 153, 14, 33); R(jc[i], 264 + i * 20, 166, 12, 20); R('#8a5a2c', 262 + i * 20, 148, 16, 5); R('#f0e4c8', 267 + i * 20, 170, 7, 7); }
-  R('#1a0f07', 260, 216, 74, 74); R('#f4ecd8', 262, 218, 70, 70); R('#c84a3a', 262, 218, 70, 14); smt('НОЯ', 297, 225, 9, '#fff0d0'); for(i = 0; i < 7; i++) for(var j = 0; j < 5; j++) R('rgba(60,40,20,.5)', 266 + i * 9, 238 + j * 10, 5, 4);
+  kitCalendar();
   DEC3(); ctx.restore(); PEND(258, 126, '#f0c878'); SPEC();
+}
+/* календарь на кухне: месяц и число берутся из игрового дня, сегодняшний день обведён красным */
+function kitCalendar(){
+  ctx.save(); ctx.translate(17, -2);
+  var d = extDate(game.day), mo = d.getMonth(), cur = d.getDate(), off = (((game.day - cur) % 7) + 7) % 7, /* день недели берём из игры, как в шапке: день 1 = понедельник */ dim = new Date(d.getFullYear(), mo + 1, 0).getDate(), i, c, r, n;
+  R('rgba(0,0,0,.3)', 256, 214, 86, 4); R('#1a0f07', 255, 211, 84, 91); R('#f4ecd8', 257, 213, 80, 87); R('#c84a3a', 257, 213, 80, 17);
+  smt(EXT_MONN[mo].toUpperCase(), 297, 222, 10, '#fff0d0'); R('#1a0f07', 276, 207, 3, 6); R('#1a0f07', 315, 207, 3, 6);
+  for(i = 0; i < 7; i++) smt('ПВСЧПСВ'.charAt(i), 263 + i * 11.4, 236, 7, i > 4 ? '#3a5a8a' : '#5a3a20');
+  R('rgba(60,40,20,.35)', 259, 241, 76, 1);
+  for(n = 1; n <= dim; n++){ c = (off + n - 1) % 7; r = Math.floor((off + n - 1) / 7); var cx = 263 + c * 11.4, cy = 248 + r * 8.6;
+    if(n === cur){ R('#1a0f07', cx - 5.5, cy - 4.6, 11, 9.2); R('#d83a2a', cx - 4.5, cy - 3.8, 9, 7.6); smt(String(n), cx, cy + .3, 7, '#ffffff'); }
+    else smt(String(n), cx, cy, 7, c > 4 ? '#3a5a8a' : (n < cur ? 'rgba(60,40,20,.5)' : '#3a2410')); }
+  ctx.restore();
 }
 var ROOMART = [artBath, artBedroom, artLiving, artKitchen];
 var roomLayer = [];
@@ -242,13 +255,14 @@ function BIGPLANT(x, y, s){ FS(x, y + 4, 34 * s, 8); ctx.fillStyle = '#1a0f07'; 
 var ROOMX = [
   function(){ SCONCE(101, 285, '#f0c878'); SCONCE(185, 285, '#f0c878'); },
   function(){  },
-  function(){  },
+  function(){ if(DC('ny')[0]) nyDraw(); },
   function(){ }
 ];
 function roomImg(r){
+  if(roomLayer[r] && r === 3 && roomLayer[r].day !== game.day) roomLayer[r] = null; /* календарь меняется вместе с днём */
   if(!roomLayer[r]){
     var c = document.createElement('canvas'); c.width = RW * DPR; c.height = H * DPR; var x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
-    roomLayer[r] = {cv: c, x: x}; var _c = ctx; ctx = x;
+    roomLayer[r] = {cv: c, x: x, day: game.day}; var _c = ctx; ctx = x;
     try{ WD = 100; FL = 438 + WD; ROOMART[r](); ROOMX[r](); var wg = lgr(0, 36, 0, 438, [0, 'rgba(5,8,12,.2)', .3, ['rgba(30,72,78,.1)', 'rgba(20,34,48,.12)', 'rgba(82,43,27,.1)', 'rgba(88,67,38,.08)'][r], 1, 'rgba(5,4,3,.22)']); ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.fillRect(0, 36, RW, 402); }
     finally{ ctx = _c; }
   }

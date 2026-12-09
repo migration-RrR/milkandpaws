@@ -44,6 +44,7 @@ var DECOR = [
   {id: 'lrug', room: 2, ic: '🟫', n: 'Ковёр', price: 250, opts: dcOpts([
     {n: 'Красный (как было)', c: ['#3a1a14', '#7a2a2a', '#e8c078']}, {n: 'Синий', c: '#2a4a7a'}, {n: 'Зелёный', c: '#2a6a4a'}, {n: 'Горчичный', c: '#b8882c'}, {n: 'Серый', c: '#6a6a72'}], dcRug, 1)},
   {id: 'lcurt', room: 2, ic: '🪟', n: 'Шторы', price: 200, opts: dcFlat([['Бордо (как было)', '#7a3030'], ['Синие', '#30487a'], ['Зелёные', '#306a48'], ['Горчичные', '#a8802c'], ['Кремовые', '#d8d0b8'], ['Серые', '#5a5a64']])},
+  {id: 'ny', room: 2, ic: '🎄', n: 'Новогоднее оформление', price: 350, opts: [{n: 'Без украшений (как было)', c: [0], sw: '#6a5a48'}, {n: 'ёлка, гирлянда, венок, носки', c: [1], sw: '#2f7a3a'}], deco: true},
   /* ванная (комната 0) */
   {id: 'hwall', room: 0, ic: '🧱', n: 'Стены', price: 500, opts: dcOpts([
     {n: 'Морская бирюза (как было)', c: ['#3f6c76', '#6f9ea6', '#2a5a64']}, {n: 'Мятный', c: '#4a7a62'}, {n: 'Лавандовый', c: '#6a5a8a'}, {n: 'Песочный', c: '#8a7452'}, {n: 'Нежно-розовый', c: '#a8607a'}, {n: 'Графитовый', c: '#4a4e58'}], dcBathWall)},
@@ -85,6 +86,7 @@ function DC(id){
   return (it.opts[i] || it.opts[0]).c;
 }
 function decorRefresh(room){ roomLayer[room] = null; }
+function decorPrice(it, i){ return (it.deco && i === 0) ? 0 : it.price; }
 
 function decorSwatch(col){ return '<span style="display:inline-block;width:1.05em;height:1.05em;border-radius:3px;background:' + col + ';border:1px solid #f0e0c0;vertical-align:-.18em;margin-right:.5em"></span>'; }
 function decorEnd(){ if(REN.pre){ var it = DECOR_BY[REN.pre.id]; REN.pre = null; decorRefresh(it.room); } }
@@ -109,19 +111,19 @@ function openDecorItem(it){
       REN.pre = {id: it.id, i: i}; decorRefresh(it.room); decorPreview(it); }};
   });
   items.push({t: '← Назад', f: function(){ decorEnd(); openDecor(); }});
-  homeMenu(it.ic + ' ' + it.n.toUpperCase() + ': выбери цвет, он сразу виден в комнате. Перекраска ' + it.price + ' ◈', items);
+  homeMenu(it.ic + ' ' + it.n.toUpperCase() + (it.deco ? ': выбери, как оформить, это сразу видно в комнате. Стоит ' : ': выбери цвет, он сразу виден в комнате. Перекраска ') + it.price + ' ◈', items);
 }
 function decorPreview(it){
-  var i = REN.pre.i, o = it.opts[i], can = game.money >= it.price;
-  homeMenu('Примерка: ' + it.n.toLowerCase() + ' — ' + o.n + '. Цена ' + it.price + ' ◈, у тебя ' + game.money + ' ◈', [
-    can ? {t: '✔ Купить за ' + it.price + ' ◈', cls: 'p', f: function(){ decorBuy(it, i); }} : {t: 'Не хватает ' + (it.price - game.money) + ' ◈', f: function(){ decorEnd(); openDecor(); }},
+  var i = REN.pre.i, o = it.opts[i], pr = decorPrice(it, i), can = game.money >= pr;
+  homeMenu('Примерка: ' + it.n.toLowerCase() + ' — ' + o.n + '. Цена ' + pr + ' ◈, у тебя ' + game.money + ' ◈', [
+    can ? {t: pr ? '✔ Купить за ' + pr + ' ◈' : '✔ Убрать украшения (бесплатно)', cls: 'p', f: function(){ decorBuy(it, i); }} : {t: 'Не хватает ' + (pr - game.money) + ' ◈', f: function(){ decorEnd(); openDecor(); }},
     {t: 'Выбрать другой цвет', f: function(){ openDecorItem(it); }},
     {t: 'Отмена (оставить как было)', f: function(){ decorEnd(); openDecor(); }}
   ]);
 }
 function decorBuy(it, i){
-  if(game.money < it.price){ decorEnd(); return; }
-  game.money -= it.price; if(!game.decor) game.decor = {}; game.decor[it.id] = i;
+  var pr = decorPrice(it, i); if(game.money < pr){ decorEnd(); return; }
+  game.money -= pr; if(!game.decor) game.decor = {}; game.decor[it.id] = i;
   REN.pre = null; decorRefresh(it.room); topBar(); save(); tone(660, .1, 'triangle', .05); tone(990, .14, 'triangle', .04);
   sayHm('Готово! ' + it.n + ' теперь: ' + it.opts[i].n.toLowerCase() + '. Уютненько!', 3.6);
 }

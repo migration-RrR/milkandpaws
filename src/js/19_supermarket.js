@@ -421,6 +421,11 @@ function smCatFig(k, t, ph, walk, o){
   [fx - 8, fx + 8].forEach(function(e, ei){ drawEye(ctx, e, ey, ei ? 1 : -1, k.es || EYE_N, ei ? (k.eye2 || k.eye) : k.eye, blink, k.d, k.f); });
   // нос, рот, усы
   smMuzzle(k, fx, hy);
+  if(o.chew){ /* жуёт: рот открывается и закрывается, щёчки надуваются */
+    var cp = .5 + .5 * Math.sin(t * o.chew);
+    ctx.fillStyle = '#8a2a38'; ctx.beginPath(); ctx.ellipse(fx, hy + 10.4, 2.6 + cp * 1.4, .6 + cp * 2.6, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a2414'; ctx.lineWidth = .7; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,130,150,' + (.2 + .3 * cp) + ')'; ctx.beginPath(); ctx.ellipse(fx - 13, hy + 6, 4.5 + cp * 2, 3.2 + cp * 1.4, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(fx + 13, hy + 6, 4.5 + cp * 2, 3.2 + cp * 1.4, 0, 0, 7); ctx.fill();
+  }
   // аксессуары
   if(k.a === 'cap'){ ctx.fillStyle = k.ac; rr(hx - 15, hy - 20, 30, 11, 5); ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = '#2a180c'; ctx.fillRect(hx - 18, hy - 11, 36, 2.6); }
   if(k.a === 'bow'){ ctx.fillStyle = k.ac; ctx.beginPath(); ctx.moveTo(hx + 12, hy - 15); ctx.lineTo(hx + 20, hy - 20); ctx.lineTo(hx + 20, hy - 10); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(hx + 12, hy - 15); ctx.lineTo(hx + 4, hy - 20); ctx.lineTo(hx + 4, hy - 10); ctx.closePath(); ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 1; ctx.stroke(); }

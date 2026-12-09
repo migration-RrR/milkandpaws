@@ -1,5 +1,5 @@
 /* ===================== РАБОТА: БАР / КОФЕЙНЯ «МУРЛАБ» / ВЫХОДНОЙ ===================== */
-/* Суббота — выходной. После собеседования (приглашение звонком на 8-й день) расписание на каждую неделю
+/* Суббота и воскресенье — выходные. После собеседования (приглашение звонком на 8-й день) расписание на каждую неделю
    строится заново: часть дней кот работает в баре, часть — в кофейне. Зарплата кофейни выплачивается раз в 7 дней (по воскресеньям). */
 var CAFE_NAME = 'Кофейня «МУРЛАБ»', CAFE_CALL_DAY = 8, CF_WAGE_DAY = 0;
 function cafeDef(){ return {pend: false, nextRing: 0, invite: false, hired: false, hireDay: 0, shifts: 0, wage: 0, lastPay: 0, lastPayDay: 0}; }
@@ -8,10 +8,10 @@ function CF(){ if(!game.cafe) game.cafe = cafeDef(); return game.cafe; }
 function mulb(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function weekOf(day){ return Math.floor((day - 1) / 7); }
 function jobFor(day){
-  if(day % 7 === 6) return 'off';
+  if(day % 7 === 6 || day % 7 === 0) return 'off';
   if(game.fam && game.fam.off === day) return 'off';
   var c = CF(); if(!c.hired || day <= c.hireDay) return 'bar';
-  var r = mulb(weekOf(day) * 7919 + 17), days = [1, 2, 3, 4, 5, 0], n = 2 + Math.floor(r() * 3), i, j, t;
+  var r = mulb(weekOf(day) * 7919 + 17), days = [1, 2, 3, 4, 5], n = 2 + Math.floor(r() * 3), i, j, t;
   for(i = days.length - 1; i > 0; i--){ j = Math.floor(r() * (i + 1)); t = days[i]; days[i] = days[j]; days[j] = t; }
   return days.slice(0, n).indexOf(day % 7) >= 0 ? 'cafe' : 'bar';
 }
@@ -58,7 +58,7 @@ function openSchedule(){
   }
   h += '</div>';
   if(c.hired) h += '<div style="margin-top:.5em;font-size:.9em;opacity:.9">💰 К выплате: <b>' + c.wage + ' ◈</b> · зарплата кофейни по воскресеньям (день ' + nextPayDay() + '). График меняется каждую неделю.</div>';
-  else h += '<div style="margin-top:.5em;font-size:.9em;opacity:.9">Суббота — выходной: можно съездить в магазин одежды или в супермаркет.</div>';
+  else h += '<div style="margin-top:.5em;font-size:.9em;opacity:.9">Суббота и воскресенье — выходные: можно съездить в магазин одежды или в супермаркет.</div>';
   homeMenu('📅 <b>ГРАФИК РАБОТЫ</b> · неделя ' + (weekOf(game.day) + 1) + h, [{t: 'Закрыть', cls: 'p', f: null}]);
 }
 function leaveTo(kind){ game.useBus = false; HM.fade = 0; HM.fadeTo = 1; HM.fadeCb = function(){ $('homeui').style.display = 'none'; startDrive(kind, 'home'); }; }
@@ -79,7 +79,7 @@ function doorGo(job, car, lateBus, skipWarn){
     var fo = FAMS(), famDay = fo.off === game.day;
     if(fo.inv === game.day && fo.last !== game.day && game.day % 7 === 0) go.unshift({t: '🥧 К маме и папе на пирог', cls: 'p', f: famStart});
     go.push({t: 'Остаться дома', f: null});
-    homeMenu(famDay ? (fo.last === game.day ? '🥧 <b>Ты уже побывал у родителей.</b> Сегодня работать не нужно: можно съездить в магазин или отдохнуть дома.' : '🥧 <b>Отгул взят!</b> Работать сегодня не нужно. Можно поехать к родителям на пирог.') : '🏖 <b>Суббота — выходной!</b> Работать не нужно. Можно съездить в супермаркет или в магазин одежды.', go); return;
+    homeMenu(famDay ? (fo.last === game.day ? '🥧 <b>Ты уже побывал у родителей.</b> Сегодня работать не нужно: можно съездить в магазин или отдохнуть дома.' : '🥧 <b>Отгул взят!</b> Работать сегодня не нужно. Можно поехать к родителям на пирог.') : '🏖 <b>' + weekdayName(game.day) + ' — выходной!</b> Работать не нужно. Можно съездить в супермаркет или в магазин одежды.', go); return;
   }
   var wn = job === 'cafe' ? 'в кофейню' : 'на работу';
   var tr = [{t: car ? (lateBus ? '🚗 Ехать ' + wn + ' (опоздаю)' : '🚗 Поехать ' + wn + ' на машине') : (lateBus ? '🏃 Бежать пешком ' + wn : '🚌 На автобус ' + wn), cls: 'p', f: function(){ leaveHome(false); }}];
@@ -152,7 +152,7 @@ function intVerdict(){
 }
 function intContract(){
   INT.stage = 'contract';
-  exPanel(exHead('ТРУДОВОЙ ДОГОВОР') + '<div class="tx"><b>☕ Бариста, «МУРЛАБ».</b> Работа в кофейне чередуется с баром: график <b>меняется каждую неделю</b>. Суббота — выходной. Зарплата кофейни — <b>раз в неделю</b>, по воскресеньям. Рецепты кофе подскажут наставники в первые смены.<small>Расписание всегда можно посмотреть у входной двери дома.</small></div><button class="bt p" id="intgo" style="display:block;width:100%">✍ Подписать лапкой</button>');
+  exPanel(exHead('ТРУДОВОЙ ДОГОВОР') + '<div class="tx"><b>☕ Бариста, «МУРЛАБ».</b> Работа в кофейне чередуется с баром: график <b>меняется каждую неделю</b>. Суббота и воскресенье — выходные. Зарплата кофейни — <b>раз в неделю</b>, по воскресеньям. Рецепты кофе подскажут наставники в первые смены.<small>Расписание всегда можно посмотреть у входной двери дома.</small></div><button class="bt p" id="intgo" style="display:block;width:100%">✍ Подписать лапкой</button>');
   $('intgo').onclick = function(){ au(); sClick(); tone(700, .08, 'square', .04); intFinish(); };
 }
 function intFinish(){

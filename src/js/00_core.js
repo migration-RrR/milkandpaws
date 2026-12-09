@@ -6,6 +6,8 @@ function $(i){ return document.getElementById(i); }
 var cv = $('g'), ctx = cv.getContext('2d');
 var DPR = 2; cv.width = W*DPR; cv.height = H*DPR;
 var wr = $('w');
+var TS = 1.2; try{ var _ts = parseFloat(localStorage.getItem('mp_ts')); if(_ts >= 1 && _ts <= 1.6) TS = _ts; }catch(e){}
+function setTS(v){ TS = v; try{ localStorage.setItem('mp_ts', String(v)); }catch(e){} wr.style.setProperty('--ts', v); }
 var evtT = 0, fadeT = 0, skyP = null;
 
 var kpKb = 0;
@@ -15,7 +17,7 @@ function resize(){
   if(w > window.innerWidth){ w = window.innerWidth; h = w * H / W; }
   wr.style.width = w + 'px';
   wr.style.height = h + 'px';
-  wr.style.fontSize = (h / H * 10) + 'px';
+  wr.style.fontSize = (h / H * 10) + 'px'; wr.style.setProperty('--ts', TS);
 }
 window.addEventListener('resize', resize);
 resize();

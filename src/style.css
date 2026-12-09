@@ -17,7 +17,7 @@ canvas{display:block;width:100%;height:100%}
 #btns{position:absolute;bottom:2.1em;left:0;right:0;display:flex;justify-content:center;flex-wrap:wrap;gap:.65em;pointer-events:none;padding:0 .7em}
 #btns .bt{pointer-events:auto;display:none}
 #hold{font-size:1.5em;padding:.8em 1.25em}
-#evt{position:absolute;top:9.4em;left:.8em;right:.8em;background:rgba(34,22,14,.94);border:1px solid #c87838;color:#f5e6c8;padding:.45em .7em;font-size:1.05em;text-align:center;display:none;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.6);z-index:25}
+#evt{position:absolute;top:9.4em;left:.8em;right:.8em;background:rgba(34,22,14,.94);border:1px solid #c87838;color:#f5e6c8;padding:.45em .7em;font-size:calc(1.05em*var(--ts,1));text-align:center;display:none;pointer-events:none;box-shadow:0 2px 6px rgba(0,0,0,.6);z-index:25}
 #dlg{position:absolute;left:.8em;right:.8em;bottom:1em;background:rgba(24,18,14,.98);border:2px solid #7a5530;padding:1em;display:none;box-shadow:0 0 0 3px #0a0705;z-index:15}
 #dlg .nm{color:#c87838;font-size:1.2em;font-weight:bold;letter-spacing:2px;margin-bottom:.4em;display:flex;justify-content:space-between}
 #dlg .tx{color:#f0e8d0;font-size:1.22em;line-height:1.35;margin-bottom:.8em}
@@ -129,7 +129,7 @@ canvas{display:block;width:100%;height:100%}
 .scard .sbtn{width:100%;text-align:center;padding:.5em .2em;font-size:.9em}
 .need{color:#e08070;font-size:.75em;text-align:center}
 /* ===== v11: обучение, книга, звёзды ===== */
-#tut{position:absolute;top:10.4em;left:.8em;right:.8em;background:rgba(40,26,12,.96);border:2px solid #e0a040;color:#fff0d0;padding:.55em .7em;font-size:1.02em;line-height:1.3;display:none;pointer-events:none;z-index:14;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#tut{position:absolute;top:10.4em;left:.8em;right:.8em;background:rgba(40,26,12,.96);border:2px solid #e0a040;color:#fff0d0;padding:.55em .7em;font-size:calc(1.02em*var(--ts,1));line-height:1.3;display:none;pointer-events:none;z-index:14;border-radius:2px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
 #tut b{color:#ffd870}
 #tut .sbtn{pointer-events:auto;width:auto;font-size:.8em;padding:.3em .5em;margin-top:.4em}
 .tabs{display:flex;gap:.4em;margin-bottom:.7em}
@@ -159,7 +159,7 @@ canvas{display:block;width:100%;height:100%}
 #btns #bdoc{font-size:1.6em;padding:.95em .4em;background:linear-gradient(#8c5726,#6a3c14);border-color:var(--amber2);letter-spacing:2px;animation:glow 1.6s ease-in-out infinite}
 #btns #bdoc.on,#btns #bdoc:active{animation:none}
 #ui>#hint{display:none!important}
-#tut{top:13.6em!important;font-size:.9em!important}
+#tut{top:13.6em!important;font-size:calc(.9em*var(--ts,1))!important}
 .hchips{flex-wrap:wrap;font-size:.85em}
 /* ===== СТАРИННЫЙ HUD ===== */
 :root{--gold:#d8b068;--gold2:#f0d898;--brass:#8a6a34;--serif:'Palatino Linotype','Book Antiqua',Palatino,'Times New Roman',serif}
@@ -465,3 +465,24 @@ canvas{display:block;width:100%;height:100%}
 #hbon.rdy{animation:hbonGlow 2.6s ease-in-out infinite}
 #hbon.dn{opacity:.55;filter:saturate(.6)}
 @keyframes hbonGlow{0%,100%{box-shadow:0 2px 0 #0a0705,0 0 0 rgba(255,210,100,0)}50%{box-shadow:0 2px 0 #0a0705,0 0 .9em rgba(255,210,100,.75)}}
+
+/* размер текста (настройка): контейнеры без своего размера */
+#hmenu,#dlg,#hneeds,#hroomlbl,#hdream,#sum,#shop,#book,#opts,#pass,#hpanel{font-size:calc(1em*var(--ts,1))}
+
+/* тёмная тема телефона (Настройки → Тема) */
+.kps.dk .a-eda,.kps.dk .a-td,.kps.dk .a-call,.kps.dk .a-set,.kps.dk .a-bank,.kps.dk .a-msg{background:#15131b;color:#ece6f2}
+.kps.dk .kpit,.kps.dk .kptr,.kps.dk .kptot,.kps.dk .kpct,.kps.dk .kpbb,.kps.dk .kpwk,.kps.dk .kptb,.kps.dk .kpsh,.kps.dk .kpin2.ft{background:#242130;color:#ece6f2}
+.kps.dk .kpbb.me{background:#2a9a66;color:#fff}
+.kps.dk .kptb{border-top-color:#38334a}.kps.dk .kptb button{color:#a89cc0}.kps.dk .kptb button.on{color:#ff8a3c}
+.kps.dk .kpin small,.kps.dk .kptr small,.kps.dk .kpct small,.kps.dk .a-td .kptr small,.kps.dk .a-call .kptr small,.kps.dk .a-set .kptr small{color:#a89cc0}
+.kps.dk .kpch button,.kps.dk .kpq button,.kps.dk .a-td .kptab button{background:#332f44;color:#e4dcf0}
+.kps.dk .kpch button.on,.kps.dk .a-td .kptab button.on{background:#ff7a1c;color:#fff}
+.kps.dk .kprp button{background:#242130;color:#7ae0a8;border-color:#2a9a66}
+.kps.dk .a-eda .kpsr{background:#332f44;color:#ece6f2}
+.kps.dk .kpin2 input{background:#1c1926;color:#ece6f2;border-color:#4a4460}
+.kps.dk .kpst2 i,.kps.dk .kpcb u{background:#38334a}
+.kps.dk .kptot .g{border-top-color:#4a4460}
+.kps.dk .kpsh p b{color:#c8b8e0}
+.kps.dk .kpw1,.kps.dk .kprw{color:#fff}
+.kps.dk .kptr b.p{color:#5ae08a}.kps.dk .kptr b.m{color:#ff7a7a}
+.kps.dk .kpbn{background:#ff8a1c}

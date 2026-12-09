@@ -1,5 +1,5 @@
 /* ===================== ГРАФИКА КВАРТИРЫ ===================== */
-function smt(t, x, y, sz, col, al){ ctx.font = 'bold ' + sz + 'px "Courier New",monospace'; ctx.textAlign = al || 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(t, x, y); }
+function smt(t, x, y, sz, col, al){ if(sz <= 11) sz = Math.round(sz * TS * 2) / 2; ctx.font = 'bold ' + sz + 'px "Courier New",monospace'; ctx.textAlign = al || 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(t, x, y); }
 function hex2rgb(c){ return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }
 function mixCol(a, b, t){ var x = hex2rgb(a), y = hex2rgb(b); return 'rgb(' + Math.round(x[0] + (y[0] - x[0]) * t) + ',' + Math.round(x[1] + (y[1] - x[1]) * t) + ',' + Math.round(x[2] + (y[2] - x[2]) * t) + ')'; }
 var SKYK = [[0, '#070b1e', '#161c3c'], [5, '#0d1230', '#2a2548'], [6.5, '#3a3e72', '#e89a6a'], [8, '#6aa8e0', '#f4d8a8'], [12, '#4a98e0', '#a8d8f4'], [17, '#5a90d0', '#f4c888'], [19, '#4a3a78', '#f08858'], [21, '#1a1840', '#4a3060'], [24, '#070b1e', '#161c3c']];
@@ -35,7 +35,7 @@ function drawSkyIn(x, y, w, h){
   }
 }
 /* ---------- герой-котик ---------- */
-var FURC = '#eba85e', FURD = '#c8782c', CREAMC = '#f6e2bc', HK = 1.45;
+var FURC = '#eba85e', FURD = '#c8782c', CREAMC = '#f6e2bc', HK = 1.45, HOME_HS = 1.4; /* HOME_HS: размер котёнка дома */
 function heroDress0(of, i, by){
   var c = of.c, d = of.d, l = of.l, ST = 'rgba(0,0,0,.4)';
   function body(x, y, w, h, r){ ctx.fillStyle = c; rr(x, y, w, h, r); ctx.fill(); ctx.strokeStyle = ST; ctx.lineWidth = 1; ctx.stroke(); }
@@ -83,10 +83,11 @@ function heroDress0(of, i, by){
 function drawHero(x, y, s, face, o){
   o = o || {};
   var t = o.t != null ? o.t : game.time, mode = o.mode || 'stand', wk = !!o.walk, oi = PREV ? PREV.o : (game.outfit || 0), of = OUTFITS[oi], sit = (mode === 'sit' || mode === 'eat' || mode === 'bowl'), tcs = o.clean ? 0 : tamStage();
-  var arm = null;
+  var arm = null, eb = 0, ec = 0;
+  if(mode === 'eat' || mode === 'bowl'){ var eph = (t * .9) % 1; eb = eph < .32 ? Math.sin(eph / .32 * Math.PI) : 0; ec = eph >= .3 ? 15 : 0; } /* eb: наклон за куском, ec: частота жевания */
   if(!wk){
     if(mode === 'drink') arm = -2.2 + Math.sin(t * 6) * .05;
-    else if(mode === 'eat') arm = -2.0 + Math.sin(t * 9) * .18;
+    else if(mode === 'eat') arm = -1.5 - eb * .6;
     else if(mode === 'cook') arm = -1.35 + Math.sin(t * 8) * .3;
     else if(mode === 'prep') arm = -1.1 + Math.sin(t * 14) * .25;
     else if(mode === 'wash') arm = -1.0 + Math.sin(t * 12) * .15;
@@ -99,7 +100,7 @@ function drawHero(x, y, s, face, o){
   if(tcs >= 3 && tcs <= 4) ctx.rotate(Math.sin(t * 2.3) * .04);
   ctx.fillStyle = 'rgba(0,0,0,.33)'; ctx.beginPath(); ctx.ellipse(0, 3, (sit ? 36 : 28) * kk, 7 * kk + 1, 0, 0, 7); ctx.fill();
   ctx.scale(HK, HK);
-  smCatFig(K, t, 0, wk, {sit: sit, arm: arm, armItem: o.cup ? 'cup' : mode, cupCol: o.cup ? o.cup.col : null, eyesClosed: o.eyesClosed || tamEyes(t, tcs, o), headDy: (mode === 'bowl' ? 12 + Math.sin(t * 10) * 1.6 : (mode === 'eat' ? Math.sin(t * 9) * .8 : 0)) + (tcs >= 2 && tcs <= 4 ? 2 : 0), sleeve: oi === 3 ? of.d : of.c,
+  smCatFig(K, t, 0, wk, {sit: sit, arm: arm, armItem: o.cup ? 'cup' : mode, cupCol: o.cup ? o.cup.col : null, eyesClosed: o.eyesClosed || tamEyes(t, tcs, o), chew: ec, headDy: (mode === 'bowl' ? 11 + eb * 4 + (ec ? Math.sin(t * 16) * 1.1 : 0) : (mode === 'eat' ? eb * 6 + (ec ? Math.sin(t * 16) * .8 : 0) : 0)) + (tcs >= 2 && tcs <= 4 ? 2 : 0), sleeve: oi === 3 ? of.d : of.c,
     dress: function(by){ heroDress(of, oi, by); },
     after: function(hx, hy, by){
       heroAcc(hx, hy, by); tamFx(hx, hy, by, t, tcs, o);

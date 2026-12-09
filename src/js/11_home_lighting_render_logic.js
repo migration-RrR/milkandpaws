@@ -1,12 +1,13 @@
 /* ===================== ДОМ: СИСТЕМА ОСВЕЩЕНИЯ ===================== */
 var LIGHTS = [
-  {id: 'bath', n: 'свет в ванной', x: 200, y: 92, cy: 290, rx: 185, ry: 300, s: .95, c: '255,240,215', g: .2, main: 1},
-  {id: 'bed', n: 'свет в спальне', x: RW + 112, y: 92, cy: 290, rx: 185, ry: 300, s: .95, c: '255,214,150', g: .22, main: 1},
-  {id: 'liv', n: 'люстру в гостиной', x: 2 * RW + 180, y: 92, cy: 290, rx: 190, ry: 300, s: .95, c: '255,196,120', g: .24, main: 1},
-  {id: 'kit', n: 'свет на кухне', x: 3 * RW + 258, y: 92, cy: 290, rx: 190, ry: 300, s: .95, c: '255,236,190', g: .2, main: 1},
-  {id: 'bedside', n: 'прикроватную лампу', x: RW + 325, y: 446, cy: 446, rx: 125, ry: 140, s: .8, c: '255,176,96', g: .28},
-  {id: 'floor', n: 'торшер', x: 2 * RW + 172, y: 335, cy: 335, rx: 125, ry: 160, s: .8, c: '255,188,110', g: .26},
-  {id: 'desk', n: 'настольную лампу', x: 2 * RW + 268, y: 460, cy: 470, rx: 105, ry: 105, s: .8, c: '255,214,140', g: .26}
+  {id: 'bath', n: 'свет в ванной', x: 200, y: 92, cy: 290, rx: 250, ry: 330, s: 1, c: '255,240,215', g: .3, main: 1},
+  {id: 'bed', n: 'свет в спальне', x: RW + 112, y: 92, cy: 290, rx: 250, ry: 330, s: 1, c: '255,214,150', g: .32, main: 1},
+  {id: 'liv', n: 'люстру в гостиной', x: 2 * RW + 180, y: 92, cy: 290, rx: 255, ry: 330, s: 1, c: '255,196,120', g: .34, main: 1},
+  {id: 'kit', n: 'свет на кухне', x: 3 * RW + 258, y: 92, cy: 290, rx: 255, ry: 330, s: 1, c: '255,236,190', g: .3, main: 1},
+  {id: 'bedside', n: 'прикроватную лампу', x: RW + 325, y: 446, cy: 446, rx: 170, ry: 190, s: .95, c: '255,176,96', g: .36},
+  {id: 'floor', n: 'торшер', x: 2 * RW + 172, y: 335, cy: 335, rx: 170, ry: 210, s: .95, c: '255,188,110', g: .34},
+  {id: 'tv', n: 'телевизор', tv: 1, x: 2 * RW + 322, y: 443, cy: 443, rx: 230, ry: 190, s: .8, c: '130,170,255', g: .34},
+  {id: 'desk', n: 'настольную лампу', x: 2 * RW + 268, y: 460, cy: 470, rx: 150, ry: 150, s: .95, c: '255,214,140', g: .34}
 ];
 var SWL = [{id: 'bath', x: 336, y: 262}, {id: 'bed', x: RW + 298, y: 360}, {id: 'liv', x: 2 * RW + 140, y: 397}, {id: 'kit', x: 3 * RW + 112, y: 330}];
 var LGO = {};
@@ -26,15 +27,17 @@ function lightGo(id){ var o = LGO[id], hx = HM.hx == null ? HM.x : HM.hx; HM.sit
 })();
 function lightTick(dt){
   homeInit(); HM.lv = HM.lv || {};
-  LIGHTS.forEach(function(L){ var tg = game.lights[L.id] ? 1 : 0, v = HM.lv[L.id]; if(v == null) v = tg; HM.lv[L.id] = v < tg ? Math.min(tg, v + dt * 3.2) : Math.max(tg, v - dt * 3.2); });
+  LIGHTS.forEach(function(L){ var tg = (L.tv ? HM.tv : game.lights[L.id]) ? 1 : 0, v = HM.lv[L.id]; if(v == null) v = tg; HM.lv[L.id] = v < tg ? Math.min(tg, v + dt * 3.2) : Math.max(tg, v - dt * 3.2); });
   if(HM.swPend){ var o = LGO[HM.swPend]; if(!o || Math.abs(HM.x - o.cx) > 2 || HM.act || HM.menu) HM.swPend = null; else if(!HM.hwalk && Math.abs((HM.hx == null ? HM.x : HM.hx) - o.cx) < 3){ var id = HM.swPend; HM.swPend = null; lightToggle(id); } }
 }
 function lightCloud(){ try{ var e = kpWx(game.day).e || ''; return ['☁', '🌧', '⛈', '🌫', '🌨', '❄'].some(function(c){ return e.indexOf(c) >= 0; }) ? .6 : 0; }catch(er){ return 0; } }
 var LCV = null;
 function homeLight(cam){
-  var hh = (game.clock / 60) % 24, nf = nightF(game.clock / 60), day = 1 - nf, cl = lightCloud(), i, w, L, e, x, g, A = .76 * nf + .07 * cl * day, wm = hh > 12 && hh < 22 ? 1 : .3, tw = Math.min(1, Math.max(0, (nf - .1) / .6));
+  var hh = (game.clock / 60) % 24, nf = nightF(game.clock / 60), day = 1 - nf, cl = lightCloud(), i, w, L, e, x, g, A = .58 * nf + .06 * cl * day, wm = hh > 12 && hh < 22 ? 1 : .3, tw = Math.min(1, Math.max(0, (nf - .1) / .6));
   var VW = Math.ceil(HV_VW) + 4, VH = 600; HM.lv = HM.lv || {};
-  function lv(id){ var v = HM.lv[id]; if(v == null) v = game.lights[id] ? 1 : 0; return v * v * (3 - 2 * v); }
+  var TVC = ['130,170,255', '140,180,255', '255,150,220', '255,215,120', '130,210,255', '255,130,120', '120,255,190'];
+  LIGHTS.forEach(function(q){ if(q.tv){ q.c = TVC[HM.tv || 0]; q.fl = .8 + .2 * Math.sin(game.time * 7.3) * Math.sin(game.time * 2.9 + 1) + (HM.tvNoise > 0 ? .15 : 0); } });
+  function lv(id){ var v = HM.lv[id]; if(v == null) v = (id === 'tv' ? HM.tv : game.lights[id]) ? 1 : 0; var q = v * v * (3 - 2 * v); for(var k = 0; k < LIGHTS.length; k++) if(LIGHTS[k].id === id && LIGHTS[k].tv) q *= LIGHTS[k].fl; return q; }
   // выключатели и настольная лампа
   SWL.forEach(function(s){ var on = game.lights[s.id]; ctx.fillStyle = '#e6dcc6'; ctx.strokeStyle = '#7a6a52'; ctx.lineWidth = 1; rr(s.x - 7, s.y - 12, 14, 24, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#8a7a62'; ctx.fillRect(s.x - 3, on ? s.y - 8 : s.y + 1, 6, 7); });
   (function(){ var dx = 2 * RW + 268, dy = 496, on = game.lights.desk; ctx.fillStyle = '#3a2a1c'; ctx.fillRect(dx - 7, dy - 2, 14, 3); ctx.fillStyle = '#7a5a3a'; ctx.fillRect(dx - 1, dy - 24, 2, 22); ctx.fillStyle = on ? '#f4d890' : '#a88a5a'; ctx.beginPath(); ctx.moveTo(dx - 9, dy - 24); ctx.lineTo(dx + 9, dy - 24); ctx.lineTo(dx + 5, dy - 36); ctx.lineTo(dx - 5, dy - 36); ctx.closePath(); ctx.fill(); })();
@@ -43,10 +46,10 @@ function homeLight(cam){
     if(!LCV){ var cv2 = document.createElement('canvas'); LCV = {cv: cv2, x: cv2.getContext('2d')}; }
     if(LCV.cv.width !== VW){ LCV.cv.width = VW; LCV.cv.height = VH; }
     x = LCV.x; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, VW, VH);
-    var cr = Math.round(8 + (wm * 44 - 8) * (1 - tw)), cg = Math.round(10 + (22 - 10) * (1 - tw)), cb = Math.round(30 + (30 - 30) * (1 - tw));
+    var cr = Math.round(16 + (wm * 44 - 16) * (1 - tw)), cg = Math.round(20 + (22 - 20) * (1 - tw)), cb = Math.round(44 + (30 - 44) * (1 - tw));
     x.fillStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + A + ')'; x.fillRect(0, 0, VW, VH);
     x.globalCompositeOperation = 'destination-out';
-    for(i = 0; i < LIGHTS.length; i++){ L = LIGHTS[i]; e = lv(L.id); if(e < .01) continue; x.save(); x.translate(L.x - cam, L.cy); x.scale(1, L.ry / L.rx); g = x.createRadialGradient(0, 0, 2, 0, 0, L.rx); g.addColorStop(0, 'rgba(0,0,0,' + (L.s * e) + ')'); g.addColorStop(.45, 'rgba(0,0,0,' + (L.s * e * .62) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-L.rx, -L.rx, 2 * L.rx, 2 * L.rx); x.restore(); }
+    for(i = 0; i < LIGHTS.length; i++){ L = LIGHTS[i]; e = lv(L.id); if(e < .01) continue; x.save(); x.translate(L.x - cam, L.cy); x.scale(1, L.ry / L.rx); g = x.createRadialGradient(0, 0, 2, 0, 0, L.rx); g.addColorStop(0, 'rgba(0,0,0,' + (L.s * e) + ')'); g.addColorStop(.6, 'rgba(0,0,0,' + (L.s * e * .85) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-L.rx, -L.rx, 2 * L.rx, 2 * L.rx); x.restore(); }
     for(i = 0; i < WINDOWS.length; i++){ w = WINDOWS[i]; x.fillStyle = 'rgba(0,0,0,' + (.55 * nf) + ')'; x.fillRect(w.r * RW + w.x - cam, w.y, w.w, w.h); }
     ctx.drawImage(LCV.cv, cam, 0);
   }
@@ -54,7 +57,7 @@ function homeLight(cam){
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for(i = 0; i < LIGHTS.length; i++){ L = LIGHTS[i]; e = lv(L.id); if(e < .01) continue; var ga = L.g * e * (.3 + .7 * Math.max(nf, .2));
     ctx.save(); ctx.translate(L.x, L.cy); ctx.scale(1, L.ry / L.rx); g = ctx.createRadialGradient(0, 0, 2, 0, 0, L.rx); g.addColorStop(0, 'rgba(' + L.c + ',' + ga + ')'); g.addColorStop(1, 'rgba(' + L.c + ',0)'); ctx.fillStyle = g; ctx.fillRect(-L.rx, -L.rx, 2 * L.rx, 2 * L.rx); ctx.restore();
-    GL(L.x, L.y, L.main ? 34 : 22, Math.min(.9, .55 * e), L.c);
+    if(!L.tv) GL(L.x, L.y, L.main ? 34 : 22, Math.min(.9, .55 * e), L.c);
     ctx.save(); ctx.translate(L.x, 540); ctx.scale(1, .14); g = ctx.createRadialGradient(0, 0, 2, 0, 0, L.rx * .8); g.addColorStop(0, 'rgba(' + L.c + ',' + (.2 * e) + ')'); g.addColorStop(1, 'rgba(' + L.c + ',0)'); ctx.fillStyle = g; ctx.fillRect(-L.rx, -L.rx, 2 * L.rx, 2 * L.rx); ctx.restore(); }
   // солнечный свет из окон
   var sun = day * (1 - .65 * cl), sc = hh < 9 ? '255,206,140' : hh > 16 ? '255,184,112' : '255,234,176';
@@ -111,8 +114,8 @@ function renderHome(){
     ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 + Math.sin(mm2 / 60 * 6.2832) * 14, cy0 - Math.cos(mm2 / 60 * 6.2832) * 14); ctx.stroke();
     ctx.restore(); ctx.save(); GTR('tv', B2); drawTVScreen(304, 427, 49, 52);
     ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.beginPath(); ctx.moveTo(305, 428); ctx.lineTo(332, 428); ctx.lineTo(305, 456); ctx.fill(); ctx.restore();
-    if(HM.tv){ ctx.fillStyle = 'rgba(120,170,255,' + (.07 + .03 * Math.sin(t * 9)) + ')'; ctx.fillRect(B2 + 120, 0, 240, H); }
   }
+  if(inV(B2, B2 + RW) && DC('ny')[0]) nyTwinkle(B2, t);
   if(inV(B1 + 160, B1 + 360)){
     ctx.save(); GTR('night', B1); R('#0e0e0e', 322, 454, 15, 8); smt(fmtClock(game.clock), 329.5, 458.4, 5, '#ff9a40'); ctx.restore();
     if(HM.bedLie || (HM.act && HM.act.k === 'sleep')){
@@ -137,7 +140,7 @@ function renderHome(){
       GL(120, 436, 44, .3, '255,150,60'); ctx.restore();
     }
     if(HM.act && HM.act.k === 'prep'){ctx.save(); GTR('prep', B3);  R('#c8985a', 164, 460, 30, 6); R('#f0d890', 169 + Math.sin(t * 14) * 3, 452, 10, 8); R('#d8d8d8', 178 + Math.sin(t * 14) * 7, 440, 3, 18); R('#f4e0b8', 182, 450, 12, 10); ctx.restore(); }
-    if(HM.act && HM.act.k === 'eat' && HM.x > ko + 220){ ctx.save(); GTR('ktable', B3); ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(HM.hold ? HM.hold.ic : '🍽', 292, 480); ctx.restore(); }
+    if(HM.act && HM.act.k === 'eat' && HM.x > ko + 220){ ctx.save(); GTR('ktable', B3); eatPlate(); ctx.restore(); }
   }
   if(inV(B3 + 60, B3 + 140)) tamDrawBowls();
   if((KD.o > .001 || KD.bub > 0) && inV(B2 + 20, B2 + 200)) kdDraw();
@@ -149,9 +152,9 @@ function renderHome(){
     FS(HM.hx, FY + 10 - sitUp, 70, 14);
     if(TAMRT.faintT > 0 || TAM().dead){
       ctx.save(); ctx.translate(HM.hx, FY + 10); ctx.rotate(-HM.face * 1.4); ctx.translate(-HM.hx, -(FY + 10));
-      drawHero(HM.hx, FY + 8, 1.1, HM.face, {mode: 'stand', eyesClosed: true}); ctx.restore();
+      drawHero(HM.hx, FY + 8, HOME_HS, HM.face, {mode: 'stand', eyesClosed: true}); ctx.restore();
       ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('💫', HM.hx + Math.sin(t * 4) * 6, FY - 28 + Math.sin(t * 3) * 3);
-    }else drawHero(HM.hx, FY + 8 - sitUp, 1.1, HM.face, {mode: hm, walk: HM.hwalk && !HM.act, hold: (HM.hold && ak !== 'eat') ? HM.hold.ic : null});
+    }else drawHero(HM.hx, FY + 8 - sitUp, HOME_HS, HM.face, {mode: hm, walk: HM.hwalk && !HM.act, hold: (HM.hold && ak !== 'eat') ? HM.hold.ic : null});
     if(atChair){ ctx.drawImage(roomImg(3), 272 * DPR, 497 * DPR, 76 * DPR, 15 * DPR, 3 * RW + 272, 497, 76, 15); }
   }
   for(i = 0; i < HM.particles.length; i++){
@@ -185,6 +188,14 @@ function renderHome(){
   ctx.lineWidth = 7; ctx.strokeStyle = '#1a0f07'; ctx.strokeRect(-3, HV_T - 3, 366, HV_H + 6); ctx.lineWidth = 2; ctx.strokeStyle = '#a8763e'; ctx.strokeRect(1, HV_T + 1, 358, HV_H - 2); ctx.fillStyle = '#e0b060'; ctx.fillRect(0, HV_T + HV_H + 4, 360, 2); ctx.fillStyle = '#7a5530'; ctx.fillRect(0, HV_T + HV_H + 6, 360, 2); [[4, HV_T + 4], [356, HV_T + 4], [4, HV_T + HV_H - 4], [356, HV_T + HV_H - 4]].forEach(function(c){ ctx.fillStyle = '#e0b060'; ctx.beginPath(); ctx.arc(c[0], c[1], 3, 0, 7); ctx.fill(); ctx.fillStyle = '#7a5530'; ctx.beginPath(); ctx.arc(c[0] + .6, c[1] + .6, 1.4, 0, 7); ctx.fill(); });
   if(sbq) speechBubble(sbq[0] * HV_SC, HV_T + (sbq[1] - HV_Y0) * HV_SC, sbq[2], sbq[3]);
 }
+/* тарелка на кухонном столе: еда убывает кусочками, пока котёнок ест */
+function eatPlate(){
+  var a = HM.act, pr = a ? Math.min(1, a.t / a.dur) : 0, st = Math.floor(pr * 5), f = pr * 5 - st, rem = 1 - .92 * (Math.min(5, st + Math.min(1, f * 3))) / 5;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(292, 487, 22, 5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#f4efe4'; ctx.beginPath(); ctx.ellipse(292, 484, 20, 5.5, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#b8a888'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#e4dccb'; ctx.beginPath(); ctx.ellipse(292, 484, 13, 3.4, 0, 0, 7); ctx.fill();
+  if(rem > .1){ ctx.font = Math.max(6, Math.round(24 * Math.sqrt(rem))) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(HM.hold ? HM.hold.ic : '🍽', 292, 482 - 12 * Math.sqrt(rem)); }
+}
 /* ===================== ДОМ: логика ===================== */
 function hpart(x, y, vx, vy, t, col, sz, txt){ HM.particles.push({x: x, y: y, vx: vx, vy: vy, t: t, col: col, sz: sz, txt: txt}); }
 function actFX(dt){
@@ -194,6 +205,17 @@ function actFX(dt){
   if(k === 'bath' && Math.random() < .5) hpart(206 + Math.random() * 130, 432, (Math.random() - .5) * 6, -26, 1.2, 'rgba(255,255,255,.85)', 3 + Math.random() * 3);
   if(k === 'sleep' && Math.random() < .035) hpart(RW + 285, 440, 6, -18, 1.8, '#cfe0ff', 0, 'z'), HM.particles[HM.particles.length - 1].sz = 14 + Math.random() * 6;
   if(k === 'drink' && Math.random() < .05) tone(500 + Math.random() * 150, .04, 'sine', .03);
+  if(k === 'eat' || k === 'bowl'){
+    var hx0 = HM.hx == null ? HM.x : HM.hx, ph = (game.time * .9) % 1, chewing = ph >= .3;
+    a.sn = (a.sn || 0) - dt;
+    if(chewing && a.sn <= 0){ a.sn = .17; tone(130 + Math.random() * 60, .04, 'square', .03); } else if(!chewing && a.sn <= 0){ a.sn = .12; tone(260, .03, 'triangle', .03); }
+    if(chewing && Math.random() < 6 * dt){
+      if(k === 'bowl' && a.bk === 'f') hpart(1190 + (Math.random() - .5) * 18, 536, (Math.random() - .5) * 26, -26 - Math.random() * 14, .6, '#c88a4a', 1.5);
+      else if(k === 'bowl') hpart(1160 + (Math.random() - .5) * 16, 536, (Math.random() - .5) * 22, -26 - Math.random() * 12, .5, '#9ad8f0', 1.6);
+      else hpart(hx0 + HM.face * (14 + Math.random() * 8), FY - 52 + Math.random() * 6, HM.face * (6 + Math.random() * 14), -8 - Math.random() * 12, .6, ['#d8a860', '#f0d890', '#b8783a'][Math.floor(Math.random() * 3)], 1.4);
+    }
+    if(k === 'eat' && !chewing && Math.random() < 1.2 * dt && a.t > a.dur * .6) hpart(hx0 - HM.face * 6, FY - 96, 0, -14, 1.1, '#ff7a90', 11, '♥');
+  }
 }
 function homeCapture(){ return HM.menu || HM.act || KP.open || (HM.fadeCb && HM.fade > .3); }
 function updateHome(dt){
