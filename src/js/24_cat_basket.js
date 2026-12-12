@@ -244,7 +244,12 @@ function update(dt){
     if((game.vip ? game.vipSpawned : (game.crit ? game.critSpawned : game.spawned >= NSHIFT)) && game.cats.length === 0 && !game.active && !game.dlg && !game.wash.active && !game.drag.active) closeOrEnd();
   }
 
-  if(game.phase === 'play' && game.tutDone && !game.vip && !game.crit && game.needs){ game.needs.fatigue = cl01(game.needs.fatigue + dt * (game.shift >= 3 ? .8 : .3) * tamRate()); }
+  /* Усталость на смене растёт по ИГРОВОМУ времени (а не по секундам): за день (8:30–17:00) ≈ +28, вечером (17:00–20:00) ≈ +23,
+     поэтому кот не клюёт носом в 17 часов, а устаёт только к концу смены. */
+  if(game.phase === 'play' && game.tutDone && !game.vip && !game.crit && game.needs){
+    var fck = game.clock || 0, fdc = (barFatClk == null) ? 0 : Math.max(0, Math.min(6, fck - barFatClk)); barFatClk = fck;
+    game.needs.fatigue = cl01(game.needs.fatigue + fdc * (game.shift >= 3 ? .13 : .055) * tamRate());
+  }else barFatClk = null;
   var ex = (game.needs && game.needs.fatigue >= 95) ? 1 + .4 * Math.sin(game.time * 11) : 1;
   var baseSpeed = .62 * (1 - game.upg.nozzle * .08);
   var pourSpeed = baseSpeed * (0.85 + g.level * 0.55) * ex;
@@ -301,6 +306,7 @@ function fxFatigue(){
   if(f > 60){ var a = Math.min(.55, (f - 60) / 40 * .55) * (.75 + .25 * Math.sin(T * 2)), gr = ctx.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, H * .75); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(5,5,20,' + a + ')'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
   if(f >= 99){ var lid = (Math.sin(T * 1.3) + 1) / 2, hh = H * .12 * lid; ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, hh); ctx.fillRect(0, H - hh, W, hh); smt('Z z z... засыпаю на смене', W / 2, 138, 10, '#cfd8ff'); }
 }
+var barFatClk = null;
 function loop(now){
   var dt = Math.min(.05, (now - last) / 1000) || .016;
   last = now; update(dt); render(); fxFatigue();

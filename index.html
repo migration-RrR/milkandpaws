@@ -520,6 +520,8 @@ canvas{display:block;width:100%;height:100%}
 .cldcmp b{display:block;color:var(--amber2);font-size:.78em;letter-spacing:1.5px;margin-bottom:.2em}
 .cldcmp small{display:block;color:#9a866a;margin-top:.15em}
 .cldcode{font-family:'Courier New',monospace;letter-spacing:1.5px;text-align:center;color:#f0e0c0;border:1px dashed #8a7860;padding:.6em;margin:.5em 0;user-select:all;-webkit-user-select:all}
+
+#hpl{position:absolute;right:.7em;top:calc(17.6% + 4.6em);padding:.3em .7em;font:bold .82em Georgia,serif;color:#ffd890;background:#4a3015;border:1px solid #d8b068;border-radius:3px;display:none;z-index:5}
 </style></head><body><div id="w"><canvas id="g"></canvas>
 <div id="ui">
 <div id="top"></div>
@@ -7313,7 +7315,7 @@ function parNear(){
 }
 function parSyncUI(){
   var c = CUT, n = game.needs, room = parRoom(), key = room + '|' + Math.round(n.hunger) + '|' + Math.round(n.thirst) + '|' + Math.round(n.fatigue) + '|' + Math.round(TAM().mood) + '|' + game.money + '|' + (c.busy ? 1 : 0), i;
-  $('homeui').style.display = (c.out || c.kind !== 'parents') ? 'none' : 'block'; $('hren').style.display = 'none'; if($('hbon')) $('hbon').style.display = 'none';
+  $('homeui').style.display = (c.out || c.kind !== 'parents') ? 'none' : 'block'; $('hren').style.display = 'none'; if($('hpl')) $('hpl').style.display = 'none'; if($('hbon')) $('hbon').style.display = 'none';
   $('hpanel').style.visibility = (c.busy || c.tw) ? 'hidden' : 'visible';
   if(key !== c.uiKey){
     c.uiKey = key;
@@ -11333,6 +11335,8 @@ function openCreator(mode){
     '<div class="ccpanel" id="ccpanel"></div>' +
     '<div class="ccrow"><button class="bt" id="ccrnd">🎲 СЛУЧАЙНАЯ ВНЕШНОСТЬ</button><button class="bt" id="ccrst">СБРОСИТЬ</button></div>' +
     '<button class="bt p ccgo" id="ccgo">' + (edit ? 'ПРИМЕНИТЬ' : 'НАЧАТЬ ИГРУ') + '</button>';
+  $('ccstage').insertAdjacentHTML('afterend', '<input id="ccname" maxlength="12" placeholder="Имя кота" autocomplete="off" style="font:inherit;text-align:center;padding:.4em;margin:.3em auto;width:80%;box-sizing:border-box;flex:none">');
+  $('ccname').value = edit ? (EXT().nick || '') : ''; $('ccname').onkeydown = function(e){ e.stopPropagation(); };
   CC = {mode: mode, look: start, base: cleanLook(start), tab: 'sex', yaw: 0, yawT: 0, zoom: 0, zoomT: 0, pulse: 0, t: 0, last: performance.now(), raf: 0, drag: null, cv: $('ccv')};
   CC.tg = ccTarget(CC.look); CC.pv = ccTarget(CC.look);
   var st = $('ccstage'), lastTap = 0;
@@ -11351,9 +11355,9 @@ function openCreator(mode){
   $('ccrst').onclick = function(){ au(); sClick(); CC.look = cleanLook(CC.base); ccChanged(); };
   $('ccback').onclick = function(){ au(); sClick(); closeCreator(); };
   $('ccgo').onclick = function(){
-    au(); tone(960, .12, 'triangle'); var L = cleanLook(CC.look); closeCreator();
-    if(edit){ game.look = L; applyLook(); save(); topBar(); }
-    else cloudBeforeNewGame(function(){ beginNewGame(L); });
+    au(); tone(960, .12, 'triangle'); var L = cleanLook(CC.look), nick = $('ccname').value.trim().slice(0, 12); closeCreator();
+    if(edit){ game.look = L; EXT().nick = nick; applyLook(); save(); topBar(); }
+    else cloudBeforeNewGame(function(){ beginNewGame(L); EXT().nick = nick; save(); });
   };
   document.addEventListener('keydown', ccKey);
   ccPanel(); CC.raf = requestAnimationFrame(ccFrame);
@@ -11616,7 +11620,12 @@ function update(dt){
     if((game.vip ? game.vipSpawned : (game.crit ? game.critSpawned : game.spawned >= NSHIFT)) && game.cats.length === 0 && !game.active && !game.dlg && !game.wash.active && !game.drag.active) closeOrEnd();
   }
 
-  if(game.phase === 'play' && game.tutDone && !game.vip && !game.crit && game.needs){ game.needs.fatigue = cl01(game.needs.fatigue + dt * (game.shift >= 3 ? .8 : .3) * tamRate()); }
+  /* Усталость на смене растёт по ИГРОВОМУ времени (а не по секундам): за день (8:30–17:00) ≈ +28, вечером (17:00–20:00) ≈ +23,
+     поэтому кот не клюёт носом в 17 часов, а устаёт только к концу смены. */
+  if(game.phase === 'play' && game.tutDone && !game.vip && !game.crit && game.needs){
+    var fck = game.clock || 0, fdc = (barFatClk == null) ? 0 : Math.max(0, Math.min(6, fck - barFatClk)); barFatClk = fck;
+    game.needs.fatigue = cl01(game.needs.fatigue + fdc * (game.shift >= 3 ? .13 : .055) * tamRate());
+  }else barFatClk = null;
   var ex = (game.needs && game.needs.fatigue >= 95) ? 1 + .4 * Math.sin(game.time * 11) : 1;
   var baseSpeed = .62 * (1 - game.upg.nozzle * .08);
   var pourSpeed = baseSpeed * (0.85 + g.level * 0.55) * ex;
@@ -11673,6 +11682,7 @@ function fxFatigue(){
   if(f > 60){ var a = Math.min(.55, (f - 60) / 40 * .55) * (.75 + .25 * Math.sin(T * 2)), gr = ctx.createRadialGradient(W / 2, H / 2, H * .25, W / 2, H / 2, H * .75); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(5,5,20,' + a + ')'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
   if(f >= 99){ var lid = (Math.sin(T * 1.3) + 1) / 2, hh = H * .12 * lid; ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(0, 0, W, hh); ctx.fillRect(0, H - hh, W, hh); smt('Z z z... засыпаю на смене', W / 2, 138, 10, '#cfd8ff'); }
 }
+var barFatClk = null;
 function loop(now){
   var dt = Math.min(.05, (now - last) / 1000) || .016;
   last = now; update(dt); render(); fxFatigue();
@@ -16313,6 +16323,105 @@ function cloudBootCheck(){
   });
   setTimeout(cloudBootCheck, 1500);
 })();
+/* ===== 🐾 КОШАЧЬЯ ПЛОЩАДЬ: встречи игроков в реальном времени (Supabase Realtime) =====
+   Передаётся только имя, внешность, одежда и позиция. Монеты и сохранения не передаются. */
+var PL = null, PL_W = 360, PL_H = 520, PL_MAX = 10, PL_SAY = ['Привет!', 'Мяу!', '❤️', 'Пошли за мной', 'Пока!'];
+function plNick(){ return String(EXT().nick || 'Кот').slice(0, 12); }
+function plNum(v, max){ v = +v; return isFinite(v) ? Math.max(0, Math.min(max, v)) : 0; }
+function plSend(ev){
+  if(!PL || !PL.online) return; var m = PL.me;
+  PL.ch.send({type: 'broadcast', event: ev || 'st', payload: {id: PL.id, n: plNick(), look: game.look, of: game.outfit || 0, x: m.x, y: m.y, tx: m.tx, ty: m.ty, e: Date.now() < m.et ? m.e : -1}});
+}
+function plGot(msg){
+  var p = msg.payload; if(!PL || !p || typeof p.id !== 'string' || p.id === PL.id) return;
+  var o = PL.others[p.id];
+  if(!o){
+    if(Object.keys(PL.others).length >= PL_MAX - 1) return;
+    o = PL.others[p.id] = {x: plNum(p.x, PL_W), y: plNum(p.y, PL_H), e: -1, et: 0};
+    setTimeout(plSend, 200);
+  }
+  o.n = String(p.n).slice(0, 12); o.look = cleanLook(p.look); o.of = plNum(p.of, OUTFITS.length - 1) | 0;
+  o.tx = plNum(p.tx, PL_W); o.ty = plNum(p.ty, PL_H); o.seen = Date.now();
+  if(p.e >= 0 && p.e < PL_SAY.length){ o.e = p.e | 0; o.et = Date.now() + 2500; }
+}
+function plConnect(){
+  var S = PL; if(!S) return;
+  if(!CLOUD_OK){ S.st.textContent = 'Площадь не настроена (cloud-config.js)'; return; }
+  if(!window.supabase){
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+    s.onload = plConnect; s.onerror = function(){ s.remove(); S.st.textContent = 'Нет интернета. Выйди и зайди ещё раз.'; };
+    document.head.appendChild(s); return;
+  }
+  S.cl = window.supabase.createClient(CLOUD_URL, CLOUD_ANON, {auth: {persistSession: false}});
+  S.ch = S.cl.channel('mp-ploshad-v1');
+  S.ch.on('broadcast', {event: 'st'}, plGot)
+    .on('broadcast', {event: 'bye'}, function(m){ delete S.others[m.payload.id]; })
+    .subscribe(function(st){ if(PL !== S) return; S.online = st === 'SUBSCRIBED'; if(S.online) plSend(); S.st.textContent = S.online ? 'Ты на площади' : 'Нет связи (' + st + ')'; });
+}
+function plOpen(){
+  if(PL) return;
+  var el = document.createElement('div');
+  el.style.cssText = 'position:fixed;inset:0;z-index:999;background:#1d2340;color:#ffe9c4;display:flex;flex-direction:column;font:16px sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
+  el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px"><button class="bt">‹ Домой</button><span>Подключаюсь…</span></div><canvas style="flex:1;min-height:0;width:100%;touch-action:none"></canvas><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px"></div>';
+  document.body.appendChild(el);
+  var x = 80 + Math.random() * 200;
+  var S = PL = {el: el, id: Math.random().toString(36).slice(2, 10), others: {}, online: false, cv: el.querySelector('canvas'), st: el.querySelector('span'), me: {x: x, y: 400, tx: x, ty: 400, e: -1, et: 0}, view: {s: 1, x: 0, y: 0}, last: performance.now()};
+  ['pointerdown', 'pointerup', 'click', 'touchstart'].forEach(function(n){ el.addEventListener(n, function(e){ e.stopPropagation(); }); });
+  el.querySelector('button').onclick = plClose;
+  PL_SAY.forEach(function(t, i){ var b = document.createElement('button'); b.className = 'bt'; b.textContent = t; b.onclick = function(){ S.me.e = i; S.me.et = Date.now() + 2500; plSend(); }; el.lastChild.appendChild(b); });
+  S.cv.onpointerdown = function(e){
+    var r = S.cv.getBoundingClientRect(), v = S.view;
+    S.me.tx = Math.max(30, plNum((e.clientX - r.left - v.x) / v.s, PL_W - 30));
+    S.me.ty = Math.max(230, plNum((e.clientY - r.top - v.y) / v.s, PL_H - 20)); plSend();
+  };
+  S.iv = setInterval(function(){
+    plSend(); var now = Date.now(); for(var k in S.others) if(now - S.others[k].seen > 12000) delete S.others[k];
+    if(S.online) S.st.textContent = 'Котов на площади: ' + (Object.keys(S.others).length + 1);
+  }, 3000);
+  plConnect(); S.raf = requestAnimationFrame(plFrame);
+}
+function plClose(){
+  var S = PL; if(!S) return; plSend('bye'); PL = null;
+  clearInterval(S.iv); cancelAnimationFrame(S.raf); if(S.cl) S.cl.removeAllChannels(); S.el.remove();
+}
+function plCat(o, dt){
+  var dx = o.tx - o.x, dy = o.ty - o.y, l = Math.hypot(dx, dy), step = 110 * dt, walk = l > step;
+  if(walk){ o.x += dx / l * step; o.y += dy / l * step; } else { o.x = o.tx; o.y = o.ty; }
+  if(dx) o.face = dx < 0 ? -1 : 1;
+  var of = OUTFITS[o.of] || OUTFITS[0], pv = PREV;
+  PREV = {o: o.of, a: {}};
+  try{ drawHero(o.x, o.y, .7, o.face || 1, {walk: walk, clean: true, t: performance.now() / 1000, K: heroKL(o.look, of)}); }catch(e){}
+  PREV = pv;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = '13px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(o.n, o.x, o.y + 18);
+  if(Date.now() < o.et){ var t = PL_SAY[o.e], w = ctx.measureText(t).width + 14; ctx.fillRect(o.x - w / 2, o.y - 115, w, 21); ctx.fillStyle = '#222'; ctx.fillText(t, o.x, o.y - 100); }
+}
+function plFrame(now){
+  var S = PL; if(!S) return;
+  var dt = Math.min(.05, Math.max(0, (now - S.last) / 1000)); S.last = now;
+  var w = S.cv.clientWidth, h = S.cv.clientHeight, d = window.devicePixelRatio || 1, v = S.view, sv = ctx;
+  if(S.cv.width !== (w * d | 0) || S.cv.height !== (h * d | 0)){ S.cv.width = w * d; S.cv.height = h * d; }
+  v.s = Math.min(w / PL_W, h / PL_H); v.x = (w - PL_W * v.s) / 2; v.y = (h - PL_H * v.s) / 2;
+  ctx = S.cv.getContext('2d');
+  function R(x, y, rw, rh, c){ ctx.fillStyle = c; ctx.fillRect(x, y, rw, rh); }
+  ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h); ctx.translate(v.x, v.y); ctx.scale(v.s, v.s);
+  R(0, 0, PL_W, 200, '#2b3360'); R(0, 200, PL_W, PL_H - 200, '#6d5a63');
+  for(var i = 0; i < PL_W; i += 40) for(var j = 200; j < PL_H; j += 40) if((i + j) / 40 % 2) R(i, j, 40, 40, '#75616a');
+  R(80, 70, 200, 130, '#8a4b35'); R(68, 58, 224, 24, '#c8503c'); R(100, 110, 60, 50, '#ffd98a'); R(200, 110, 60, 90, '#ffd98a');
+  ctx.fillStyle = '#ffe9c4'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('MILK & PAWS', 180, 75);
+  [30, 330].forEach(function(x){ R(x - 3, 90, 6, 130, '#181c30'); R(x - 11, 76, 22, 20, '#ffd98a'); });
+  var me = S.me; me.n = plNick(); me.look = game.look; me.of = game.outfit || 0;
+  Object.keys(S.others).map(function(k){ return S.others[k]; }).concat(me).sort(function(a, b){ return a.y - b.y; }).forEach(function(o){ plCat(o, dt); });
+  ctx = sv; S.raf = requestAnimationFrame(plFrame);
+}
+/* кнопка на экране дома, под «Бонусом» */
+var plDbSync = dbSync;
+dbSync = function(){
+  plDbSync(); var h = $('hbon'); if(!h) return;
+  var b = $('hpl');
+  if(!b){ b = document.createElement('button'); b.id = 'hpl'; b.textContent = '🐾 Площадь'; b.onclick = plOpen; h.parentNode.appendChild(b); }
+  b.style.display = 'block';
+};
 /* новая одежда */
 OUTFITS.push({n: 'Новогодний свитер', c: '#b8302a', d: '#7a1c18', l: '#e8604c', p: 60}, {n: 'Хэллоуинский плащ', c: '#3a2a52', d: '#221636', l: '#e8801c', p: 70}, {n: 'Бежевый кардиган', c: '#c8a878', d: '#9a7a50', l: '#e0c898', p: 80}, {n: 'Розовое худи', c: '#d86a98', d: '#a8446e', l: '#f090b8', p: 70}, {n: 'Спортивный костюм', c: '#2a7a8a', d: '#1a5662', l: '#4aa0b0', p: 85});
 

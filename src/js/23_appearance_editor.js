@@ -280,6 +280,8 @@ function openCreator(mode){
     '<div class="ccpanel" id="ccpanel"></div>' +
     '<div class="ccrow"><button class="bt" id="ccrnd">🎲 СЛУЧАЙНАЯ ВНЕШНОСТЬ</button><button class="bt" id="ccrst">СБРОСИТЬ</button></div>' +
     '<button class="bt p ccgo" id="ccgo">' + (edit ? 'ПРИМЕНИТЬ' : 'НАЧАТЬ ИГРУ') + '</button>';
+  $('ccstage').insertAdjacentHTML('afterend', '<input id="ccname" maxlength="12" placeholder="Имя кота" autocomplete="off" style="font:inherit;text-align:center;padding:.4em;margin:.3em auto;width:80%;box-sizing:border-box;flex:none">');
+  $('ccname').value = edit ? (EXT().nick || '') : ''; $('ccname').onkeydown = function(e){ e.stopPropagation(); };
   CC = {mode: mode, look: start, base: cleanLook(start), tab: 'sex', yaw: 0, yawT: 0, zoom: 0, zoomT: 0, pulse: 0, t: 0, last: performance.now(), raf: 0, drag: null, cv: $('ccv')};
   CC.tg = ccTarget(CC.look); CC.pv = ccTarget(CC.look);
   var st = $('ccstage'), lastTap = 0;
@@ -298,9 +300,9 @@ function openCreator(mode){
   $('ccrst').onclick = function(){ au(); sClick(); CC.look = cleanLook(CC.base); ccChanged(); };
   $('ccback').onclick = function(){ au(); sClick(); closeCreator(); };
   $('ccgo').onclick = function(){
-    au(); tone(960, .12, 'triangle'); var L = cleanLook(CC.look); closeCreator();
-    if(edit){ game.look = L; applyLook(); save(); topBar(); }
-    else cloudBeforeNewGame(function(){ beginNewGame(L); });
+    au(); tone(960, .12, 'triangle'); var L = cleanLook(CC.look), nick = $('ccname').value.trim().slice(0, 12); closeCreator();
+    if(edit){ game.look = L; EXT().nick = nick; applyLook(); save(); topBar(); }
+    else cloudBeforeNewGame(function(){ beginNewGame(L); EXT().nick = nick; save(); });
   };
   document.addEventListener('keydown', ccKey);
   ccPanel(); CC.raf = requestAnimationFrame(ccFrame);

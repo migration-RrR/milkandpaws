@@ -509,3 +509,5 @@ canvas{display:block;width:100%;height:100%}
 .cldcmp b{display:block;color:var(--amber2);font-size:.78em;letter-spacing:1.5px;margin-bottom:.2em}
 .cldcmp small{display:block;color:#9a866a;margin-top:.15em}
 .cldcode{font-family:'Courier New',monospace;letter-spacing:1.5px;text-align:center;color:#f0e0c0;border:1px dashed #8a7860;padding:.6em;margin:.5em 0;user-select:all;-webkit-user-select:all}
+
+#hpl{position:absolute;right:.7em;top:calc(17.6% + 4.6em);padding:.3em .7em;font:bold .82em Georgia,serif;color:#ffd890;background:#4a3015;border:1px solid #d8b068;border-radius:3px;display:none;z-index:5}
