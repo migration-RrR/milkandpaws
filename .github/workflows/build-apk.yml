@@ -30,6 +30,9 @@ jobs:
           java-version: 21
 
       - name: Собрать index.html из src/
+        env:   # необязательно: значения можно задать в Settings → Secrets and variables → Actions → Variables
+          MP_SUPABASE_URL: ${{ vars.MP_SUPABASE_URL }}
+          MP_SUPABASE_ANON_KEY: ${{ vars.MP_SUPABASE_ANON_KEY }}
         run: python3 build.py
 
       - name: Подготовить веб-папку
@@ -110,6 +113,9 @@ jobs:
           path: dl/apk
 
       - name: Собрать сайт для GitHub Pages
+        env:
+          MP_SUPABASE_URL: ${{ vars.MP_SUPABASE_URL }}
+          MP_SUPABASE_ANON_KEY: ${{ vars.MP_SUPABASE_ANON_KEY }}
         run: |
           python3 build.py
           mkdir -p site-out/play
