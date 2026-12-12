@@ -300,7 +300,7 @@ function openCreator(mode){
   $('ccgo').onclick = function(){
     au(); tone(960, .12, 'triangle'); var L = cleanLook(CC.look); closeCreator();
     if(edit){ game.look = L; applyLook(); save(); topBar(); }
-    else beginNewGame(L);
+    else cloudBeforeNewGame(function(){ beginNewGame(L); });
   };
   document.addEventListener('keydown', ccKey);
   ccPanel(); CC.raf = requestAnimationFrame(ccFrame);

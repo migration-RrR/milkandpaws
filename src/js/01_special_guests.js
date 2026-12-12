@@ -184,18 +184,24 @@ function steam(c){
   }
 }
 
-function save(){
-  try{ chkAch(); }catch(e){}
-  try{
-    var vs = ((game.vip || game.crit || game.boss) && game.phase === 'play') ? game.vipSave : null;
-    localStorage.setItem(KEY, JSON.stringify({
+function buildSave(){
+  var vs = ((game.vip || game.crit || game.boss) && game.phase === 'play') ? game.vipSave : null;
+  return {
       shiftNo: game.shiftNo,
       day: game.day, shift: game.shift, money: game.money, total: game.total,
       rel: game.rel, upg: game.upg, snd: game.snd, bestCombo: game.bestCombo,
       cleanGlasses: vs ? vs.c : game.cleanGlasses, dirtyGlasses: vs ? vs.d : game.dirtyGlasses, glassTotal: game.glassTotal,
       milk: vs ? vs.m : game.milk, milkBought: game.milkBought, ach: game.ach, tutDone: game.tutDone, stock: game.stock,
       lights: game.lights, needs: game.needs, clock: game.clock, outfit: game.outfit, acc: game.acc, owned: game.owned, decor: game.decor, food: game.food, pantry: game.pantry, subUntil: game.subUntil, homeReady: game.homeReady, pendingHome: game.pendingHome, atHome: game.phase === 'home' || game.phase === 'exam' || game.phase === 'cut' || game.phase === 'cafe', lastEarn: game.lastEarn, movieT: game.movieT || 0, critLast: game.critLast, bossLast: game.bossLast, review: game.review, look: game.look, cat: game.cat, late: !!game.late, lic: game.lic, cafe: game.cafe, phone: kpSave(), fam: game.fam || null, ext: game.ext || null
-    }));
+  };
+}
+function save(){
+  if(typeof CLOUD !== 'undefined' && CLOUD.frozen) return;   /* идёт замена сохранения из облака */
+  try{ chkAch(); }catch(e){}
+  try{
+    var o = buildSave(), raw = JSON.stringify(o);
+    localStorage.setItem(KEY, raw);
+    try{ cloudOnSave(o, raw); }catch(e){}
   }catch(e){}
 }
 function load(){

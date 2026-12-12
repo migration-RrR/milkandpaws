@@ -486,3 +486,26 @@ canvas{display:block;width:100%;height:100%}
 .kps.dk .kpw1,.kps.dk .kprw{color:#fff}
 .kps.dk .kptr b.p{color:#5ae08a}.kps.dk .kptr b.m{color:#ff7a7a}
 .kps.dk .kpbn{background:#ff8a1c}
+
+/* ===== ☁️ облачные сохранения ===== */
+.cldc{margin:.2em 0 .9em;padding:.7em .75em;border:1px solid #6a4528;background:linear-gradient(#1d150e,#130d09);box-shadow:inset 0 0 0 2px #0a0705}
+.cldh{color:var(--amber2);font-weight:bold;letter-spacing:1.5px;text-align:center;margin-bottom:.55em;font-size:1.05em}
+.cldr{display:flex;justify-content:space-between;align-items:baseline;gap:.6em;color:#b8a888;font-size:.95em;padding:.28em 0;border-bottom:1px dashed #3a2414}
+.cldr b{color:#f0e0c0;text-align:right;font-size:.98em}
+.cldid{font-family:'Courier New',monospace;letter-spacing:1px}
+.cldt{color:#c8b898;font-size:.92em;line-height:1.3;margin:.5em 0}
+.cldb{display:flex;gap:.4em;margin:.45em 0 0}
+.cldb .sbtn{flex:1;white-space:normal;text-align:center;padding:.5em .3em;font-size:.88em}
+.cldtt{margin-top:.5em;color:#8a7050;font-size:.95em;letter-spacing:1px;text-align:center;min-height:1.3em}
+#cldm{position:absolute;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:1.1em;background:radial-gradient(ellipse at 50% 30%,rgba(70,44,22,.6),rgba(8,5,3,.96) 75%);pointer-events:auto}
+#cldm .box{width:100%;max-height:92%}
+#cldm .bt{display:block;width:100%;margin-top:.55em;text-align:center;font-size:1.1em}
+#cldm .bt small{display:block;font-size:.68em;font-weight:normal;letter-spacing:0;color:#d8c8a8;margin-top:.2em}
+.cldl{display:block;color:#9a866a;font-size:.8em;letter-spacing:1.5px;margin:.5em 0 .1em}
+.cldin{width:100%;box-sizing:border-box;background:#0f0b08;color:#f0e0c0;border:2px solid #5a3a22;font:bold 1.2em 'Courier New',monospace;letter-spacing:2px;padding:.5em .3em;text-align:center;text-transform:uppercase;outline:none}
+.cldin:focus{border-color:var(--amber)}
+.cldcmp{display:flex;flex-direction:column;gap:.5em;margin:.6em 0}
+.cldcmp>div{border:1px solid #3a2414;background:#120d0a;padding:.55em .65em;color:#f0e0c0;font-size:1em;line-height:1.3}
+.cldcmp b{display:block;color:var(--amber2);font-size:.78em;letter-spacing:1.5px;margin-bottom:.2em}
+.cldcmp small{display:block;color:#9a866a;margin-top:.15em}
+.cldcode{font-family:'Courier New',monospace;letter-spacing:1.5px;text-align:center;color:#f0e0c0;border:1px dashed #8a7860;padding:.6em;margin:.5em 0;user-select:all;-webkit-user-select:all}

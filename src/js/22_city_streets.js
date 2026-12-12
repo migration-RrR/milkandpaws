@@ -774,7 +774,8 @@ var CTR_SIGNS = [.13, .3, .47, .7, .9];
 
 function showTitle(){
   game.phase = 'title'; titleEl.classList.remove('hid');
-  titleEl.innerHTML = '<div class="logo">MILK &amp;<br>PAWS</div><div class="sub">УЮТНЫЙ БАР В МИРЕ КОТОВ</div>' + (hasSave() ? (tamSaveDead() ? '<div class="sub" style="color:#d86a5a;margin:.2em 0 .9em">💀 Кот погиб — кампания завершена</div><button class="bt" id="codead" disabled style="opacity:.45">ПРОДОЛЖИТЬ НЕДОСТУПНО</button>' : '<button class="bt p" id="co">ПРОДОЛЖИТЬ</button>') : '') + '<button class="bt" id="nw">НОВАЯ ИГРА</button>';
+  titleEl.innerHTML = '<div class="logo">MILK &amp;<br>PAWS</div><div class="sub">УЮТНЫЙ БАР В МИРЕ КОТОВ</div>' + (hasSave() ? (tamSaveDead() ? '<div class="sub" style="color:#d86a5a;margin:.2em 0 .9em">💀 Кот погиб — кампания завершена</div><button class="bt" id="codead" disabled style="opacity:.45">ПРОДОЛЖИТЬ НЕДОСТУПНО</button>' : '<button class="bt p" id="co">ПРОДОЛЖИТЬ</button>') : '') + '<button class="bt" id="nw">НОВАЯ ИГРА</button><button class="bt" id="cr" style="font-size:1.08em">☁️ ВОССТАНОВИТЬ СОХРАНЕНИЕ</button><div id="cldtt" class="cldtt"></div>';
+  try{ cloudTitleMount(); }catch(e){}
   $('nw').onclick = function(){ au(); sClick(); openCreator('new'); };
   var co = $('co');
   if(co) co.onclick = function(){

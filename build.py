@@ -17,6 +17,19 @@ def read(path):
     with open(path, encoding='utf-8', newline='') as f:
         return f.read()
 
+def cloud_config():
+    """Настройки облака: файл cloud-config.js; переменные окружения MP_SUPABASE_URL / MP_SUPABASE_ANON_KEY
+    (удобно для GitHub Actions) перекрывают его. Здесь только публичные значения, секретных ключей нет."""
+    import json
+    url = os.environ.get('MP_SUPABASE_URL', '').strip()
+    key = os.environ.get('MP_SUPABASE_ANON_KEY', '').strip()
+    if url or key:
+        return 'window.MP_CLOUD_CONFIG=' + json.dumps({'SUPABASE_URL': url, 'SUPABASE_ANON_KEY': key}) + ';'
+    p = os.path.join(ROOT, 'cloud-config.js')
+    if os.path.exists(p):
+        return read(p).replace('</script', '<\\/script')
+    return 'window.MP_CLOUD_CONFIG={};'
+
 def main():
     tpl = read(os.path.join(ROOT, 'src', 'template.html'))
     css = read(os.path.join(ROOT, 'src', 'style.css'))
@@ -24,10 +37,12 @@ def main():
     if not files:
         sys.exit('Не найдены файлы src/js/*.js')
     js = ''.join(read(p) for p in files)
+    if '{{CLOUD_CONFIG}}' not in tpl:
+        sys.exit('В template.html нет маркера {{CLOUD_CONFIG}}')
     for ph in ('{{STYLE}}', '{{SCRIPT}}'):
         if tpl.count(ph) != 1:
             sys.exit('В template.html должен быть ровно один маркер ' + ph)
-    out = tpl.replace('{{STYLE}}', css).replace('{{SCRIPT}}', js)
+    out = tpl.replace('{{STYLE}}', css).replace('{{SCRIPT}}', js).replace('{{CLOUD_CONFIG}}', cloud_config())
     dst = os.path.join(ROOT, 'index.html')
     with open(dst, 'w', encoding='utf-8', newline='') as f:
         f.write(out)
