@@ -53,53 +53,12 @@ function mlFxText(it){
   if(it.mood) a.push('настроение'); if(it.hunger < 0) a.push('сытость'); if(it.thirst < 0) a.push('жажда'); if(it.dirt < 0) a.push('чистота'); if(it.fatigue < 0) a.push('бодрость');
   return a.length ? ' · +' + a.join(', +') : '';
 }
-function mlGoShop2(b){
-  var S = ML; if(b.id === 'cinema'){ mlCinemaMenu(); return; }
-  mlSay(SHOP2D[b.id].say, 3.4); mlShop2View(b.id);
-}
 function mlPopMenu(){ mlSay(SHOP2D.pop.say, 3); mlShop2View('pop'); }
-function mlShop2View(key, note){
-  var D = SHOP2D[key], h = '<div class="smh"><b>' + D.t + '</b><span>◈ ' + game.money + '</span><button class="smx" id="mlb">✕</button></div>';
-  if(note) h += '<div class="smt" style="color:#ffd870">' + note + '</div>';
-  D.items.forEach(function(it, i){
-    var no = game.money < it.p;
-    h += '<div class="smr"><div class="smrn">' + it.ic + ' ' + it.n + '<small>' + it.d + mlFxText(it) + '</small></div><button class="bt p" style="width:auto;margin:0;font-size:.85em;padding:.4em .7em"' + (no ? ' disabled' : '') + ' data-d="' + i + '">' + it.p + ' ◈</button></div>';
-  });
-  mlOpen(h); $('mlb').onclick = function(){ au(); mlClose(); };
-  $('mlp').querySelectorAll('[data-d]').forEach(function(bt){ bt.onclick = function(){ mlShop2Buy(key, +bt.getAttribute('data-d')); }; });
-}
-function mlShop2Buy(key, i){
-  var S = ML, it = SHOP2D[key].items[i]; if(!it || game.money < it.p) return; au(); homeInit();
-  game.money -= it.p; var n = game.needs, tm = TAM(), q;
-  ['hunger', 'thirst', 'fatigue', 'dirt'].forEach(function(k){ if(it[k]) n[k] = cl01(n[k] + it[k]); });
-  if(it.mood){ tm.mood = cl01(tm.mood + it.mood); tm.lastCare = tamT(); }
-  if(it.min) game.clock = Math.min(1499, game.clock + it.min);
-  if(it.ball && S.balls) S.balls.push({x: Math.min(MLW - 60, S.hx + 36), y: Math.max(MLY0 + 10, Math.min(MLY1 - 10, S.hy + 8)), vx: 70, vy: -20, c: ['#e8506a', '#4a9ae8', '#f0c030', '#58c878'][Math.floor(Math.random() * 4)]});
-  if(it.mood) for(q = 0; q < 3; q++) S.fx2.push({x: S.hx + (q - 1) * 14, y: S.hy - 70 - q * 8, t: 1.6, ph: q * 2});
-  topBar(); save(); tone(880, .1, 'triangle', .05); setTimeout(function(){ tone(1180, .14, 'triangle', .04); }, 100);
-  mlSay(it.say || 'Спасибо за покупку!', 3.4); mlShop2View(key, it.n + ' — куплено!');
-}
 /* --- кинотеатр --- */
-function mlCinemaMenu(){
-  var S = ML, pp = 18, h = '<div class="smh"><b>🎬 МУРВИ-ПЛЕКС</b><span>◈ ' + game.money + '</span><button class="smx" id="mlb">✕</button></div>';
-  mlSay('Добро пожаловать в «МУРВИ-ПЛЕКС»! Выбирай сеанс.', 3.4);
-  FILMS.forEach(function(f, i){
-    var no = game.money < f.p + (S.cinPop ? pp : 0);
-    h += '<div class="smr"><div class="smrn">' + f.ic + ' ' + f.n + '<small>' + f.d + ' · +настроение</small></div><button class="bt p" style="width:auto;margin:0;font-size:.85em;padding:.4em .7em"' + (no ? ' disabled' : '') + ' data-f="' + i + '">БИЛЕТ ' + f.p + ' ◈</button></div>';
-  });
-  h += '<button class="bt" id="mlpop">🍿 Попкорн к сеансу (+' + pp + ' ◈): ' + (S.cinPop ? 'ДА ✔' : 'нет') + '</button><div class="smt">Из зала можно выйти в любой момент. Время идёт, пока смотришь.</div>';
-  mlOpen(h); $('mlb').onclick = function(){ au(); mlClose(); };
-  $('mlpop').onclick = function(){ au(); S.cinPop = !S.cinPop; mlCinemaMenu(); };
-  $('mlp').querySelectorAll('[data-f]').forEach(function(bt){ bt.onclick = function(){ var f = FILMS[+bt.getAttribute('data-f')], cost = f.p + (S.cinPop ? pp : 0); if(game.money < cost) return; au(); game.money -= cost; topBar(); save(); mlCinemaGo(f, !!S.cinPop); }; });
-}
 function mlCinemaGo(f, pop){
   var S = ML; S.cin = {f: f, t: 0, pop: pop, eatT: 3, done: false, ph: 0}; S.kitS = []; mlClose(); mlGo('cinema', 180, 560, 1);
   tone(330, .15, 'triangle', .05); setTimeout(function(){ tone(494, .2, 'triangle', .04); }, 140);
   mlSay('Свет гаснет... Начинается «' + f.n + '»!', 3.6);
-}
-function mlLeaveCinema(){
-  var S = ML; if(!S || S.sc !== 'cinema') return; var d = S.cin && S.cin.done; S.cin = null;
-  mlGo('hall', mlHallX(SHOPS2[0]), 424, 1); mlSay(d ? 'Отличное кино! Хочу ещё.' : 'Вышел до конца сеанса... ну ладно.', 3.2);
 }
 function mlCinemaUpd(S, dt){
   var C = S.cin; if(!C) return; homeInit(); var tm = TAM(), n = game.needs;
@@ -142,35 +101,6 @@ function mlRenderCinema(S){
   if(S.sayT > 0 && S.say) speechBubble(180, 452, S.say, Math.min(1, S.sayT * 2));
 }
 /* --- эскалатор --- */
-function mlRide(){
-  var S = ML; if(!S || S.ride) return; mlClose(); S.sit = null; S.tg = null; S.joy = null; var up = S.fl !== 2;
-  S.ride = {t: 0, up: up, ox: S.hx, oy: S.hy, a: 1}; tone(440, .1, 'triangle', .04); mlSay(up ? 'Едем на второй этаж!' : 'Едем вниз!', 2);
-}
-function mlRideUpd(S, dt){
-  var Rd = S.ride, x0 = ESCX - 70, y0 = 346, dx = 140, dy = -150, u, p0, p1, up;
-  Rd.t += dt;
-  if(Rd.t < .3){ Rd.a = 1 - Rd.t / .3; S.hx = Rd.ox; S.hy = Rd.oy; }
-  else{
-    p0 = Rd.up ? {x: x0, y: y0} : {x: x0 + dx, y: y0 + dy}; p1 = Rd.up ? {x: x0 + dx, y: y0 + dy} : {x: x0, y: y0};
-    Rd.a = Math.min(1, (Rd.t - .3) / .3); u = Math.max(0, Math.min(1, (Rd.t - .6) / 1.8));
-    S.hx = p0.x + (p1.x - p0.x) * u; S.hy = p0.y + (p1.y - p0.y) * u - 3; S.face = 1;
-  }
-  S.walk = false; S.cam += (Math.max(0, Math.min(mlW() - 360, ESCX - 180)) - S.cam) * Math.min(1, dt * 5);
-  if(Rd.t >= 2.4){ up = Rd.up; S.ride = null; S.fl = up ? 2 : 1; mlGo('hall', ESCX - 20, 472, -1); mlSay(up ? 'Второй этаж! Тут кино, книги, игрушки и суши.' : 'Первый этаж. Снова внизу!', 3.6); }
-}
-function mlEscalator(x, t, S){
-  var f2 = S.fl === 2, k, N = 14, x0 = x - 70, y0 = 346, dx = 140, dy = -150, ph = (f2 ? -1 : 1) * t * 3.2, near = S.near && S.near.k === 'esc', u, sx, sy;
-  R('#14101a', x - 92, 120, 184, 232); R('#1e1828', x - 88, 124, 176, 228); R('rgba(255,240,200,.08)', x - 88, 124, 176, 40);
-  ctx.fillStyle = '#2c2838'; ctx.beginPath(); ctx.moveTo(x0 - 8, y0 + 6); ctx.lineTo(x0 + dx + 8, y0 + dy + 6); ctx.lineTo(x0 + dx + 8, 352); ctx.lineTo(x0 - 8, 352); ctx.closePath(); ctx.fill();
-  for(k = 0; k < N; k++){ u = (((k + ph) / N) % 1 + 1) % 1; sx = x0 + u * dx; sy = y0 + u * dy; R('#d4d4e0', sx - 7, sy - 3, 14, 3); R('#8a8aa0', sx - 7, sy, 14, 3); R('#5a5670', sx - 7, sy + 3, 14, 3); }
-  ctx.strokeStyle = '#14101a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x0 - 6, y0 - 46); ctx.lineTo(x0 + dx + 6, y0 + dy - 46); ctx.stroke();
-  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; ctx.setLineDash([5, 9]); ctx.lineDashOffset = -(f2 ? -1 : 1) * t * 22; ctx.beginPath(); ctx.moveTo(x0 - 6, y0 - 46); ctx.lineTo(x0 + dx + 6, y0 + dy - 46); ctx.stroke(); ctx.restore();
-  ctx.fillStyle = 'rgba(170,215,240,.14)'; ctx.beginPath(); ctx.moveTo(x0 - 6, y0 - 44); ctx.lineTo(x0 + dx + 6, y0 + dy - 44); ctx.lineTo(x0 + dx + 6, y0 + dy + 4); ctx.lineTo(x0 - 6, y0 + 4); ctx.closePath(); ctx.fill();
-  R('#4a4660', x0 - 10, y0 - 50, 6, 58); R('#4a4660', x0 + dx + 4, y0 + dy - 50, 6, 58);
-  R('#9a96ac', x0 - 28, y0 + 2, 32, 6); R('#9a96ac', x0 + dx - 4, y0 + dy + 2, 32, 6);
-  R('#14101a', x - 62, 90, 124, 26); R('#1e8a4a', x - 60, 92, 120, 22); smt('ЭСКАЛАТОР ' + (f2 ? '▼ 1' : '▲ 2'), x, 103, 9, '#f4fff0'); GL(x, 103, 70, .12, '120,255,170');
-  if(near && !S.pan){ ctx.save(); ctx.globalAlpha = .5 + .4 * Math.sin(t * 6); ctx.strokeStyle = '#ffd870'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]); rr(x - 92, 86, 184, 270, 8); ctx.stroke(); ctx.restore(); }
-}
 /* --- витрины и декор второго этажа --- */
 function mlWin2(b, cx, t){
   [cx - 72, cx + 72].forEach(function(wx, side){

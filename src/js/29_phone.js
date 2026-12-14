@@ -156,13 +156,6 @@ function kpMsg(){
   var h2 = ''; KC.forEach(function(c){ var ch = kpChat(c.id), last = ch.h.length ? ch.h[ch.h.length - 1][1] : 'Нет сообщений'; h2 += '<div class="kpct" data-a="chat" data-b="' + c.id + '"><u style="background:' + c.c + '">' + c.e + '</u><div><b>' + c.n + '</b><small>' + esc(last) + '</small></div>' + (ch.u ? '<i>' + ch.u + '</i>' : '') + '</div>'; });
   return kpFrame('a-msg', 'Мессенджер', '💬', h2 + '<small style="color:#8a7a6a">Мама и Шеф пишут в течение игровых суток. Отвечайте готовыми фразами или пишите своими словами: они ответят.</small>');
 }
-function kpBank(){
-  var inc = 0, out = 0; KP.tx.forEach(function(t){ if(t.a > 0) inc += t.a; else out -= t.a; });
-  var h = '<div class="kpcd"><small>МурБанк · основной счёт</small><b>' + game.money + ' ◈</b><small>Поступления ' + inc + ' ◈ · Расходы ' + out + ' ◈</small></div><b>История операций</b><div style="margin-top:.5em">';
-  if(!KP.tx.length) h += '<p style="color:#7a86a8;text-align:center;margin:2em 0">Операций пока нет</p>';
-  KP.tx.forEach(function(t){ h += '<div class="kptr"><span>' + esc(t.t) + '<small>День ' + t.d + ' · ' + t.c + '</small></span><b class="' + (t.a > 0 ? 'p' : 'm') + '">' + (t.a > 0 ? '+' : '') + t.a + ' ◈</b></div>'; });
-  return kpFrame('a-bank', 'МурБанк', '💳', h + '</div>');
-}
 function kpWxCal(){
   var t = KP.ts || 'w', w = kpWx(game.day), h = '<div class="kptab"><button class="' + (t === 'w' ? 'on' : '') + '" data-a="wtab" data-b="w">⛅ Погода</button><button class="' + (t === 'c' ? 'on' : '') + '" data-a="wtab" data-b="c">📅 Календарь</button></div>', d;
   if(t === 'w'){

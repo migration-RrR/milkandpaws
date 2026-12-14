@@ -119,7 +119,6 @@ var WORKPLACES = {
   milk: {id: 'milk', n: 'MILK & PAWS', kind: 'bar', start: 10 * 60, end: 20 * 60}
   /* cafe: {id: 'cafe', n: 'Кофейня', kind: 'cafe', start: 16 * 60, end: 22 * 60} — вторая работа */
 };
-function scheduleFor(day){ return [WORKPLACES.milk]; }
 var OUTFITS = [
   {n: 'Зелёная толстовка', c: '#3f7a4c', d: '#2c5a38', l: '#5a9a68'},
   {n: 'Синяя куртка', c: '#3a6aa0', d: '#284a78', l: '#5a8ac0'},

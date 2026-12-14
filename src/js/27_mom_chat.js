@@ -1,5 +1,4 @@
 /* ============ МАМА: живой разговор ============ */
-var KR = ['Мяу!'];
 var KMT = {gen: 0, typing: 0, busy: 0, pend: []};
 function kmStop(){ if(!KMT) return; KMT.gen++; KMT.typing = 0; KMT.busy = 0; KMT.pend = []; }
 function kmR(a){ return a[Math.floor(Math.random() * a.length)]; }

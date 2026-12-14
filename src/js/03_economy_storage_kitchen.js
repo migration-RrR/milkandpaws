@@ -225,36 +225,6 @@ function bgWarehouse(){
   var eg2 = ctx.createLinearGradient(W - 26, 0, W, 0); eg2.addColorStop(0, 'rgba(0,0,0,0)'); eg2.addColorStop(1, 'rgba(0,0,0,.45)');
   ctx.fillStyle = eg2; ctx.fillRect(W - 26, 0, 26, 250);
 }
-function bgWarehouseOld(){
-  var wg = ctx.createLinearGradient(0, 0, 0, 250); wg.addColorStop(0, '#18212a'); wg.addColorStop(1, '#2a3640');
-  ctx.fillStyle = wg; ctx.fillRect(0, 0, W, 250);
-  for(var y = 0, r = 0; y < 250; y += 20, r++){ R('rgba(0,0,0,.28)', 0, y, W, 1); for(var x = (r & 1) ? 20 : 0; x < W; x += 40) R('rgba(0,0,0,.2)', x, y, 1, 20); }
-  R('#10161c', 0, 0, W, 14); R('#1c2630', 0, 14, W, 3);
-  R('#0a0e12', 179, 14, 2, 24); R('#3a4650', 170, 38, 20, 9); R('#e8f4ff', 174, 46, 12, 4);
-  GL(180, 52, 150, .2, '200,225,255');
-  rack(10, 140, [98, 154, 210]); rack(196, 130, [98, 154, 210]);
-  box(18, 70, 40, 28, '#a8803e'); box(62, 76, 30, 22, '#8a6630'); box(98, 66, 44, 32, '#b08a44');
-  box(18, 126, 34, 28, '#8a6630'); box(56, 132, 44, 22, '#a8803e'); box(106, 120, 36, 34, '#9a7438');
-  box(18, 184, 46, 26, '#b08a44'); box(70, 178, 38, 32, '#8a6630'); box(112, 188, 30, 22, '#a8803e');
-  var lit = Math.ceil(Math.max(0, Math.min(1, game.milk)) * 6 - .001), i;
-  for(i = 0; i < 6; i++){
-    var cx = 206 + i*20, on = i < lit;
-    R('#1a0f07', cx-1, 71, 18, 28); R(on ? '#f5ecd8' : '#2a343c', cx, 72, 16, 26);
-    R(on ? '#4a7aa8' : '#3a4650', cx, 72, 16, 7); R(on ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.08)', cx + 2, 82, 2, 12);
-  }
-  for(i = 0; i < 4; i++){ R('#7a8a96', 208 + i*26, 132, 20, 22); R('#96a8b6', 211 + i*26, 128, 14, 5); R('#3e4a54', 208 + i*26, 142, 20, 2); }
-  box(206, 178, 44, 32, '#a8803e'); box(256, 184, 36, 26, '#8a6630'); box(296, 176, 26, 34, '#b08a44');
-  // шкала запаса
-  var mp = Math.max(0, Math.min(1, game.milk));
-  R('#10161c', 160, 56, 40, 130); R('#2e3a46', 162, 58, 36, 126); TX('ЗАПАС', 180, 64, 7, '#9ab0c0');
-  R('#0a0e12', 172, 72, 16, 104); R(mp < .2 ? '#e07060' : '#f5ecd8', 173, 73 + 102*(1 - mp), 14, 102*mp);
-  for(i = 0; i <= 5; i++) R('#9ab0c0', 190, 73 + i*20, 5, 1);
-  TX(Math.round(mp*100) + '%', 180, 181, 8, '#e8f0f4');
-  R('#d8b030', 0, 246, W, 4); for(x = 0; x < W; x += 16) R('#1a1a1a', x, 246, 8, 4);
-  R('#222a30', 0, 250, W, 90); R('#c8a030', 0, 300, W, 2);
-  for(x = 8; x < W; x += 40) R('#222a30', x, 300, 18, 2);
-  R('#7a5a30', 14, 316, 70, 6); R('#5a4020', 14, 322, 70, 4); box(20, 292, 28, 24, '#a8803e'); box(52, 296, 26, 20, '#8a6630');
-}
 function counterWarehouse(){
   var k;
   var g = ctx.createLinearGradient(0, 335, 0, 472); g.addColorStop(0, '#46525c'); g.addColorStop(1, '#262f37');

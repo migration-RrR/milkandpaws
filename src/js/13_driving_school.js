@@ -125,7 +125,6 @@ function exDriveIntro(){
     e.stage = 'drive'; e.scene = 'road'; e.cd = 3; e.dt = 0; e.z = 0; e.px = .5; e.st = 0; e.tgt = 0; e.pt = 0; e.v = 0; e.hits = 0; e.flash = 0; e.shake = 0; e.inv = 0; e.opp = 0; e.bg = 0; e.err = null; e.msg = null; e.secIdx = -1; e.lastIdx = 0;
     EX_TRK.forEach(function(s){ s.sp.forEach(function(o){ if(o.k === 'cone') o.hit = false; }); }); };
 }
-function exMove(d){}
 function exPt(ev){ var e = EX; if(!e || game.phase !== 'exam' || e.stage !== 'drive') return; var r = cv.getBoundingClientRect(); e.pt = Math.max(-1, Math.min(1, ((ev.clientX - r.left) / r.width * W - W / 2) / 100)); }
 function examTap(ev){ exPD = true; exPt(ev); }
 cv.addEventListener('pointermove', function(ev){ if(exPD) exPt(ev); });
@@ -350,50 +349,6 @@ function exClass(e){
   drawHero(96, 454, .95, 1, {mode: 'sit', t: t}); exDesk(26, 436, 156, t, 'hero');
   // луч света
   var lg = ctx.createLinearGradient(0, 160, 0, 520); lg.addColorStop(0, 'rgba(255,240,190,.2)'); lg.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(18, 164); ctx.lineTo(100, 164); ctx.lineTo(250, 520); ctx.lineTo(120, 520); ctx.closePath(); ctx.fill();
-}
-function exTreeSide(x, y, s){
-  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x + 8, y + 10, 22 * s, 16 * s, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#5a3a1a'; ctx.fillRect(x - 3, y - 2, 6, 12);
-  ctx.fillStyle = '#2b6428'; ctx.beginPath(); ctx.arc(x, y, 20 * s, 0, 7); ctx.fill(); ctx.fillStyle = '#3b8234'; ctx.beginPath(); ctx.arc(x - 4 * s, y - 4 * s, 15 * s, 0, 7); ctx.fill(); ctx.fillStyle = '#58a448'; ctx.beginPath(); ctx.arc(x - 7 * s, y - 8 * s, 8 * s, 0, 7); ctx.fill();
-}
-function exCatTop(x, y, t, v){
-  var cols = [['#e0a060', '#b87838'], ['#8a8e98', '#5e626c'], ['#3a3a42', '#222228']][v % 3], wg = Math.sin(t * 14) * 3;
-  ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(5, 6, 17, 26, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = cols[0]; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 18); ctx.quadraticCurveTo(14 + wg, 32, 6 + wg, 44); ctx.stroke();
-  ctx.fillStyle = cols[1]; [[-11, -8 + wg], [11, -8 - wg], [-10, 12 - wg], [10, 12 + wg]].forEach(function(p){ ctx.beginPath(); ctx.ellipse(p[0], p[1], 4, 6, 0, 0, 7); ctx.fill(); });
-  ctx.fillStyle = cols[0]; ctx.beginPath(); ctx.ellipse(0, 4, 13, 21, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = cols[1]; for(var i = 0; i < 3; i++) ctx.fillRect(-9, -2 + i * 7, 5, 2.4), ctx.fillRect(4, -2 + i * 7, 5, 2.4);
-  ctx.fillStyle = cols[0]; ctx.beginPath(); ctx.arc(0, -20, 11, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-10, -26); ctx.lineTo(-8, -38); ctx.lineTo(-2, -29); ctx.fill(); ctx.beginPath(); ctx.moveTo(10, -26); ctx.lineTo(8, -38); ctx.lineTo(2, -29); ctx.fill();
-  ctx.fillStyle = '#f0a0b0'; ctx.beginPath(); ctx.moveTo(-8, -28); ctx.lineTo(-7, -34); ctx.lineTo(-4, -29); ctx.fill(); ctx.beginPath(); ctx.moveTo(8, -28); ctx.lineTo(7, -34); ctx.lineTo(4, -29); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-4, -21, 3, 0, 7); ctx.arc(4, -21, 3, 0, 7); ctx.fill(); ctx.fillStyle = '#16120e'; ctx.beginPath(); ctx.arc(-4, -21, 1.6, 0, 7); ctx.arc(4, -21, 1.6, 0, 7); ctx.fill();
-  ctx.restore();
-}
-function exCone(x, y){
-  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 20, 20, 7, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = '#2a2a30'; rr(x - 17, y + 12, 34, 9, 3); ctx.fill();
-  var g = ctx.createLinearGradient(x - 14, 0, x + 14, 0); g.addColorStop(0, '#f08a3a'); g.addColorStop(.5, '#ff9a48'); g.addColorStop(1, '#d8641e'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y - 24); ctx.lineTo(x + 14, y + 13); ctx.lineTo(x - 14, y + 13); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#f6f2e8'; ctx.beginPath(); ctx.moveTo(x - 4.6, y - 6); ctx.lineTo(x + 4.6, y - 6); ctx.lineTo(x + 7.4, y + 3); ctx.lineTo(x - 7.4, y + 3); ctx.closePath(); ctx.fill();
-}
-function exCarTop(cx, e){
-  var y0 = 478;
-  ctx.save(); ctx.translate(cx, 0);
-  ctx.fillStyle = 'rgba(0,0,0,.32)'; rr(-21, y0 + 8, 46, 82, 12); ctx.fill();
-  // фары (свет вперёд)
-  var lg = ctx.createLinearGradient(0, y0, 0, y0 - 130); lg.addColorStop(0, 'rgba(255,244,180,.32)'); lg.addColorStop(1, 'rgba(255,244,180,0)'); ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(-18, y0 + 2); ctx.lineTo(-44, y0 - 130); ctx.lineTo(44, y0 - 130); ctx.lineTo(18, y0 + 2); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#16120e'; [[-25, 14], [21, 14], [-25, 58], [21, 58]].forEach(function(w){ rr(w[0], y0 + w[1], 6, 18, 2); ctx.fill(); });
-  var bg = ctx.createLinearGradient(-20, 0, 20, 0); bg.addColorStop(0, e.flash > 0 ? '#ff9078' : '#c8b890'); bg.addColorStop(.5, e.flash > 0 ? '#ffb8a0' : '#f4ead0'); bg.addColorStop(1, e.flash > 0 ? '#ff9078' : '#c8b890');
-  ctx.fillStyle = '#16120e'; rr(-21, y0, 42, 84, 13); ctx.fill(); ctx.fillStyle = bg; rr(-19, y0 + 2, 38, 80, 12); ctx.fill();
-  ctx.fillStyle = '#2f7a7a'; ctx.fillRect(-3, y0 + 3, 6, 78);
-  ctx.fillStyle = '#6a8ea0'; rr(-14, y0 + 20, 28, 15, 4); ctx.fill(); rr(-13, y0 + 56, 26, 10, 3); ctx.fill();
-  ctx.fillStyle = '#e8dcc0'; rr(-13, y0 + 36, 26, 19, 3); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(-10, y0 + 22, 3, 10);
-  ctx.fillStyle = '#e0a060'; ctx.beginPath(); ctx.arc(0, y0 + 46, 6.4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-6, y0 + 42); ctx.lineTo(-5, y0 + 35); ctx.lineTo(-1.5, y0 + 40); ctx.fill(); ctx.beginPath(); ctx.moveTo(6, y0 + 42); ctx.lineTo(5, y0 + 35); ctx.lineTo(1.5, y0 + 40); ctx.fill();
-  ctx.fillStyle = '#16120e'; ctx.beginPath(); ctx.arc(-2.4, y0 + 46, 1, 0, 7); ctx.arc(2.4, y0 + 46, 1, 0, 7); ctx.fill();
-  ctx.fillStyle = '#16120e'; rr(-24, y0 + 28, 6, 8, 2); ctx.fill(); rr(18, y0 + 28, 6, 8, 2); ctx.fill();
-  ctx.fillStyle = '#fff4b0'; rr(-17, y0 + 1, 8, 4, 2); ctx.fill(); rr(9, y0 + 1, 8, 4, 2); ctx.fill(); GL(-13, y0 + 3, 26, .55, '255,244,170'); GL(13, y0 + 3, 26, .55, '255,244,170');
-  ctx.fillStyle = '#e03a30'; rr(-17, y0 + 79, 9, 3, 1); ctx.fill(); rr(8, y0 + 79, 9, 3, 1); ctx.fill();
-  ctx.fillStyle = '#2f7a7a'; rr(-8, y0 + 60, 16, 7, 2); ctx.fill(); TX('У', 0, y0 + 63.5, 10, '#fff');
-  ctx.restore();
 }
 function exHeart(x, y, s, col){ ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y + 6 * s); ctx.bezierCurveTo(x - 12 * s, y - 2 * s, x - 7 * s, y - 12 * s, x, y - 5 * s); ctx.bezierCurveTo(x + 7 * s, y - 12 * s, x + 12 * s, y - 2 * s, x, y + 6 * s); ctx.fill(); }
 function exTri(a, b, c, d, e2, f){ ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e2, f); ctx.closePath(); ctx.fill(); }

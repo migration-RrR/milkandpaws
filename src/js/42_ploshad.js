@@ -8,21 +8,21 @@ function plSend(ev){
   PL.ch.send({type: 'broadcast', event: ev || 'st', payload: {id: PL.id, n: plNick(), look: game.look, of: game.outfit || 0, x: m.x, y: m.y, tx: m.tx, ty: m.ty, s: m.ice ? 1 : 0, vx: Math.round(m.vx || 0), vy: Math.round(m.vy || 0), k: m.k || 0, t: Date.now() < m.et ? m.msg : ''}});
 }
 function plGot(msg){
-  var p = msg.payload; if(!PL || !p || typeof p.id !== 'string' || p.id === PL.id) return;
+  var p = msg && msg.payload; if(!PL || !p || typeof p.id !== 'string' || p.id.length > 16 || p.id === PL.id) return;
   var o = PL.others[p.id];
   if(!o){
     if(Object.keys(PL.others).length >= PL_MAX - 1) return;
     o = PL.others[p.id] = {x: plNum(p.x, PL_W), y: plNum(p.y, PL_H), k: 0, msg: '', et: 0};
     setTimeout(plSend, 200);
   }
-  o.n = String(p.n).slice(0, 12); o.look = cleanLook(p.look); o.of = plNum(p.of, OUTFITS.length - 1) | 0;
+  o.n = String(p.n == null ? 'Кот' : p.n).slice(0, 12); o.look = cleanLook(p.look); o.of = plNum(p.of, OUTFITS.length - 1) | 0;
   o.tx = plNum(p.tx, PL_W); o.ty = plNum(p.ty, PL_H); o.seen = Date.now();
   o.ice = p.s === 1; o.vx = o.ice ? Math.max(-230, Math.min(230, +p.vx || 0)) : 0; o.vy = o.ice ? Math.max(-230, Math.min(230, +p.vy || 0)) : 0;
   o.gx = plNum(p.x, PL_W); o.gy = plNum(p.y, PL_H); if(!o.ice && Math.hypot(o.gx - o.x, o.gy - o.y) > 60){ o.x = o.gx; o.y = o.gy; }
   if(typeof p.t === 'string' && p.t && p.k !== o.k){ o.k = p.k; o.msg = p.t.slice(0, 60); o.et = Date.now() + 6000; }
 }
 function plConnect(){
-  var S = PL; if(!S) return;
+  var S = PL; if(!S || S.cl) return;
   if(!CLOUD_OK){ S.st.textContent = 'Площадь не настроена (cloud-config.js)'; return; }
   if(!window.supabase){
     var s = document.createElement('script');
@@ -33,14 +33,14 @@ function plConnect(){
   S.cl = window.supabase.createClient(CLOUD_URL, CLOUD_ANON, {auth: {persistSession: false}});
   S.ch = S.cl.channel('mp-ploshad-v1');
   S.ch.on('broadcast', {event: 'st'}, plGot)
-    .on('broadcast', {event: 'bye'}, function(m){ delete S.others[m.payload.id]; })
+    .on('broadcast', {event: 'bye'}, function(m){ if(m && m.payload && typeof m.payload.id === 'string') delete S.others[m.payload.id]; })
     .subscribe(function(st){ if(PL !== S) return; S.online = st === 'SUBSCRIBED'; if(S.online) plSend(); S.st.textContent = S.online ? 'Ты на площади' : 'Нет связи (' + st + ')'; });
 }
 function plOpen(){
   if(PL) return;
   var el = document.createElement('div');
   el.style.cssText = 'position:fixed;inset:0;z-index:999;background:#1d2340;color:#ffe9c4;display:flex;flex-direction:column;font:16px sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)';
-  el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px"><button class="bt">‹ Домой</button><span>Подключаюсь…</span></div><canvas style="flex:1;min-height:0;width:100%;touch-action:none"></canvas><button aria-label="Эмодзи" style="position:absolute;right:10px;bottom:calc(16px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;font-size:26px;background:#4a3015;border:2px solid #d8b068;cursor:pointer">💬</button><div style="position:absolute;left:10px;right:10px;top:calc(64px + env(safe-area-inset-top));max-width:340px;margin:auto;display:none;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px;background:rgba(30,20,30,.92);border:2px solid #d8b068;border-radius:14px"></div>';
+  el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px"><button class="bt" style="font-size:15px;padding:.45em .9em;touch-action:manipulation">‹ Домой</button><span style="font:14px Georgia,serif;text-align:right;opacity:.9">Подключаюсь…</span></div><canvas style="flex:1;min-height:0;width:100%;touch-action:none"></canvas><button aria-label="Эмодзи" style="position:absolute;right:10px;bottom:calc(16px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;font-size:26px;background:#4a3015;border:2px solid #d8b068;cursor:pointer">💬</button><div style="position:absolute;left:10px;right:10px;top:calc(64px + env(safe-area-inset-top));max-width:340px;margin:auto;display:none;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px;background:rgba(30,20,30,.92);border:2px solid #d8b068;border-radius:14px"></div>';
   document.body.appendChild(el);
   var x = 800 + Math.random() * 200;
   var S = PL = {el: el, id: Math.random().toString(36).slice(2, 10), others: {}, online: false, cv: el.querySelector('canvas'), st: el.querySelector('span'), me: {x: x, y: 400, tx: x, ty: 400, k: 0, msg: '', et: 0}, view: {s: 1, x: 0, y: 0}, last: performance.now()};
@@ -88,7 +88,8 @@ function plOpen(){
 }
 function plClose(){
   var S = PL; if(!S) return; plSend('bye'); PL = null;
-  clearInterval(S.iv); cancelAnimationFrame(S.raf); if(S.cl) S.cl.removeAllChannels(); S.el.remove();
+  clearInterval(S.iv); cancelAnimationFrame(S.raf); S.el.remove();
+  if(S.cl) setTimeout(function(){ try{ S.cl.removeAllChannels(); }catch(e){} }, 400);   /* дать сообщению «bye» уйти */
 }
 /* препятствия: овалы у основания предметов [x, y, rx, ry]; x считается от центра площади */
 var PL_SOLID = [[180, 358, 112, 34], [34, 258, 64, 19], [344, 275, 30, 10],
@@ -473,10 +474,16 @@ function plProps(t){
 function plSnow(t){ for(var i = 0; i < 90; i++) plO((i * 71 + Math.sin(t + i) * 12 + 400) % 400 - 20, (i * 47 + t * (14 + i % 5 * 6)) % 720 - 120, .8 + i % 4 * .5, .8 + i % 4 * .5, 'rgba(255,255,255,' + (.4 + i % 4 * .15) + ')'); }
 function plFrame(now){
   var S = PL; if(!S) return;
+  var sv = ctx;
+  try{ plDraw(S, now); }catch(e){ try{ console.error(e); }catch(_){} }
+  ctx = sv;
+  if(PL === S) S.raf = requestAnimationFrame(plFrame);
+}
+function plDraw(S, now){
   var dt = Math.min(.05, Math.max(0, (now - S.last) / 1000)); S.last = now;
-  var w = S.cv.clientWidth, h = S.cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1), v = S.view, sv = ctx;
+  var w = S.cv.clientWidth, h = S.cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1), v = S.view;
   if(S.cv.width !== (w * d | 0) || S.cv.height !== (h * d | 0)){ S.cv.width = w * d; S.cv.height = h * d; }
-  v.s = Math.min(w / PL_W, h / PL_H); v.s = Math.min(w / 360, h / 520); v.x = -Math.max(0, Math.min(PL_W - w / v.s, S.me.x - w / v.s / 2)) * v.s; if(w / v.s > PL_W) v.x = (w - PL_W * v.s) / 2; v.y = Math.max(0, (h - PL_H * v.s) * .6);
+  v.s = Math.min(w / 360, h / 520); v.x = -Math.max(0, Math.min(PL_W - w / v.s, S.me.x - w / v.s / 2)) * v.s; if(w / v.s > PL_W) v.x = (w - PL_W * v.s) / 2; v.y = Math.max(0, (h - PL_H * v.s) * .6);
   ctx = S.cv.getContext('2d');
   ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h); ctx.translate(v.x, v.y); ctx.scale(v.s, v.s);
   plScene(now / 1000);
@@ -494,7 +501,6 @@ function plFrame(now){
     var q = S.pd; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.strokeStyle = 'rgba(255,230,160,.55)'; ctx.fillStyle = 'rgba(255,230,160,.25)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(q.sx, q.sy, 34, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(q.sx + q.dx, q.sy + q.dy, 16, 0, 7); ctx.fill(); ctx.stroke();
   }
-  ctx = sv; S.raf = requestAnimationFrame(plFrame);
 }
 /* кнопка на экране дома, под «Бонусом» */
 var plDbSync = dbSync;

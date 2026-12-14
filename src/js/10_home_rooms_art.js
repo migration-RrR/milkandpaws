@@ -248,10 +248,7 @@ function kitCalendar(){
 }
 var ROOMART = [artBath, artBedroom, artLiving, artKitchen];
 var roomLayer = [];
-function BASKET(x, y, w, h, c){ FS(x + w / 2, y + h + 4, w + 14, 10); OB(x, y, w, h, c, 5); for(var i = 1; i < 4; i++) R('rgba(0,0,0,.18)', x + 2, y + i * h / 4, w - 4, 1); for(var j = 1; j < 5; j++) R('rgba(0,0,0,.12)', x + j * w / 5, y + 2, 1, h - 4); R('rgba(255,230,180,.25)', x + 3, y + 3, w - 6, 2); }
 function SCONCE(x, y, c){ R('#1a0f07', x - 5, y, 10, 4); R('#3a2414', x - 4, y + 4, 8, 14); ctx.fillStyle = '#1a0f07'; ctx.beginPath(); ctx.moveTo(x - 9, y + 20); ctx.lineTo(x + 9, y + 20); ctx.lineTo(x + 5, y + 6); ctx.lineTo(x - 5, y + 6); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - 8, y + 19); ctx.lineTo(x + 8, y + 19); ctx.lineTo(x + 4, y + 7); ctx.lineTo(x - 4, y + 7); ctx.fill(); }
-function BIGPLANT(x, y, s){ FS(x, y + 4, 34 * s, 8); ctx.fillStyle = '#1a0f07'; ctx.beginPath(); ctx.moveTo(x - 13 * s, y - 26 * s); ctx.lineTo(x + 13 * s, y - 26 * s); ctx.lineTo(x + 10 * s, y); ctx.lineTo(x - 10 * s, y); ctx.fill(); ctx.fillStyle = '#a8603a'; ctx.beginPath(); ctx.moveTo(x - 11.5 * s, y - 25 * s); ctx.lineTo(x + 11.5 * s, y - 25 * s); ctx.lineTo(x + 9 * s, y - 1); ctx.lineTo(x - 9 * s, y - 1); ctx.fill(); R('rgba(255,230,190,.25)', x - 10 * s, y - 24 * s, 3 * s, 20 * s); R('#6a3a22', x - 12 * s, y - 28 * s, 24 * s, 4 * s);
-  var L = [[-20, -46, -.9], [-8, -70, -.35], [6, -78, .1], [18, -58, .6], [-14, -40, -1.2], [20, -40, 1.1], [0, -52, 0]]; for(var i = 0; i < L.length; i++){ ctx.save(); ctx.translate(x + L[i][0] * s * .3, y - 28 * s); ctx.rotate(L[i][2]); ctx.fillStyle = '#1a0f07'; ctx.beginPath(); ctx.ellipse(0, L[i][1] * s * .5, 9 * s, 20 * s, 0, 0, 7); ctx.fill(); ctx.fillStyle = i % 2 ? '#4f9250' : '#3c7c40'; ctx.beginPath(); ctx.ellipse(0, L[i][1] * s * .5, 7.5 * s, 18 * s, 0, 0, 7); ctx.fill(); R('rgba(255,255,255,.18)', -1, L[i][1] * s * .5 - 14 * s, 1.5, 24 * s); ctx.restore(); } }
 var ROOMX = [
   function(){ SCONCE(101, 285, '#f0c878'); SCONCE(185, 285, '#f0c878'); },
   function(){  },
@@ -268,8 +265,6 @@ function roomImg(r){
   }
   return roomLayer[r].cv;
 }
-var HOME_LAMPS = [{x: 200, y: 92, r: 120}, {x: RW + 112, y: 92, r: 110}, {x: 2 * RW + 180, y: 92, r: 130}, {x: 3 * RW + 258, y: 92, r: 120}, {x: RW + 325, y: 446, r: 70}, {x: 2 * RW + 172, y: 335, r: 80}];
-
 (function(){ var M = {sink: 'sink', tub: 'tub', bed: 'bed', window: 'window', sofa: 'sofa', clock: 'clock', coffee: 'coffee', tv: 'tv', fridge: 'fridge', stove: 'stove', prep: 'prep', chair: 'chair', ktable: 'ktable'};
   HOME_OBJS.forEach(function(o){ var k = M[o.id]; if(!k) return; var g = GRP[k], base = Math.floor(o.cx / RW) * RW;
     var fx = function(x){ return base + g[0] + g[3] + (x - base - g[0]) * g[2] * (g[4] || 1); }, fy = function(y){ return g[1] + (g[6] || 0) + (y - g[1]) * g[2] * (g[5] || 1); };

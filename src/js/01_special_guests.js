@@ -198,18 +198,32 @@ function buildSave(){
 function save(){
   if(typeof CLOUD !== 'undefined' && CLOUD.frozen) return;   /* идёт замена сохранения из облака */
   try{ chkAch(); }catch(e){}
+  var o, raw;
+  try{ o = buildSave(); raw = JSON.stringify(o); }catch(e){ return; }
   try{
-    var o = buildSave(), raw = JSON.stringify(o);
     localStorage.setItem(KEY, raw);
-    try{ cloudOnSave(o, raw); }catch(e){}
-  }catch(e){}
+    saveWarned = false;
+  }catch(e){
+    /* память браузера заполнена или запись запрещена: прогресс не сохранён, говорим об этом (не чаще раза в минуту) */
+    if(!saveWarned || Date.now() - saveWarned > 60000){
+      saveWarned = Date.now();
+      try{ showEvent('⚠ Не удалось сохранить игру: память заполнена. Освободи место на устройстве.'); }catch(e2){}
+    }
+    return;
+  }
+  try{ cloudOnSave(o, raw); }catch(e){}
 }
+var saveWarned = false;
 function load(){
   try{
     var r = localStorage.getItem(KEY) || localStorage.getItem(OLDKEY);
     if(!r) return false;
     var d = JSON.parse(r);
-    game.day = d.day || 1;
+    if(!d || typeof d !== 'object') return false;
+    ['day', 'shift', 'money', 'total', 'clock', 'bestCombo', 'glassTotal', 'cleanGlasses', 'dirtyGlasses', 'milk', 'milkBought', 'shiftNo', 'outfit', 'subUntil', 'lastEarn', 'movieT'].forEach(function(k){
+      if(d[k] != null && (typeof d[k] !== 'number' || !isFinite(d[k]))){ var n = parseFloat(d[k]); if(isFinite(n)) d[k] = n; else delete d[k]; }
+    });
+    game.day = Math.max(1, d.day || 1);
     game.shift = d.shift || 0;
     game.money = d.money != null ? d.money : 50;
     game.total = d.total || 0;

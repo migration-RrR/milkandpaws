@@ -129,7 +129,7 @@ function pvGround(d, Du, fog){
 }
 function pvOutside(d, S, Du, tt){
   if(!d.pvStops) return;
-  function add(o){ if(o.z > 1.2 && o.z < 125) S.push(o); }
+  function add(o){ if(o.id && d.man && d.man.kh && d.man.kh[o.id] > tt) return; if(o.z > 1.2 && o.z < 125) S.push(o); }
   d.pvStops.forEach(function(st){ if(st.kind === 'bus') add({z: st.X + 6.4 - Du, k: 'shelter', x: -7, st: st}); else add({z: st.X + 4.8 - Du, k: 'tlight', x: -4.75, st: st}); });
   (d.pvPass || []).forEach(function(p){
     var kk = p.insp ? PV_INSP_K : STR_K[p.k], st, tB, tE, u;
@@ -138,7 +138,7 @@ function pvOutside(d, S, Du, tt){
   });
   (d.pvCross || []).forEach(function(c){
     var st = d.pvStops[c.stop], tc = st.ts + .2 + c.j * .9, x = -7 + (tt - tc) * 1.7, z = st.X + 4.7 + (c.j % 2) * .6 - Du;
-    if(tt < tc) add({z: z, k: 'idle', x: -6.4, kk: STR_K[c.k]}); else if(x < 8) add({z: z, k: 'walkc', x: x, dir: 1, kk: STR_K[c.k], ph: tt * 6 + c.j});
+    if(tt < tc) add({z: z, k: 'idle', id: 'i' + c.stop + '_' + c.j, x: -6.4, kk: STR_K[c.k]}); else if(x < 8) add({z: z, k: 'walkc', id: 'x' + c.stop + '_' + c.j, x: x, dir: 1, kk: STR_K[c.k], ph: tt * 6 + c.j});
   });
 }
 function pvShelter(o, fog, fzs, nf, win){
@@ -152,7 +152,7 @@ function pvShelter(o, fog, fzs, nf, win){
 function pvLightDraw(o, fog, fzs, nf){
   var x = o.x, z = o.z, s = pvLight(o.st, PV.t), sc = PV.F / z, cols = [['r', 3.3, '#ff4a3a', '#4a1812'], ['y', 3.05, '#ffd040', '#4a3a10'], ['g', 2.8, '#4aff7a', '#124a24']], i, P;
   pFace(x - .06, x + .06, 0, 3.7, z, pmix('#20232e', fog, fzs)); pFace(x - .24, x + .24, 2.6, 3.5, z, pmix('#16181e', fog, fzs));
-  for(i = 0; i < 3; i++){ var on = cols[i][0] === s; pFace(x - .1, x + .1, cols[i][1] - .1, cols[i][1] + .1, z, pmix(on ? cols[i][2] : cols[i][3], fog, fzs)); if(on){ P = pp(x, cols[i][1], z); GL(P[0], P[1], 1.1 * sc, .55, i === 0 ? '255,70,50' : (i === 1 ? '255,210,60' : '70,255,120')); } }
+  for(i = 0; i < 3; i++){ var on = cols[i][0] === s; pFace(x - .1, x + .1, cols[i][1] - .1, cols[i][1] + .1, z, pmix(on ? cols[i][2] : cols[i][3], fog, fzs)); if(on){ P = pPt(x, cols[i][1], z); GL(P[0], P[1], 1.1 * sc, .55, i === 0 ? '255,70,50' : (i === 1 ? '255,210,60' : '70,255,120')); } }
 }
 
 var _rd2 = renderDrive;

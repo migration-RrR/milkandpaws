@@ -239,7 +239,7 @@ canvas{display:block;width:100%;height:100%}
 #hdream>div:nth-child(2){display:none}
 #hdream .nbar{flex:1;margin:0!important;height:.7em;border-radius:2px;overflow:hidden}
 #hdream>div{white-space:nowrap}
-#hroomlbl{top:17.6%;padding:.18em 1.1em;font:bold .95em Georgia,'Times New Roman',serif;letter-spacing:3px;color:#fff0c8;background:linear-gradient(#7a4a1e,#4a2c12);border:1px solid #e0b060;border-radius:2px;box-shadow:0 2px 0 #1a0f07,0 0 0 2px rgba(26,15,7,.8)}
+#hroomlbl{top:calc(9.4em + 2.4em / var(--ts,1));padding:.18em 1.1em;font:bold .95em Georgia,'Times New Roman',serif;letter-spacing:3px;color:#fff0c8;background:linear-gradient(#7a4a1e,#4a2c12);border:1px solid #e0b060;border-radius:2px;box-shadow:0 2px 0 #1a0f07,0 0 0 2px rgba(26,15,7,.8)}
 #hpanel #hact{min-width:16em;font-size:1.1em;padding:.6em 1em;background:linear-gradient(#c8803a,#8a4e1c);border:2px solid #f0c070;border-bottom-width:4px;color:#fff6dc;text-shadow:0 1px 0 #3a2008;letter-spacing:1px;border-radius:.4em}
 .hnb{width:4.6em;height:3em;font-size:1.25em;color:#2a1608;background:linear-gradient(#e0b060,#a8763e);border:2px solid #f6d890;border-radius:.55em;box-shadow:inset 0 1px 0 rgba(255,245,210,.6),0 3px 0 #1a0f07}
 #hdots{gap:.7em}#hdots i{width:.95em;height:.95em;background:#2a1a0e;border:2px solid #a8763e}#hdots i.on{background:#ffd890;border-color:#fff0c0;box-shadow:0 0 6px rgba(255,216,144,.7)}
@@ -255,7 +255,7 @@ canvas{display:block;width:100%;height:100%}
 
 /* ===== РЕДАКТОР ВНЕШНОСТИ ===== */
 .hpor{width:2.5em;height:2.5em;flex:none;border-radius:50%;border:2px solid var(--brass);background:radial-gradient(circle at 50% 35%,#5a3c22,#140c07);box-shadow:0 2px 0 #0a0705,0 0 0 1px rgba(216,176,104,.3),inset 0 0 6px rgba(0,0,0,.6)}
-#cc{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;padding:.9em .9em .8em;gap:.55em;background:radial-gradient(ellipse at 50% 18%,rgba(96,60,28,.85),#0a0705 74%);font-family:var(--serif);color:var(--cream)}
+#cc{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;padding:.9em .9em .8em;gap:.55em;background:radial-gradient(ellipse at 50% 18%,#4e301a,#0a0705 74%);font-family:var(--serif);color:var(--cream)}
 .cchd{position:relative;text-align:center;flex:none}
 .cct{color:var(--gold2);font-size:1.7em;font-weight:bold;letter-spacing:3px;text-shadow:0 2px 0 #000;line-height:1.15}
 .ccsub{color:#b8a47c;font-size:1em;font-style:italic;margin-top:.2em}
@@ -455,12 +455,12 @@ canvas{display:block;width:100%;height:100%}
 .kpcb{display:flex;align-items:center;gap:.5em;margin:.35em 0;font-size:.9em}.kpcb span{flex:none;width:6.5em}.kpcb u{display:block;flex:1;height:.7em;background:#dde4f4;border-radius:.4em;overflow:hidden}.kpcb u i{display:block;height:100%}
 
 /* ремонт дома */
-#hren{position:absolute;right:.7em;top:17.6%;padding:.3em .7em;font:bold .82em Georgia,'Times New Roman',serif;letter-spacing:1px;color:#ffd890;background:linear-gradient(#6a4a22,#33200d 55%,#4a3015);border:1px solid #d8b068;border-radius:3px;box-shadow:0 2px 0 #0a0705;cursor:pointer;display:none;z-index:5}
+#hren{position:absolute;right:.7em;top:calc(var(--ts,1) * 9.4em + 2.7em);padding:.3em .7em;font:bold .82em Georgia,'Times New Roman',serif;letter-spacing:1px;color:#ffd890;background:linear-gradient(#6a4a22,#33200d 55%,#4a3015);border:1px solid #d8b068;border-radius:3px;box-shadow:0 2px 0 #0a0705;cursor:pointer;display:none;z-index:5}
 #hren:active{transform:translateY(2px);box-shadow:none}
 #hmenu .box{max-height:72%;overflow-y:auto;-webkit-overflow-scrolling:touch}
 
 /* ежедневный бонус */
-#hbon{position:absolute;right:.7em;top:calc(17.6% + 2.3em);padding:.3em .7em;font:bold .82em Georgia,'Times New Roman',serif;letter-spacing:1px;color:#ffd890;background:linear-gradient(#6a4a22,#33200d 55%,#4a3015);border:1px solid #d8b068;border-radius:3px;box-shadow:0 2px 0 #0a0705;cursor:pointer;display:none;z-index:5}
+#hbon{position:absolute;right:.7em;top:calc(var(--ts,1) * 9.4em + 5em);padding:.3em .7em;font:bold .82em Georgia,'Times New Roman',serif;letter-spacing:1px;color:#ffd890;background:linear-gradient(#6a4a22,#33200d 55%,#4a3015);border:1px solid #d8b068;border-radius:3px;box-shadow:0 2px 0 #0a0705;cursor:pointer;display:none;z-index:5}
 #hbon:active{transform:translateY(2px);box-shadow:none}
 #hbon.rdy{animation:hbonGlow 2.6s ease-in-out infinite}
 #hbon.dn{opacity:.55;filter:saturate(.6)}
@@ -510,4 +510,6 @@ canvas{display:block;width:100%;height:100%}
 .cldcmp small{display:block;color:#9a866a;margin-top:.15em}
 .cldcode{font-family:'Courier New',monospace;letter-spacing:1.5px;text-align:center;color:#f0e0c0;border:1px dashed #8a7860;padding:.6em;margin:.5em 0;user-select:all;-webkit-user-select:all}
 
-#hpl{position:absolute;right:.7em;top:calc(17.6% + 4.6em);padding:.3em .7em;font:bold .82em Georgia,serif;color:#ffd890;background:#4a3015;border:1px solid #d8b068;border-radius:3px;display:none;z-index:5}
+#hpl{position:absolute;right:.7em;top:calc(var(--ts,1) * 9.4em + 7.3em);padding:.3em .7em;font:bold .82em Georgia,serif;color:#ffd890;background:#4a3015;border:1px solid #d8b068;border-radius:3px;display:none;z-index:5}
+/* кнопки «Обычный / Крупный / Очень» в настройках: три в ряд, а не по 88% ширины */
+#opts .bt[data-ts]{width:auto;min-width:0;margin-bottom:0;padding:.7em .2em;font-size:1.05em;letter-spacing:0}

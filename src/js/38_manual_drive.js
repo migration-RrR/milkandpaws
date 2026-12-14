@@ -18,7 +18,7 @@ var MAN = {
   curbV: 4.5,        // предел скорости по тротуару
   len: {home: 440, work: 460, food: 320, cloth: 380, gas: 260}, // длина маршрута, м
   zoneA: 2, zoneB: 20, // участок парковки перед целью (относительно начала здания)
-  redFine: 5           // штраф за красный
+  redFine: 15          // штраф за красный
 };
 var MAN_IN = {L: 0, R: 0, G: 0, B: 0}, MAN_KB = {L: 0, R: 0, G: 0, B: 0};
 var MAN_NAME = {home: 'ДОМ', work: 'MILK & PAWS', food: 'МАГАЗИН ЕДЫ', cloth: 'ТОРГОВЫЙ ЦЕНТР', gas: 'АЗС'};
@@ -43,7 +43,8 @@ function manStart(d){
   d.pvEnd = L + 6;                         // здание цели стоит на отметке L
   d.fade = 0; d.fadeTo = 0;
   d.man = {on: true, phase: 'drive', s: 0, v: 0, lat: -3.05, psi: 0, steer: 0, thr: 0, brk: 0, acc: 0, tt: 0, L: L,
-    bends: manBuildBends(d, L, sx), lead: [24 + hr(game.day, 96) * 14, 52 + hr(game.day, 97) * 20], cars: [], hit: 0, shake: 0, flash: 0, msg: '', msgT: 0, engT: 0, hint0: 6, park: 0, out: 0, rev: false};
+    bends: manBuildBends(d, L, sx), traf: [], tid: 0, spawnT: .4, peds: [], kh: {}, fines: 0, fineList: [], crashes: 0, kitHits: 0, ovT: 0, oppT: 0, oppMsg: 0, walkT: 0, fT: {speed: 0, opp: 0, walk: 0}, hit: 0, shake: 0, flash: 0, msg: '', msgT: 0, engT: 0, hint0: 6, park: 0, out: 0, rev: false};
+  mtSeed(d.man);
   MAN_IN.L = MAN_IN.R = MAN_IN.G = MAN_IN.B = 0; MAN_KB.L = MAN_KB.R = MAN_KB.G = MAN_KB.B = 0;
   manUI(true);
 }
@@ -61,7 +62,7 @@ function manUpdate(d, dt){
   m.steer += (st - m.steer) * Math.min(1, dt * (st ? 6.5 : 9));
   m.thr += ((gas ? 1 : 0) - m.thr) * Math.min(1, dt * (gas ? 3.4 : 7));
   m.brk += ((brk ? 1 : 0) - m.brk) * Math.min(1, dt * 9);
-  var v = m.v, onWalk = Math.abs(m.lat - 3) > 7.9 ? false : (m.lat < -4.9 || m.lat > 4.9), vmax = onWalk ? MAN.curbV : MAN.vmax, a = 0;
+  var v = m.v, onWalk = m.lat < -4.9 || m.lat > 4.9, vmax = onWalk ? MAN.curbV : MAN.vmax, a = 0;
   if(m.thr > .01){ a += v < 0 ? MAN.accel * 1.6 * m.thr : MAN.accel * m.thr * Math.max(0, 1 - v / vmax); }
   if(m.brk > .01){
     if(v > .35) a -= MAN.brake * m.brk;
@@ -86,24 +87,8 @@ function manUpdate(d, dt){
   if(m.lat < -8.9){ m.lat = -8.9; m.v *= .5; m.psi *= .5; manBump(m, 'Стена!'); }
   if(m.lat > 10.6){ m.lat = 10.6; m.v *= .5; m.psi *= .5; manBump(m, 'Стена!'); }
   if(onWalk && Math.abs(m.v) > 1.5){ m.shake = Math.max(m.shake, .25); if(!m.walkMsg){ manMsg(m, 'Это тротуар! Вернись на дорогу', 2); m.walkMsg = 1; } } else if(!onWalk) m.walkMsg = 0;
-  /* другие машины */
-  if(m.hit <= 0 && m.cars){
-    for(var i = 0; i < m.cars.length; i++){ var o = m.cars[i];
-      if(o.z > 2.3 && o.z < 4.0 && Math.abs(o.x - m.lat) < 1.75){
-        m.hit = 1.3; m.flash = .45; m.shake = .55; m.v = m.v > 0 ? m.v * .25 : m.v; m.psi += (m.lat > o.x ? 1 : -1) * .1; m.lat += (m.lat > o.x ? .7 : -.7);
-        manMsg(m, 'Осторожно! Машина!', 1.6); tone(110, .22, 'sawtooth', .07); vib(40); break;
-      }
-    }
-  }
-  /* светофоры по ходу маршрута: красный включается, когда подъезжаешь */
-  d.pvStops.forEach(function(sp){
-    if(sp.kind !== 'light') return;
-    if(!sp.trig && m.s > sp.X - 58 && m.s < sp.X + 4){ sp.trig = 1; sp.ts = m.tt + 4.4; }
-    if(sp.trig && !sp.fined && m.s > sp.X + .7 && m.s < sp.X + 6 && Math.abs(m.v) > 1.2 && pvLight(sp, m.tt) === 'r'){
-      sp.fined = 1; var f = Math.min(game.money, MAN.redFine); game.money -= f; if(game.st) game.st.fines += f; topBar();
-      manMsg(m, '🚦 Красный! Штраф −' + f + ' ◈', 2.4); tone(200, .2, 'sawtooth', .06);
-    }
-  });
+  /* живой трафик, столкновения, пешеходы и правила дорожного движения (43_traffic_rules.js) */
+  if(m.phase === 'drive'){ mtUpdate(d, m, dt); mtCollide(d, m); mtPeds(d, m); manRules(d, m, dt, onWalk); }
   /* часы и бензин идут по пройденному пути */
   var pr = manClamp(m.s / L, 0, 1);
   if(d.mode === 'work'){ var arr = d.carLate ? Math.min(1499, d.c0 + 10) : BUS_ARR, c = d.c0 + (arr - d.c0) * pr, ch = Math.floor(c) !== Math.floor(game.clock); game.clock = c; if(ch) topBar(); }
@@ -120,7 +105,7 @@ function manUpdate(d, dt){
   }else if(m.phase === 'out'){
     m.out += dt / .6; m.v = 0;
     if(m.out >= 1){
-      var s = d.seg; d.t = s[2] + (s[3] - s[2]) * .6; m.on = false; manUI(false); d.fade = 0; d.fadeTo = 0;   // дальше играет прежний финал поездки
+      var s = d.seg; d.t = s[2] + (s[3] - s[2]) * .6; m.on = false; manUI(false); d.fade = 0; d.fadeTo = 0; manSummary(d, m);   // дальше играет прежний финал поездки
     }
   }
 }
@@ -148,7 +133,7 @@ function manRender(d){
   /* значок цели над зданием */
   var zp = m.L + 12 - m.s;
   if(zp > 3 && zp < 130){
-    var P = pp(-9.4, 7.6, zp), bobp = Math.sin(game.time * 3) * 3; ctx.globalAlpha = Math.min(1, (130 - zp) / 30);
+    var P = pPt(-9.4, 7.6, zp), bobp = Math.sin(game.time * 3) * 3; ctx.globalAlpha = Math.min(1, (130 - zp) / 30);
     ctx.fillStyle = '#6cf08a'; ctx.beginPath(); ctx.moveTo(P[0], P[1] + 12 + bobp); ctx.lineTo(P[0] - 9, P[1] - 2 + bobp); ctx.lineTo(P[0] + 9, P[1] - 2 + bobp); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#0c2a14'; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
   }
@@ -173,11 +158,16 @@ function manHud(d){
   /* скорость */
   var kmh = Math.round(Math.abs(m.v) * 4), gear = m.v < -.2 ? 'R' : (Math.abs(m.v) < .2 ? 'P' : 'D');
   ctx.fillStyle = 'rgba(14,9,5,.7)'; ctx.fillRect(14, 82, 74, 24); smt(kmh + ' км/ч', 44, 94, 10, kmh > 52 ? '#ffb04a' : '#e8dcc0'); smt(gear, 76, 94, 11, gear === 'R' ? '#ff8a6a' : '#6cf08a');
+  /* знак ограничения скорости и сумма штрафов */
+  var over = m.v > MANT.limit * 1.15, blink = over && Math.floor(game.time * 4) % 2 === 0;
+  ctx.fillStyle = '#f4f0e8'; ctx.beginPath(); ctx.arc(110, 94, 13, 0, 7); ctx.fill(); ctx.strokeStyle = blink ? '#ff2a1a' : '#d62a1a'; ctx.lineWidth = 3.4; ctx.stroke(); smt(String(MANT.limit * 4), 110, 94.5, 9, '#111');
+  if(m.fines > 0) smt('Штрафы −' + m.fines + ' ◈', 22, 116, 9, '#ff8a6a', 'left');
   /* сообщение и подсказки */
   var txt = '', col = '#e8dcc0';
   if(m.msgT > 0){ txt = m.msg; col = '#ffd890'; }
   else if(m.phase === 'park'){ txt = 'Приехали!'; col = '#6cf08a'; }
   else if(m.hint0 > 0 && m.s < 12){ txt = 'ГАЗ — ехать · ◀ ▶ — руль · ТОРМОЗ — стоп'; }
+  else if(m.tt > 7 && m.tt < 13 && m.phase === 'drive'){ txt = 'Лимит 40 км/ч · не выезжай на встречку и тротуар'; }
   else if(m.s > m.L + MAN.zoneB + 2){ txt = 'Проехали! Включи задний ход: ТОРМОЗ (S)'; col = '#ff8a6a'; }
   else if(m.s > m.L - 40 && m.s <= m.L + MAN.zoneB){ txt = m.lat >= .5 ? 'Прижмись к краю дороги слева' : 'Остановись на зелёной разметке'; col = '#6cf08a'; }
   if(txt){ var w = txt.length * 6.4 + 22; ctx.fillStyle = 'rgba(14,9,5,.78)'; ctx.fillRect(W / 2 - w / 2, 114, w, 22); smt(txt, W / 2, 125, 10, col); }

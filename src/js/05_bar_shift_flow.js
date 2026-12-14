@@ -673,10 +673,6 @@ function drawRag(){
   window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
 })();
 
-function nextShift(){
-  game.shift = 0; save(); startShift();
-}
-
 var shopFlash = '';
 function openShop(){
   sumEl.classList.add('hid'); shopEl.classList.remove('hid'); shopEl.classList.remove('loc');

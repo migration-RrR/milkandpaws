@@ -5,7 +5,6 @@ var EXT_MONN = ['Январь', 'Февраль', 'Март', 'Апрель', '�
 function extDateStr(day){ var d = extDate(day); return d.getDate() + ' ' + EXT_MONS[d.getMonth()]; }
 function extDateFull(day){ var d = extDate(day); return d.getDate() + ' ' + EXT_MON[d.getMonth()] + ' ' + d.getFullYear(); }
 function extDayOf(y, m, dd){ return Math.round((new Date(y, m, dd) - new Date(2026, 11, 1)) / 864e5) + 1; }
-function extWxChip(){ var w = kpWx(game.day); return w.e + ' ' + kpTemp() + '°'; }
 function extNextDay(m, dd){ for(var y = 2026; y < 2036; y++){ var n = extDayOf(y, m, dd); if(n > game.day) return n; } return game.day + 1; }
 function extDevDates(){
   var el = $('dvhol'); if(!el) return; el.innerHTML = '';
