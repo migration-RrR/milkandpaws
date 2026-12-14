@@ -1,7 +1,6 @@
 /* ===== ЗИМНЯЯ РЫБАЛКА С ШЕФОМ (субботы). Состояние: EXT().chef.fish (обычное сохранение и облако) ===== */
 var FISHV = null;
 var CHEF_CAT = {f:'#e8923a',l:'#ffe8c8',d:'#b8621c',o:'#f0a850',p:'striped',tt:null,cl:'#3a6a9a',cd:'#2a4a70',eye:'#4a8a4a',a:'scarf',ac:'#c8403a'};
-var FISH_KINDS = ['окунь','плотва','щука','ёрш','карась'];
 function fishS(){ var c = chefS(); if(!c.fish || typeof c.fish !== 'object') c.fish = {day:0,ans:'',st:'',car:0,holes:0,me:0,ch:0,paid:0,ask:0}; return c.fish; }
 function fishCur(){ var f = fishS(); return f.day === game.day ? f : null; }
 CHEF_S.fishinv = {v:[['Привет! Слушай, погнали сегодня на рыбалку? Давно нормально не отдыхали! 🎣']], o:[
@@ -70,21 +69,10 @@ function fishDrill(){
 }
 function fishIdle(msg){
   FISHV.mode = 'idle';
-  fishTalk(msg || 'Шеф: «Вот теперь отлично! Давай посмотрим, кто больше поймает!»', [['🎣 Забросить удочку', function(){ FISHV.mode = 'wait'; FISHV.t = 0; FISHV.hits = 0; fishNoise(.45, 1200, .2); fishTalk('Ждём поклёвку...', [['Поехали домой', fishHome]]); tone(300,.2,'sine',.05); }], ['Поехали домой', fishHome]]);
+  fishTalk(msg || 'Шеф: «Вот теперь отлично! Давай посмотрим, кто больше поймает!»', [['🎣 Забросить удочку', function(){ FISHV.mode = 'wait'; FISHV.t = 0; FISHV.hits = 0; fishNoise(.45, 1200, .2); fishTalk('Ждём поклёвку...', fishGo()); tone(300,.2,'sine',.05); }]].concat(fishGo()));
+  fishTen();
 }
-function fishBite(){
-  FISHV.mode = 'bite'; FISHV.x = 0; FISHV.v = 1; tone(880,.12,'square',.05);
-  fishTalk('<b>Клюёт!</b> Жми, когда указатель в зелёной зоне. Попаданий: ' + FISHV.hits + ' из 3', [['Подсечь!', fishHit]]);
-}
-function fishHit(){
-  if(!FISHV || FISHV.mode !== 'bite') return;
-  if(FISHV.x < .38 || FISHV.x > .62){ tone(140,.3,'sine',.07); FISHV.mode = 'fail'; FISHV.t = 0; exPanel(''); fishNoise(.5, 900, .25); return; }
-  tone(520 + FISHV.hits*140, .15, 'triangle', .07);
-  if(++FISHV.hits < 3) return fishBite();
-  var f = fishS(), k = FISH_KINDS[Math.floor(Math.random()*FISH_KINDS.length)];
-  f.me++; game.clock = Math.min(game.clock + 15, 1499); FISHV.fx = 1.4; fishNoise(.6, 1500, .25); topBar(); save();
-  showEvent('🐟 Поймана рыба: ' + k + '!'); fishIdle('Есть! Твой улов: ' + f.me + ', у Шефа: ' + f.ch); fishTen();
-}
+function fishGo(){ var f = fishS(); return f.me + f.ch >= 10 ? [['Поехали домой', fishHome]] : []; }
 function fishTen(){
   var f = fishS(); if(f.ask || f.me + f.ch < 10 || FISHV.mode !== 'idle') return;
   f.ask = 1; save();
@@ -104,12 +92,12 @@ function fishUpdate(dt){
   s.t += dt; s.sayT -= dt; s.fx -= dt;
   if(s.mode === 'board' && s.t > 3){ s.mode = 'seated'; fishTalk('Шеф сел на пассажирское место.', [['🚗 Ехать к озеру', function(){ fishLeave('lake'); }]]); }
   if(s.mode === 'drill' && s.t > 1.5){ f.holes++; save(); if(f.holes < 2){ s.mode = 'idle'; fishDrill(); } else fishIdle(); }
-  if(s.mode === 'walk'){ if(s.t % .4 < dt) fishNoise(.12, 1800, .08); if(s.t > 3.2){ s.mode = 'idle'; if(f.holes < 2) fishDrill(); else fishIdle(); } }
+  if(s.mode === 'walk'){ if(s.t % .6 < dt) fishNoise(.12, 1800, .08); if(s.t > 6.5){ s.mode = 'idle'; if(f.holes < 2) fishDrill(); else fishIdle(); } }
   if(s.mode === 'fail' && s.t > 1.4) fishIdle('Сорвалась! Попробуй ещё раз.');
   if(s.mode === 'drill' && s.t % .18 < dt) fishNoise(.14, 2600, .16);
   if(s.kind === 'lake' && Math.random() < dt/5) fishNoise(1.6, 320, .05);
   if(s.mode === 'wait' && s.t > 2.5) fishBite();
-  if(s.mode === 'bite'){ s.x += s.v*dt*(.75 + s.hits*.2); if(s.x > 1){ s.x = 1; s.v = -1; } if(s.x < 0){ s.x = 0; s.v = 1; } }
+  if(s.mode === 'bite') fishTick(s, dt);
   if(s.kind === 'lake' && f.holes >= 2 && s.mode !== 'end'){
     s.chefT -= dt;
     if(s.chefT <= 0){ s.chefT = 8 + Math.random()*8;
@@ -119,7 +107,7 @@ function fishUpdate(dt){
     if(game.clock >= 21*60 && s.mode === 'idle') fishHome();
   }
 }
-function fishCat(k, x, y, sc, o, walk){ ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc); smCatFig(k, game.time, x, !!walk, o); ctx.restore(); }
+function fishCat(k, x, y, sc, o, walk){ ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc); smCatFig(k, walk ? game.time*.55 : game.time, walk ? 0 : x, !!walk, o); ctx.restore(); }
 function fishBox(c, x, y, w, h){ ctx.fillStyle = c; ctx.fillRect(x,y,w,h); }
 function fishRender(){
   var s = FISHV; if(!s) return; var i, f = fishS(), me = heroK(OUTFITS[game.outfit || 0]);

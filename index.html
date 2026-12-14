@@ -16808,7 +16808,6 @@ setTimeout(frBoot, 3000);
 /* ===== ЗИМНЯЯ РЫБАЛКА С ШЕФОМ (субботы). Состояние: EXT().chef.fish (обычное сохранение и облако) ===== */
 var FISHV = null;
 var CHEF_CAT = {f:'#e8923a',l:'#ffe8c8',d:'#b8621c',o:'#f0a850',p:'striped',tt:null,cl:'#3a6a9a',cd:'#2a4a70',eye:'#4a8a4a',a:'scarf',ac:'#c8403a'};
-var FISH_KINDS = ['окунь','плотва','щука','ёрш','карась'];
 function fishS(){ var c = chefS(); if(!c.fish || typeof c.fish !== 'object') c.fish = {day:0,ans:'',st:'',car:0,holes:0,me:0,ch:0,paid:0,ask:0}; return c.fish; }
 function fishCur(){ var f = fishS(); return f.day === game.day ? f : null; }
 CHEF_S.fishinv = {v:[['Привет! Слушай, погнали сегодня на рыбалку? Давно нормально не отдыхали! 🎣']], o:[
@@ -16877,21 +16876,10 @@ function fishDrill(){
 }
 function fishIdle(msg){
   FISHV.mode = 'idle';
-  fishTalk(msg || 'Шеф: «Вот теперь отлично! Давай посмотрим, кто больше поймает!»', [['🎣 Забросить удочку', function(){ FISHV.mode = 'wait'; FISHV.t = 0; FISHV.hits = 0; fishNoise(.45, 1200, .2); fishTalk('Ждём поклёвку...', [['Поехали домой', fishHome]]); tone(300,.2,'sine',.05); }], ['Поехали домой', fishHome]]);
+  fishTalk(msg || 'Шеф: «Вот теперь отлично! Давай посмотрим, кто больше поймает!»', [['🎣 Забросить удочку', function(){ FISHV.mode = 'wait'; FISHV.t = 0; FISHV.hits = 0; fishNoise(.45, 1200, .2); fishTalk('Ждём поклёвку...', fishGo()); tone(300,.2,'sine',.05); }]].concat(fishGo()));
+  fishTen();
 }
-function fishBite(){
-  FISHV.mode = 'bite'; FISHV.x = 0; FISHV.v = 1; tone(880,.12,'square',.05);
-  fishTalk('<b>Клюёт!</b> Жми, когда указатель в зелёной зоне. Попаданий: ' + FISHV.hits + ' из 3', [['Подсечь!', fishHit]]);
-}
-function fishHit(){
-  if(!FISHV || FISHV.mode !== 'bite') return;
-  if(FISHV.x < .38 || FISHV.x > .62){ tone(140,.3,'sine',.07); FISHV.mode = 'fail'; FISHV.t = 0; exPanel(''); fishNoise(.5, 900, .25); return; }
-  tone(520 + FISHV.hits*140, .15, 'triangle', .07);
-  if(++FISHV.hits < 3) return fishBite();
-  var f = fishS(), k = FISH_KINDS[Math.floor(Math.random()*FISH_KINDS.length)];
-  f.me++; game.clock = Math.min(game.clock + 15, 1499); FISHV.fx = 1.4; fishNoise(.6, 1500, .25); topBar(); save();
-  showEvent('🐟 Поймана рыба: ' + k + '!'); fishIdle('Есть! Твой улов: ' + f.me + ', у Шефа: ' + f.ch); fishTen();
-}
+function fishGo(){ var f = fishS(); return f.me + f.ch >= 10 ? [['Поехали домой', fishHome]] : []; }
 function fishTen(){
   var f = fishS(); if(f.ask || f.me + f.ch < 10 || FISHV.mode !== 'idle') return;
   f.ask = 1; save();
@@ -16911,12 +16899,12 @@ function fishUpdate(dt){
   s.t += dt; s.sayT -= dt; s.fx -= dt;
   if(s.mode === 'board' && s.t > 3){ s.mode = 'seated'; fishTalk('Шеф сел на пассажирское место.', [['🚗 Ехать к озеру', function(){ fishLeave('lake'); }]]); }
   if(s.mode === 'drill' && s.t > 1.5){ f.holes++; save(); if(f.holes < 2){ s.mode = 'idle'; fishDrill(); } else fishIdle(); }
-  if(s.mode === 'walk'){ if(s.t % .4 < dt) fishNoise(.12, 1800, .08); if(s.t > 3.2){ s.mode = 'idle'; if(f.holes < 2) fishDrill(); else fishIdle(); } }
+  if(s.mode === 'walk'){ if(s.t % .6 < dt) fishNoise(.12, 1800, .08); if(s.t > 6.5){ s.mode = 'idle'; if(f.holes < 2) fishDrill(); else fishIdle(); } }
   if(s.mode === 'fail' && s.t > 1.4) fishIdle('Сорвалась! Попробуй ещё раз.');
   if(s.mode === 'drill' && s.t % .18 < dt) fishNoise(.14, 2600, .16);
   if(s.kind === 'lake' && Math.random() < dt/5) fishNoise(1.6, 320, .05);
   if(s.mode === 'wait' && s.t > 2.5) fishBite();
-  if(s.mode === 'bite'){ s.x += s.v*dt*(.75 + s.hits*.2); if(s.x > 1){ s.x = 1; s.v = -1; } if(s.x < 0){ s.x = 0; s.v = 1; } }
+  if(s.mode === 'bite') fishTick(s, dt);
   if(s.kind === 'lake' && f.holes >= 2 && s.mode !== 'end'){
     s.chefT -= dt;
     if(s.chefT <= 0){ s.chefT = 8 + Math.random()*8;
@@ -16926,7 +16914,7 @@ function fishUpdate(dt){
     if(game.clock >= 21*60 && s.mode === 'idle') fishHome();
   }
 }
-function fishCat(k, x, y, sc, o, walk){ ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc); smCatFig(k, game.time, x, !!walk, o); ctx.restore(); }
+function fishCat(k, x, y, sc, o, walk){ ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc); smCatFig(k, walk ? game.time*.55 : game.time, walk ? 0 : x, !!walk, o); ctx.restore(); }
 function fishBox(c, x, y, w, h){ ctx.fillStyle = c; ctx.fillRect(x,y,w,h); }
 function fishRender(){
   var s = FISHV; if(!s) return; var i, f = fishS(), me = heroK(OUTFITS[game.outfit || 0]);
@@ -16971,7 +16959,7 @@ function fishLake(s, f, me){
   fishPine(14, 340, 1.25); fishPine(348, 332, 1.4);
   fishOval(180, 436, 192, 122, '#f8fbff'); g = ctx.createLinearGradient(0,320,0,550); g.addColorStop(0,'#c4e0f2'); g.addColorStop(1,'#80acd0'); fishOval(180, 440, 180, 112, g);
   ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.beginPath(); [[30,420,80,405,105,375],[240,520,270,490,330,480],[150,540,170,505,160,480]].forEach(function(c){ ctx.moveTo(c[0],c[1]); ctx.lineTo(c[2],c[3]); ctx.lineTo(c[4],c[5]); }); ctx.stroke();
-  var walk = s.mode === 'walk', p = walk ? Math.min(1, s.t/3) : 1;
+  var walk = s.mode === 'walk', p = walk ? Math.min(1, s.t/6) : 1;
   if(f.car){ fishBox('#c8403a', 4, 556, 100, 30); fishBox('#c8403a', 22, 532, 58, 26); fishBox('#bfe0f0', 30, 537, 42, 18); fishOval(24,588,11,11,'#222'); fishOval(84,588,11,11,'#222'); }
   else{ fishBox('#5a4030', 30, 525, 5, 62); fishBox('#3a6a9a', 10, 505, 46, 24); TX('🚌', 33, 523, 16, '#fff', 'center'); }
   for(i = 0; i < 14*p; i++){ fishOval(98 - i*3 + (i%2)*9, 560 - i*9, 3, 2, 'rgba(80,100,140,.4)'); fishOval(120 + i*13, 565 - i*9 + (i%2)*6, 3, 2, 'rgba(80,100,140,.4)'); }
@@ -16981,14 +16969,14 @@ function fishLake(s, f, me){
   fishBox('#7a8a9a', 130, 362, 20, 20); if(f.me + f.ch) TX('🐟', 140, 364, 14, '#fff', 'center');
   var startled = s.mode === 'fail';
   fishCat(me, walk ? 75 - 13*p : 62, walk ? 575 - 150*p : 425 - (startled ? Math.sin(Math.min(1,s.t*2)*3.14)*14 : 0), 1.6, walk ? {} : s.mode === 'drill' ? {arm:-1 + Math.sin(s.t*20)*.3} : {sit:!startled, arm: startled ? -2.6 : null}, walk);
-  fishCat(CHEF_CAT, walk ? 115 + 193*p : 308, walk ? 585 - 160*p : 425, 1.6, {sit: !walk && !(s.sayT > 0), arm: s.sayT > 0 && !walk ? -2.3 : null}, walk);
+  fishCat(CHEF_CAT, walk ? 165 + 143*p : 308, walk ? 560 - 135*p : 425, 1.6, {sit: !walk && !(s.sayT > 0), arm: s.sayT > 0 && !walk ? -2.3 : null}, walk);
   if(!walk && f.holes >= 2){ ctx.strokeStyle = '#5a3a20'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(72,405); ctx.lineTo(110, startled ? 370 : 390 + (s.mode==='bite' ? 8+Math.sin(t*30)*4 : 0)); if(!startled) ctx.lineTo(110,440); ctx.moveTo(298,405); ctx.lineTo(255,390); ctx.lineTo(255,440); ctx.stroke(); }
   if(startled){ for(i = 0; i < 8; i++) fishOval(110 + Math.cos(i*.8)*s.t*34, 440 - Math.abs(Math.sin(i*.8))*Math.sin(Math.min(3.14,s.t*3))*40, 3, 3, '#e8f6ff'); fishOval(110 + s.t*30, 456, 12, 4, 'rgba(20,50,80,'+(1-s.t/1.4)+')'); TX('!', 62, 340, 28, '#d8402a', 'center'); }
   if(s.fx > 0) TX('🐟', 110, 440 - Math.sin((1.4-s.fx)*2.2)*90, 34, '#fff', 'center');
   for(i = 0; i < 45; i++) fishOval((i*83 + Math.sin(t+i)*14) % W, (i*137 + t*(18 + i%4*7)) % H, 1.6, 1.6, 'rgba(255,255,255,.8)');
   if(s.sayT > 0 && !walk){ fishBox('#fff8ea', 170, 300, 180, 24); TX(s.say, 260, 316, 12, '#3a2414', 'center'); }
   if(f.holes >= 2){ fishBox('rgba(10,20,40,.7)', 20, 90, 320, 24); TX('Ты: ' + f.me + '   Шеф: ' + f.ch, 180, 107, 14, '#fff', 'center'); }
-  if(s.mode === 'bite'){ fishBox('#3a2a1a', 30, 175, 300, 26); fishBox('#58b860', 144, 175, 72, 26); fishBox('#fff', 28+300*s.x, 169, 5, 38); }
+  if(s.mode === 'bite') fishGame(s);
 }
 /* Шеф стоит у дома, игрок подъезжает, Шеф сам подходит и садится */
 var _muF = manUpdate;
@@ -17011,6 +16999,51 @@ povCockpit = function(d){
   if(bt && p < 1) fishCat(CHEF_CAT, x + (W - 50 - x)*p, y + (H - 100 - y)*p, k + (1.7 - k)*p, {}, true);
   else if(p >= 1) fishCat(CHEF_CAT, W - 48, H - 92, 1.7, {sit:true});
 };
+
+/* ---- мини-игра: имя, звёзды, ширина зоны, скорость, дрейф зоны, цвет, шанс ---- */
+var FISH_KINDS = [['Плотва',1,.21,.95,0,'#b8c8d8',35],['Окунь',2,.19,1.1,.04,'#7ab060',27],['Карась',3,.17,1.2,.09,'#e0a850',20],['Щука',4,.145,1.4,.14,'#5a9a80',13],['Золотая рыбка',5,.12,1.6,.19,'#ffd030',5]];
+function fishBite(){
+  var s = FISHV, r = Math.random()*100, i = 0;
+  while(r >= FISH_KINDS[i][6]) r -= FISH_KINDS[i++][6];
+  s.mode = 'bite'; s.k = FISH_KINDS[i]; s.hits = 0; s.left = 9; s.zt = 0; s.flash = 0; s.word = ''; fishZone(s); s.x = 0; s.v = 1;
+  $('evt').style.display = 'none'; tone(880,.12,'square',.05); fishNoise(.3, 900, .2);
+  fishTalk('<b>Клюёт!</b> Нужно 3 попадания, пока не вышло время. Один промах, и рыба уйдёт.', [['🎣 ПОДСЕЧЬ!', fishHit]]);
+  var bt = $('exui').querySelector('[data-f]'); bt.onclick = null; bt.onpointerdown = function(e){ e.preventDefault(); fishHit(); };
+}
+function fishZone(s){ var c; do{ c = .2 + Math.random()*.6; }while(s.c && Math.abs(c - s.c) < .18); s.c = c; s.w = s.k[2]*(1 - .14*s.hits); s.zc = c; }
+function fishTick(s, dt){
+  s.zt += dt; s.left -= dt; s.flash -= dt;
+  s.x += s.v*dt*s.k[3]*(1 + .2*s.hits)*(1 + .25*Math.sin(s.zt*5)*(s.k[1] > 2));
+  if(s.x > 1){ s.x = 1; s.v = -1; } if(s.x < 0){ s.x = 0; s.v = 1; }
+  s.zc = Math.max(s.w/2, Math.min(1 - s.w/2, s.c + Math.sin(s.zt*2.3)*s.k[4]));
+  if(s.left <= 0) fishFail();
+}
+function fishFail(){ var s = FISHV; s.mode = 'fail'; s.t = 0; exPanel(''); tone(140,.3,'sine',.07); fishNoise(.5, 900, .25); }
+function fishHit(){
+  var s = FISHV; if(!s || s.mode !== 'bite') return;
+  var off = Math.abs(s.x - s.zc); if(off > s.w/2) return fishFail();
+  s.word = off < s.w*.17 ? 'ИДЕАЛЬНО!' : 'ЕСТЬ!'; s.flash = .5;
+  tone(520 + s.hits*160 + (off < s.w*.17 ? 200 : 0), .15, 'triangle', .07); fishNoise(.15, 2200, .15);
+  if(++s.hits < 3) return fishZone(s);
+  var f = fishS(); f.me++; game.clock = Math.min(game.clock + 15, 1499); s.fx = 1.4; topBar(); save();
+  showEvent('🐟 Поймана рыба: ' + s.k[0] + '!'); fishNoise(.6, 1500, .25); fishIdle('Есть! ' + s.k[0] + '! Твой улов: ' + f.me + ', у Шефа: ' + f.ch);
+}
+function fishGame(s){
+  var i, t = game.time, X = 40, BW = 280, Y = 192;
+  ctx.fillStyle = 'rgba(30,18,10,.95)'; rr(18, 124, 324, 160, 14); ctx.fill(); ctx.strokeStyle = '#d8a85a'; ctx.lineWidth = 3; ctx.stroke();
+  TX(s.k[0], X, 149, 17, s.k[5], 'left'); TX('★★★★★'.slice(0, s.k[1]) + '☆☆☆☆☆'.slice(0, 5 - s.k[1]), X + BW, 149, 14, '#ffd060', 'right');
+  var g = ctx.createLinearGradient(0, Y-28, 0, Y+28); g.addColorStop(0,'#5ab0d8'); g.addColorStop(1,'#123a60'); ctx.fillStyle = g; rr(X, Y-28, BW, 56, 10); ctx.fill();
+  for(i = 0; i < 9; i++) fishOval(X + 12 + i*32, Y + 24 - (t*(14 + i%3*9) + i*17) % 48, 2, 2, 'rgba(255,255,255,.45)');
+  var zx = X + (s.zc - s.w/2)*BW, zw = s.w*BW;
+  ctx.fillStyle = 'rgba(90,230,110,' + (.55 + .15*Math.sin(t*8)) + ')'; ctx.fillRect(zx, Y-28, zw, 56);
+  fishBox('#ffe060', zx + zw*.33, Y-28, zw*.34, 56);
+  var fx = X + s.x*BW; ctx.save(); ctx.translate(fx, Y+4); ctx.scale(s.v, 1);
+  fishPoly(s.k[5], [-12,0, -28,-11, -23,0, -28,11]); fishOval(0, 0, 17, 10, s.k[5]); fishOval(9, -3, 3, 3, '#fff'); fishOval(10, -3, 1.6, 1.6, '#111'); ctx.restore();
+  fishBox('#fff', fx - 1.5, Y - 34, 3, 30); fishOval(fx, Y - 35, 6, 6, '#e8403a');
+  for(i = 0; i < 3; i++){ fishOval(150 + i*30, 240, 10, 10, i < s.hits ? '#6ce070' : '#5a4430'); if(i < s.hits) TX('✓', 150 + i*30, 245, 13, '#103018', 'center'); }
+  var k = Math.max(0, s.left/9); fishBox('#3a2a1a', X, 262, BW, 10); fishBox(k > .5 ? '#6cc060' : k > .25 ? '#e8b040' : '#e05040', X, 262, BW*k, 10);
+  if(s.flash > 0) TX(s.word, 180, Y - 2 - (.5 - s.flash)*30, 24, '#fff', 'center');
+}
 /* новая одежда */
 OUTFITS.push({n: 'Новогодний свитер', c: '#b8302a', d: '#7a1c18', l: '#e8604c', p: 60}, {n: 'Хэллоуинский плащ', c: '#3a2a52', d: '#221636', l: '#e8801c', p: 70}, {n: 'Бежевый кардиган', c: '#c8a878', d: '#9a7a50', l: '#e0c898', p: 80}, {n: 'Розовое худи', c: '#d86a98', d: '#a8446e', l: '#f090b8', p: 70}, {n: 'Спортивный костюм', c: '#2a7a8a', d: '#1a5662', l: '#4aa0b0', p: 85});
 
