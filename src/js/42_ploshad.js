@@ -5,7 +5,7 @@ function plNick(){ return String(EXT().nick || 'Кот').slice(0, 12); }
 function plNum(v, max){ v = +v; return isFinite(v) ? Math.max(0, Math.min(max, v)) : 0; }
 function plSend(ev){
   if(!PL || !PL.online) return; var m = PL.me;
-  PL.ch.send({type: 'broadcast', event: ev || 'st', payload: {id: PL.id, n: plNick(), look: game.look, of: game.outfit || 0, x: m.x, y: m.y, tx: m.tx, ty: m.ty, s: m.ice ? 1 : 0, vx: Math.round(m.vx || 0), vy: Math.round(m.vy || 0), k: m.k || 0, t: Date.now() < m.et ? m.msg : ''}});
+  PL.ch.send({type: 'broadcast', event: ev || 'st', payload: {id: PL.id, n: plNick(), pc: frShareCode(), look: game.look, of: game.outfit || 0, x: m.x, y: m.y, tx: m.tx, ty: m.ty, s: m.ice ? 1 : 0, vx: Math.round(m.vx || 0), vy: Math.round(m.vy || 0), k: m.k || 0, t: Date.now() < m.et ? m.msg : ''}});
 }
 function plGot(msg){
   var p = msg && msg.payload; if(!PL || !p || typeof p.id !== 'string' || p.id.length > 16 || p.id === PL.id) return;
@@ -15,7 +15,7 @@ function plGot(msg){
     o = PL.others[p.id] = {x: plNum(p.x, PL_W), y: plNum(p.y, PL_H), k: 0, msg: '', et: 0};
     setTimeout(plSend, 200);
   }
-  o.n = String(p.n == null ? 'Кот' : p.n).slice(0, 12); o.look = cleanLook(p.look); o.of = plNum(p.of, OUTFITS.length - 1) | 0;
+  o.n = String(p.n == null ? 'Кот' : p.n).slice(0, 12); o.pc = (typeof p.pc === 'string' && FR_CODE_RE.test(p.pc)) ? p.pc : ''; o.look = cleanLook(p.look); o.of = plNum(p.of, OUTFITS.length - 1) | 0;
   o.tx = plNum(p.tx, PL_W); o.ty = plNum(p.ty, PL_H); o.seen = Date.now();
   o.ice = p.s === 1; o.vx = o.ice ? Math.max(-230, Math.min(230, +p.vx || 0)) : 0; o.vy = o.ice ? Math.max(-230, Math.min(230, +p.vy || 0)) : 0;
   o.gx = plNum(p.x, PL_W); o.gy = plNum(p.y, PL_H); if(!o.ice && Math.hypot(o.gx - o.x, o.gy - o.y) > 60){ o.x = o.gx; o.y = o.gy; }
@@ -76,6 +76,9 @@ function plOpen(){
     if(p.moved){ S.joy = null; S.me.tx = S.me.x; S.me.ty = S.me.y; plSend(); return; }
     if(e.type === 'pointercancel') return;
     var v = S.view;
+    var wx = (p.sx - v.x) / v.s, wy = (p.sy - v.y) / v.s, hit = null, hd = 1e9;
+    Object.keys(S.others).forEach(function(k){ var o = S.others[k], dx = Math.abs(o.x - wx), dy = wy - o.y; if(o.pc && dx < 26 && dy > -56 && dy < 16 && dx + Math.abs(dy) < hd){ hd = dx + Math.abs(dy); hit = o; } });
+    if(hit){ frPloshadPop(S.el, hit); return; }
     S.me.tx = Math.max(30, plNum((p.sx - v.x) / v.s, PL_W - 30));
     S.me.ty = Math.max(250, plNum((p.sy - v.y) / v.s, PL_H - 20)); plSend();
   }

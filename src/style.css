@@ -513,3 +513,10 @@ canvas{display:block;width:100%;height:100%}
 #hpl{position:absolute;right:.7em;top:calc(var(--ts,1) * 9.4em + 7.3em);padding:.3em .7em;font:bold .82em Georgia,serif;color:#ffd890;background:#4a3015;border:1px solid #d8b068;border-radius:3px;display:none;z-index:5}
 /* кнопки «Обычный / Крупный / Очень» в настройках: три в ряд, а не по 88% ширины */
 #opts .bt[data-ts]{width:auto;min-width:0;margin-bottom:0;padding:.7em .2em;font-size:1.05em;letter-spacing:0}
+
+/* друзья */
+.kpfm{display:flex;gap:.2em;margin-left:auto}.kpfm .kpbn{padding:.2em .45em;font-size:.8em;background:rgba(255,255,255,.22)}
+.kpct>.kpbn{flex:none;margin-left:.3em}
+.frpop{position:absolute;left:50%;bottom:4.2em;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:.6em;background:rgba(30,20,12,.92);color:#fff;border-radius:1.2em;padding:.5em .8em;font-size:1em;max-width:92%;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.frpop button{border:0;border-radius:1em;background:#34c27a;color:#fff;font:inherit;padding:.35em .8em}
+.frpop span{color:#bdf0d4}.frpop i{font-style:normal;opacity:.7;padding:0 .2em;cursor:pointer}
