@@ -6687,6 +6687,7 @@ function doorGo(job, car, lateBus, skipWarn){
     go.unshift({t: '👕 В торговый центр', f: function(){ leaveTo('cloth'); }}); go.unshift({t: '🛒 В супермаркет', cls: 'p', f: function(){ leaveTo('food'); }});
     var fo = FAMS(), famDay = fo.off === game.day;
     if(fo.inv === game.day && fo.last !== game.day && game.day % 7 === 0) go.unshift({t: '🥧 К маме и папе на пирог', cls: 'p', f: famStart});
+    fishDoor(go);
     go.push({t: 'Остаться дома', f: null});
     homeMenu(famDay ? (fo.last === game.day ? '🥧 <b>Ты уже побывал у родителей.</b> Сегодня работать не нужно: можно съездить в магазин или отдохнуть дома.' : '🥧 <b>Отгул взят!</b> Работать сегодня не нужно. Можно поехать к родителям на пирог.') : '🏖 <b>' + weekdayName(game.day) + ' — выходной!</b> Работать не нужно. Можно съездить в супермаркет или в магазин одежды.', go); return;
   }
@@ -6695,6 +6696,7 @@ function doorGo(job, car, lateBus, skipWarn){
   if(car && game.clock <= BUS_DEP) tr.push({t: '🚌 На автобусе ' + wn + ' (уходит в 08:05)', f: function(){ leaveHome(true); }});
   if(FAMS().inv === game.day && FAMS().last !== game.day) go.unshift({t: '🥧 Отпроситься и поехать к родителям', cls: 'p', f: famCall});
   go = tr.concat(go);
+  fishDoor(go);
   go.push({t: lateBus ? 'Остаться дома' : 'Ещё минутку', f: null});
   homeMenu((job === 'cafe' ? '☕ <b>Сегодня смена в «МУРЛАБ».</b> ' : '') + (car ? (lateBus ? '🚗 Выезжать нужно было до 08:20. Опоздание: −10% заработка.' : '🚗 Выехать нужно до 08:20, сейчас ' + fmtClock(game.clock) + '. Работа начнётся в 08:30.')
     : (lateBus ? '🚌 Автобус в 08:05 уже ушёл. Придётся бежать пешком: усталость и −10% заработка за опоздание.' : '🚌 Автобус уходит в 08:05, сейчас ' + fmtClock(game.clock) + '. Работа начнётся в 08:30.')), go);
@@ -12304,7 +12306,7 @@ function extAct(a, b){
   if(a === 'sdep'){ var v = +b; if(game.money >= v){ extMoney(-v, 'Копилка: пополнение'); x.sav += v; tone(900, .08, 'triangle', .04); } else tone(180, .15, 'sawtooth'); kpR(1); return 1; }
   if(a === 'swd'){ var w = b === 'all' ? x.sav : Math.min(+b, x.sav); if(w > 0){ x.sav -= w; extMoney(w, 'Копилка: снятие'); tone(700, .08, 'triangle', .04); } kpR(1); return 1; }
   if(a === 'snap'){ try{ var c = document.createElement('canvas'); c.width = 144; c.height = 256; c.getContext('2d').drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, 144, 256); x.photos.unshift({d: game.day, i: c.toDataURL('image/jpeg', .6)}); if(x.photos.length > 10) x.photos.length = 10; save(); tone(1200, .05, 'square', .04); setTimeout(function(){ tone(900, .08, 'square', .04); }, 60); }catch(e){} kpR(1); return 1; }
-  if(a === 'crep'){ var cch = kpChat('chef'), cs = CHEF_S[cch.cs], co = cs && cs.o[+b]; if(co){ cch.h.push([1, co.l]); chefTrim(cch); cch.cs = ''; if(co.plan){ chefS().plan = co.plan; } chefRender(); chefSay(co.r, co.cs || '', false, co.ask); } return 1; }
+  if(a === 'crep'){ var cch = kpChat('chef'), cs = CHEF_S[cch.cs], co = cs && cs.o[+b]; if(co){ cch.h.push([1, co.l]); chefTrim(cch); cch.cs = ''; if(co.plan){ if(!fishPlan(co.plan)) chefS().plan = co.plan; } chefRender(); chefSay(co.r, co.cs || '', false, co.ask); } return 1; }
   if(a === 'pdel'){ x.photos.splice(+b, 1); save(); kpR(1); return 1; }
   return 0;
 }
@@ -13175,7 +13177,7 @@ finishDrive = function(){ pvFareUI(null); try{ exPanel(''); }catch(e){} _fd1(); 
    - Заправка: только на АЗС. Туда ведёт пункт «⛽ АЗС» в меню «Куда едем?» (по дороге домой с работы) и кнопка у двери в выходной.
    - Цена литра меняется каждый день (GAS_MIN..GAS_MIN+1.3). Платишь за каждый залитый литр.
    - Бак пуст: машина не едет, остаётся автобус. На АЗС тогда можно купить только канистру (дороже), её выльют в бак дома. */
-var FUEL_L = 40, FUEL_USE = {work: 6, home: 6, food: 4, cloth: 5, gas: 3}, FUEL_COUNTRY = 14;
+var FUEL_L = 40, FUEL_USE = {work: 6, home: 6, food: 4, cloth: 5, gas: 3, chefup: 3, lake: 6, chefdrop: 3}, FUEL_COUNTRY = 14;
 var GAS_MIN = 2.2, CAN_L = 10, CAN_MARK = 1.4, CAN_MAX = 2;
 var GAS = null;
 function gasPrice(day){ day = day == null ? game.day : day; return GAS_MIN + ((day * 37 + 5) % 14) / 10; }
@@ -16803,6 +16805,212 @@ function frPloshadPop(root, o){
 }
 function frBoot(){ frLoad(); if(FR.on) frStart(); }
 setTimeout(frBoot, 3000);
+/* ===== ЗИМНЯЯ РЫБАЛКА С ШЕФОМ (субботы). Состояние: EXT().chef.fish (обычное сохранение и облако) ===== */
+var FISHV = null;
+var CHEF_CAT = {f:'#e8923a',l:'#ffe8c8',d:'#b8621c',o:'#f0a850',p:'striped',tt:null,cl:'#3a6a9a',cd:'#2a4a70',eye:'#4a8a4a',a:'scarf',ac:'#c8403a'};
+var FISH_KINDS = ['окунь','плотва','щука','ёрш','карась'];
+function fishS(){ var c = chefS(); if(!c.fish || typeof c.fish !== 'object') c.fish = {day:0,ans:'',st:'',car:0,holes:0,me:0,ch:0,paid:0,ask:0}; return c.fish; }
+function fishCur(){ var f = fishS(); return f.day === game.day ? f : null; }
+CHEF_S.fishinv = {v:[['Привет! Слушай, погнали сегодня на рыбалку? Давно нормально не отдыхали! 🎣']], o:[
+  chefO('Да, погнали!', ['Отлично! Тогда собирайся, я взял удочки!', function(){ return byCarFish() ? 'Отлично! Тогда я беру удочки, заедь за мной, вместе поедем!' : 'Я тогда возьму удочки. Встретимся на озере!'; }], '', 'fishYes'),
+  chefO('Нет, в следующий раз', 'Ладно, ничего страшного! Тогда в другой раз выберемся.', '', 'fishNo')]};
+function byCarFish(){ return hasCar() && EXT().fuel > 0; }
+function fishPlan(p){
+  if(p !== 'fishYes' && p !== 'fishNo') return false;
+  var f = fishCur(); if(!f || f.ans) return true;
+  f.ans = p === 'fishYes' ? 'y' : 'n'; f.st = p === 'fishYes' ? 'going' : 'done'; save(); return true;
+}
+var _cmF = chefMorning;
+chefMorning = function(){
+  var f = fishS();
+  if(weekdayName(game.day) !== 'Суббота' || f.day === game.day) return _cmF();
+  chefS().fish = {day:game.day,ans:'',st:'invited',car:0,holes:0,me:0,ch:0,paid:0,ask:0};
+  chefS().last = game.day; chefSay(CHEF_S.fishinv.v[0], 'fishinv', true);
+};
+function fishDoor(go){
+  var f = fishCur(); if(!f || f.st === 'done' || f.st === 'back' || game.clock >= 20*60) return;
+  if(f.st === 'invited') go.unshift({t:'🎣 Ответить Шефу про рыбалку', f:function(){ kpChat('chef').cs = 'fishinv'; showEvent('Открой телефон: Шеф ждёт ответа.'); }});
+  else go.unshift({t: f.st === 'lake' ? '🎣 Вернуться на озеро' : (byCarFish() ? '🚗 Забрать Шефа' : '🎣 Поехать на рыбалку'), cls:'p', f:function(){
+    if(f.st === 'lake') return fishEnter();
+    f.car = byCarFish() ? 1 : 0; save(); fishLeave(f.car ? 'chefup' : 'lake'); }});
+}
+function fishLeave(mode){ FISHV = null; exPanel(''); game.useBus = !fishS().car && mode !== 'home'; $('homeui').style.display = 'none'; startDrive(mode, 'home'); }
+
+/* маршруты: ручное управление, топливо и вывески берутся из существующих систем */
+['chefup','lake','chefdrop'].forEach(function(m){ DRV_SEG[m] = DRV_SEG.food.slice(); MAN.len[m] = m === 'lake' ? MAN.len.work : MAN.len.food; });
+var FISH_DEST = {chefup:'ДОМ ШЕФА', lake:'ОЗЕРО', chefdrop:'ДОМ ШЕФА'};
+for(var fk in FISH_DEST) MAN_NAME[fk] = FISH_DEST[fk];
+var _pdF = povDest; povDest = function(d){ return FISH_DEST[d.mode] ? [FISH_DEST[d.mode],'#d8e4f0','#3a6a9a',1] : _pdF(d); };
+var _psF = povStop; povStop = function(d){ return FISH_DEST[d.mode] || _psF(d); };
+var _fdF = finishDrive;
+finishDrive = function(){
+  var m = DRV.mode; if(!FISH_DEST[m]) return _fdF();
+  DRV = null; DRVHOLD = false; game.clock = Math.min(game.clock + 20, 1499);
+  if(m === 'chefup') fishScene('pickup'); else if(m === 'lake') fishEnter(); else fishScene('drop');
+};
+var _pcF = povCockpit;
+povCockpit = function(d){
+  _pcF.apply(this, arguments);
+  if(d.mode === 'lake' || d.mode === 'chefdrop'){ ctx.save(); ctx.translate(W-48, H-92); ctx.scale(-1.7,1.7); smCatFig(CHEF_CAT, game.time, 1, false, {sit:true}); ctx.restore(); }
+};
+
+/* ---- сцены: pickup, lake, drop ---- */
+function fishScene(kind){
+  homeInit(); exHideUI(); DRV = null; game.phase = 'fish'; game.pendingHome = true;
+  FISHV = {kind:kind, t:0, x:0, v:1, hits:0, mode:'idle', chefT:7, say:'', sayT:0, fx:0};
+  topBar(); save();
+  if(kind === 'pickup') fishTalk('Шеф уже ждёт у дома.', [['Подъехал! Садись', function(){ FISHV.mode = 'board'; FISHV.t = 0; exPanel(''); }]]);
+  if(kind === 'drop') fishTalk('Шеф: «Отлично провели время! Надо будет повторить!»', [['Домой', function(){ fishS().st = 'done'; save(); fishLeave('home'); }]]);
+}
+function fishTalk(text, btns){
+  exPanel('<div class="tx">' + text + '</div>' + btns.map(function(b,i){ return '<button class="bt p" data-f="'+i+'" style="display:block;width:100%;margin:.3em 0">'+b[0]+'</button>'; }).join(''));
+  [].forEach.call($('exui').querySelectorAll('[data-f]'), function(e){ e.onclick = function(){ au(); sClick(); btns[+e.getAttribute('data-f')][1](); }; });
+}
+function fishEnter(){
+  var f = fishS(); f.st = 'lake'; fishScene('lake');
+  FISHV.mode = 'walk'; FISHV.t = 0; exPanel('');
+}
+function fishDrill(){
+  var f = fishS();
+  fishTalk(f.holes ? 'Одна лунка готова. Теперь вторая!' : 'Шеф: «Ну что, давай подготовим место. Сделаем две лунки, и можно начинать!»',
+    [['⛏ Сверлить лунку', function(){ FISHV.mode = 'drill'; FISHV.t = 0; exPanel(''); }]]);
+}
+function fishIdle(msg){
+  FISHV.mode = 'idle';
+  fishTalk(msg || 'Шеф: «Вот теперь отлично! Давай посмотрим, кто больше поймает!»', [['🎣 Забросить удочку', function(){ FISHV.mode = 'wait'; FISHV.t = 0; FISHV.hits = 0; fishNoise(.45, 1200, .2); fishTalk('Ждём поклёвку...', [['Поехали домой', fishHome]]); tone(300,.2,'sine',.05); }], ['Поехали домой', fishHome]]);
+}
+function fishBite(){
+  FISHV.mode = 'bite'; FISHV.x = 0; FISHV.v = 1; tone(880,.12,'square',.05);
+  fishTalk('<b>Клюёт!</b> Жми, когда указатель в зелёной зоне. Попаданий: ' + FISHV.hits + ' из 3', [['Подсечь!', fishHit]]);
+}
+function fishHit(){
+  if(!FISHV || FISHV.mode !== 'bite') return;
+  if(FISHV.x < .38 || FISHV.x > .62){ tone(140,.3,'sine',.07); FISHV.mode = 'fail'; FISHV.t = 0; exPanel(''); fishNoise(.5, 900, .25); return; }
+  tone(520 + FISHV.hits*140, .15, 'triangle', .07);
+  if(++FISHV.hits < 3) return fishBite();
+  var f = fishS(), k = FISH_KINDS[Math.floor(Math.random()*FISH_KINDS.length)];
+  f.me++; game.clock = Math.min(game.clock + 15, 1499); FISHV.fx = 1.4; fishNoise(.6, 1500, .25); topBar(); save();
+  showEvent('🐟 Поймана рыба: ' + k + '!'); fishIdle('Есть! Твой улов: ' + f.me + ', у Шефа: ' + f.ch); fishTen();
+}
+function fishTen(){
+  var f = fishS(); if(f.ask || f.me + f.ch < 10 || FISHV.mode !== 'idle') return;
+  f.ask = 1; save();
+  fishTalk('Шеф: «Ну что, уже десять рыб поймали! Неплохо посидели. Поедем домой или ещё половим?»', [['Поехали домой', fishHome], ['Давай ещё половим!', function(){ fishIdle('Шеф: «Сегодня отличный клёв!»'); }]]);
+}
+function fishHome(){
+  var f = fishS(); if(f.paid) return;
+  var all = f.me + f.ch, mine = Math.ceil(all/2);
+  game.food = game.food || {}; game.food.fish = (game.food.fish || 0) + mine; f.paid = 1; f.st = f.car ? 'back' : 'done'; save();
+  FISHV.mode = 'end';
+  fishTalk('Общий улов: ' + all + '. Тебе ' + mine + ' (уже в холодильнике), Шефу ' + (all - mine) + '.' + (f.car ? '' : '<br>Шеф: «Отлично провели время! Надо будет повторить!»'),
+    [[f.car ? '🚗 Отвезти Шефа' : '🚌 На автобус домой', function(){ fishLeave(f.car ? 'chefdrop' : 'home'); }]]);
+}
+function fishUpdate(dt){
+  game.time += dt; if(evtT > 0){ evtT -= dt; if(evtT <= 0) $('evt').style.display = 'none'; }
+  var s = FISHV, f = fishS(); if(!s) return;
+  s.t += dt; s.sayT -= dt; s.fx -= dt;
+  if(s.mode === 'board' && s.t > 3){ s.mode = 'seated'; fishTalk('Шеф сел на пассажирское место.', [['🚗 Ехать к озеру', function(){ fishLeave('lake'); }]]); }
+  if(s.mode === 'drill' && s.t > 1.5){ f.holes++; save(); if(f.holes < 2){ s.mode = 'idle'; fishDrill(); } else fishIdle(); }
+  if(s.mode === 'walk'){ if(s.t % .4 < dt) fishNoise(.12, 1800, .08); if(s.t > 3.2){ s.mode = 'idle'; if(f.holes < 2) fishDrill(); else fishIdle(); } }
+  if(s.mode === 'fail' && s.t > 1.4) fishIdle('Сорвалась! Попробуй ещё раз.');
+  if(s.mode === 'drill' && s.t % .18 < dt) fishNoise(.14, 2600, .16);
+  if(s.kind === 'lake' && Math.random() < dt/5) fishNoise(1.6, 320, .05);
+  if(s.mode === 'wait' && s.t > 2.5) fishBite();
+  if(s.mode === 'bite'){ s.x += s.v*dt*(.75 + s.hits*.2); if(s.x > 1){ s.x = 1; s.v = -1; } if(s.x < 0){ s.x = 0; s.v = 1; } }
+  if(s.kind === 'lake' && f.holes >= 2 && s.mode !== 'end'){
+    s.chefT -= dt;
+    if(s.chefT <= 0){ s.chefT = 8 + Math.random()*8;
+      if(Math.random() < .65){ f.ch++; s.say = 'Есть! Хорошая рыбка!'; save(); if(s.mode === 'idle') fishTen(); }
+      else s.say = ['О, кажется, клюёт!','Ну как у тебя дела?','Сегодня отличный клёв!'][Math.floor(Math.random()*3)];
+      s.sayT = 3; }
+    if(game.clock >= 21*60 && s.mode === 'idle') fishHome();
+  }
+}
+function fishCat(k, x, y, sc, o, walk){ ctx.save(); ctx.translate(x,y); ctx.scale(sc,sc); smCatFig(k, game.time, x, !!walk, o); ctx.restore(); }
+function fishBox(c, x, y, w, h){ ctx.fillStyle = c; ctx.fillRect(x,y,w,h); }
+function fishRender(){
+  var s = FISHV; if(!s) return; var i, f = fishS(), me = heroK(OUTFITS[game.outfit || 0]);
+  var sky = ctx.createLinearGradient(0,0,0,300); sky.addColorStop(0,'#5a86c0'); sky.addColorStop(1,'#f4d8b8'); ctx.fillStyle = sky; ctx.fillRect(0,0,W,H);
+  fishBox('#e8f0fa', 0, 250, W, H-250);
+  for(i=0;i<9;i++){ var x = i*46 - 6, y = 215 + (i%3)*14; fishBox('#6a4a34', x+14, y+42, 8, 16); for(var j=0;j<3;j++){ fishBox('#2f5a4a', x+j*4, y+32-j*16, 36-j*8, 14); fishBox('#fff', x+j*4, y+32-j*16, 36-j*8, 4); } }
+  if(s.kind === 'lake') return fishLake(s, f, me);
+  if(s.kind !== 'lake'){
+    fishBox('#b8845a', 20, 240, 130, 140); fishBox('#fff', 12, 228, 146, 18); fishBox('#ffd880', 40, 270, 34, 34); fishBox('#6a7080', 0, 400, W, 90);
+    fishBox('#c8403a', 190, 385, 140, 50); fishBox('#c8403a', 220, 350, 80, 38); fishBox('#bfe0f0', 228, 358, 64, 28); fishBox('#222', 205, 425, 28, 24); fishBox('#222', 288, 425, 28, 24);
+    var p = s.mode === 'board' ? Math.min(1, s.t/2.5) : (s.mode === 'seated' ? 1 : 0);
+    if(s.kind === 'pickup' && p < 1) fishCat(CHEF_CAT, 100 + 160*p, 420, 1.6, {}, p > 0);
+    else if(s.kind === 'pickup') fishCat(CHEF_CAT, 272, 392, .8, {sit:true});
+    else fishCat(CHEF_CAT, 130, 420, 1.6, {arm:-2.4});
+    return;
+  }
+}
+var _upF = update; update = function(dt){ if(game.phase === 'fish'){ fishUpdate(dt); return; } _upF(dt); };
+var _rnF = render; render = function(){ if(game.phase === 'fish'){ ctx.setTransform(DPR,0,0,DPR,0,0); fishRender(); return; } _rnF(); };
+window.addEventListener('keydown', function(e){ if(game.phase === 'fish' && e.code === 'Space'){ e.preventDefault(); if(!e.repeat) fishHit(); } });
+cv.addEventListener('pointerdown', function(){ if(game.phase === 'fish') fishHit(); });
+/* ===== Рыбалка: звуки, озеро, посадка Шефа прямо на дороге ===== */
+function fishNoise(dur, freq, vol){
+  if(!ac || game.snd.muted || game.snd.sfx <= .01) return;
+  var b = ac.createBuffer(1, Math.ceil(ac.sampleRate*dur), ac.sampleRate), a = b.getChannelData(0), i;
+  for(i = 0; i < a.length; i++) a[i] = (Math.random()*2-1) * Math.sin(Math.PI*i/a.length);
+  var n = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  n.buffer = b; fl.type = 'bandpass'; fl.frequency.value = freq; g.gain.value = vol*3*game.snd.sfx;
+  n.connect(fl); fl.connect(g); g.connect(outBus || ac.destination); n.start();
+}
+function fishOval(x, y, rx, ry, c){ ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); }
+function fishPoly(c, p){ ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(p[0], p[1]); for(var i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i+1]); ctx.fill(); }
+function fishPine(x, y, s){ fishBox('#5a3a28', x-3*s, y-8*s, 6*s, 12*s); for(var j = 0; j < 3; j++){ var w = (24-j*5)*s, b = y-(6+j*15)*s; fishPoly(j%2 ? '#2c5a4c' : '#244e44', [x-w,b, x,b-25*s, x+w,b]); fishPoly('#eef6ff', [x-w*.45,b-14*s, x,b-25*s, x+w*.45,b-14*s, x,b-11*s]); } }
+function fishLake(s, f, me){
+  var i, t = game.time, eve = Math.max(0, Math.min(1, (game.clock/60 - 15)/5));
+  var g = ctx.createLinearGradient(0,0,0,260); g.addColorStop(0, mixCol('#4a7ec0','#2a2a5a',eve)); g.addColorStop(1, mixCol('#ffe2c0','#f08a60',eve)); ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  fishOval(285, 165, 46, 46, 'rgba(255,230,170,.25)'); fishOval(285, 165, 22, 22, '#fff0c0');
+  fishPoly('#8aa4c8', [0,250, 70,165, 140,235, 225,150, 360,245, 360,270, 0,270]);
+  fishPoly('#eef4ff', [45,194, 70,165, 98,193, 72,186]); fishPoly('#eef4ff', [195,180, 225,150, 262,176, 228,170]);
+  fishBox('#dce8f6', 0, 245, W, H-245);
+  for(i = 0; i < 16; i++) fishPine(i*25 - 5, 262 + (i*7)%19, .55 + (i%3)*.12);
+  fishPine(14, 340, 1.25); fishPine(348, 332, 1.4);
+  fishOval(180, 436, 192, 122, '#f8fbff'); g = ctx.createLinearGradient(0,320,0,550); g.addColorStop(0,'#c4e0f2'); g.addColorStop(1,'#80acd0'); fishOval(180, 440, 180, 112, g);
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.beginPath(); [[30,420,80,405,105,375],[240,520,270,490,330,480],[150,540,170,505,160,480]].forEach(function(c){ ctx.moveTo(c[0],c[1]); ctx.lineTo(c[2],c[3]); ctx.lineTo(c[4],c[5]); }); ctx.stroke();
+  var walk = s.mode === 'walk', p = walk ? Math.min(1, s.t/3) : 1;
+  if(f.car){ fishBox('#c8403a', 4, 556, 100, 30); fishBox('#c8403a', 22, 532, 58, 26); fishBox('#bfe0f0', 30, 537, 42, 18); fishOval(24,588,11,11,'#222'); fishOval(84,588,11,11,'#222'); }
+  else{ fishBox('#5a4030', 30, 525, 5, 62); fishBox('#3a6a9a', 10, 505, 46, 24); TX('🚌', 33, 523, 16, '#fff', 'center'); }
+  for(i = 0; i < 14*p; i++){ fishOval(98 - i*3 + (i%2)*9, 560 - i*9, 3, 2, 'rgba(80,100,140,.4)'); fishOval(120 + i*13, 565 - i*9 + (i%2)*6, 3, 2, 'rgba(80,100,140,.4)'); }
+  [[110,f.holes>0],[255,f.holes>1]].forEach(function(h){ if(!h[1]) return; fishOval(h[0],440,28,11,'#fff'); fishOval(h[0],440,19,7,'#1c3a5a'); var r = (t*9 + h[0]) % 15; ctx.strokeStyle = 'rgba(200,230,255,'+(1-r/15)+')'; ctx.beginPath(); ctx.ellipse(h[0],440,r+3,r/3+1,0,0,7); ctx.stroke(); });
+  fishOval(182,382,30,6,'rgba(0,0,0,.18)'); fishBox('#8a5a30', 158, 356, 48, 26); fishBox('#c89050', 155, 348, 54, 10); fishBox('#e8c060', 178, 356, 8, 8);
+  ctx.strokeStyle = '#6a4424'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(214,380); ctx.lineTo(232,318); ctx.moveTo(220,380); ctx.lineTo(244,324); ctx.stroke();
+  fishBox('#7a8a9a', 130, 362, 20, 20); if(f.me + f.ch) TX('🐟', 140, 364, 14, '#fff', 'center');
+  var startled = s.mode === 'fail';
+  fishCat(me, walk ? 75 - 13*p : 62, walk ? 575 - 150*p : 425 - (startled ? Math.sin(Math.min(1,s.t*2)*3.14)*14 : 0), 1.6, walk ? {} : s.mode === 'drill' ? {arm:-1 + Math.sin(s.t*20)*.3} : {sit:!startled, arm: startled ? -2.6 : null}, walk);
+  fishCat(CHEF_CAT, walk ? 115 + 193*p : 308, walk ? 585 - 160*p : 425, 1.6, {sit: !walk && !(s.sayT > 0), arm: s.sayT > 0 && !walk ? -2.3 : null}, walk);
+  if(!walk && f.holes >= 2){ ctx.strokeStyle = '#5a3a20'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(72,405); ctx.lineTo(110, startled ? 370 : 390 + (s.mode==='bite' ? 8+Math.sin(t*30)*4 : 0)); if(!startled) ctx.lineTo(110,440); ctx.moveTo(298,405); ctx.lineTo(255,390); ctx.lineTo(255,440); ctx.stroke(); }
+  if(startled){ for(i = 0; i < 8; i++) fishOval(110 + Math.cos(i*.8)*s.t*34, 440 - Math.abs(Math.sin(i*.8))*Math.sin(Math.min(3.14,s.t*3))*40, 3, 3, '#e8f6ff'); fishOval(110 + s.t*30, 456, 12, 4, 'rgba(20,50,80,'+(1-s.t/1.4)+')'); TX('!', 62, 340, 28, '#d8402a', 'center'); }
+  if(s.fx > 0) TX('🐟', 110, 440 - Math.sin((1.4-s.fx)*2.2)*90, 34, '#fff', 'center');
+  for(i = 0; i < 45; i++) fishOval((i*83 + Math.sin(t+i)*14) % W, (i*137 + t*(18 + i%4*7)) % H, 1.6, 1.6, 'rgba(255,255,255,.8)');
+  if(s.sayT > 0 && !walk){ fishBox('#fff8ea', 170, 300, 180, 24); TX(s.say, 260, 316, 12, '#3a2414', 'center'); }
+  if(f.holes >= 2){ fishBox('rgba(10,20,40,.7)', 20, 90, 320, 24); TX('Ты: ' + f.me + '   Шеф: ' + f.ch, 180, 107, 14, '#fff', 'center'); }
+  if(s.mode === 'bite'){ fishBox('#3a2a1a', 30, 175, 300, 26); fishBox('#58b860', 144, 175, 72, 26); fishBox('#fff', 28+300*s.x, 169, 5, 38); }
+}
+/* Шеф стоит у дома, игрок подъезжает, Шеф сам подходит и садится */
+var _muF = manUpdate;
+manUpdate = function(d, dt){
+  var m = d.man;
+  if(d.mode === 'chefup' && m.phase === 'park'){
+    game.time += dt; d.bt = (d.bt || 0) + dt; m.v = 0;
+    if(d.bt > 3 && !d.asked){ d.asked = true; fishNoise(.15, 300, .5); fishTalk('Шеф сел на пассажирское место.', [['🚗 Ехать к озеру', function(){ DRV = null; DRVHOLD = false; game.clock = Math.min(game.clock + 20, 1499); fishLeave('lake'); }]]); }
+    return;
+  }
+  _muF(d, dt);
+};
+var _pcF2 = povCockpit;
+povCockpit = function(d){
+  if(d.mode !== 'chefup') return _pcF2.apply(this, arguments);
+  var m = d.man, z = Math.max(5, (m ? m.L - m.s : 99) + 7), bt = d.bt || 0, p = Math.min(1, Math.max(0, bt - .4)/2.4);
+  var a = pPt(-6, 0, z), k = 1.3*PV.F/z/60, x = a[0], y = Math.min(a[1], H - 250);
+  if(!bt && z < 90) fishCat(CHEF_CAT, x, y, k, {arm: z < 25 ? -2.4 + Math.sin(game.time*8)*.3 : null});
+  _pcF2.apply(this, arguments);
+  if(bt && p < 1) fishCat(CHEF_CAT, x + (W - 50 - x)*p, y + (H - 100 - y)*p, k + (1.7 - k)*p, {}, true);
+  else if(p >= 1) fishCat(CHEF_CAT, W - 48, H - 92, 1.7, {sit:true});
+};
 /* новая одежда */
 OUTFITS.push({n: 'Новогодний свитер', c: '#b8302a', d: '#7a1c18', l: '#e8604c', p: 60}, {n: 'Хэллоуинский плащ', c: '#3a2a52', d: '#221636', l: '#e8801c', p: 70}, {n: 'Бежевый кардиган', c: '#c8a878', d: '#9a7a50', l: '#e0c898', p: 80}, {n: 'Розовое худи', c: '#d86a98', d: '#a8446e', l: '#f090b8', p: 70}, {n: 'Спортивный костюм', c: '#2a7a8a', d: '#1a5662', l: '#4aa0b0', p: 85});
 

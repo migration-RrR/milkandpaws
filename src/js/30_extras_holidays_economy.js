@@ -84,7 +84,7 @@ function extAct(a, b){
   if(a === 'sdep'){ var v = +b; if(game.money >= v){ extMoney(-v, 'Копилка: пополнение'); x.sav += v; tone(900, .08, 'triangle', .04); } else tone(180, .15, 'sawtooth'); kpR(1); return 1; }
   if(a === 'swd'){ var w = b === 'all' ? x.sav : Math.min(+b, x.sav); if(w > 0){ x.sav -= w; extMoney(w, 'Копилка: снятие'); tone(700, .08, 'triangle', .04); } kpR(1); return 1; }
   if(a === 'snap'){ try{ var c = document.createElement('canvas'); c.width = 144; c.height = 256; c.getContext('2d').drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, 144, 256); x.photos.unshift({d: game.day, i: c.toDataURL('image/jpeg', .6)}); if(x.photos.length > 10) x.photos.length = 10; save(); tone(1200, .05, 'square', .04); setTimeout(function(){ tone(900, .08, 'square', .04); }, 60); }catch(e){} kpR(1); return 1; }
-  if(a === 'crep'){ var cch = kpChat('chef'), cs = CHEF_S[cch.cs], co = cs && cs.o[+b]; if(co){ cch.h.push([1, co.l]); chefTrim(cch); cch.cs = ''; if(co.plan){ chefS().plan = co.plan; } chefRender(); chefSay(co.r, co.cs || '', false, co.ask); } return 1; }
+  if(a === 'crep'){ var cch = kpChat('chef'), cs = CHEF_S[cch.cs], co = cs && cs.o[+b]; if(co){ cch.h.push([1, co.l]); chefTrim(cch); cch.cs = ''; if(co.plan){ if(!fishPlan(co.plan)) chefS().plan = co.plan; } chefRender(); chefSay(co.r, co.cs || '', false, co.ask); } return 1; }
   if(a === 'pdel'){ x.photos.splice(+b, 1); save(); kpR(1); return 1; }
   return 0;
 }

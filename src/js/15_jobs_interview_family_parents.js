@@ -78,6 +78,7 @@ function doorGo(job, car, lateBus, skipWarn){
     go.unshift({t: '👕 В торговый центр', f: function(){ leaveTo('cloth'); }}); go.unshift({t: '🛒 В супермаркет', cls: 'p', f: function(){ leaveTo('food'); }});
     var fo = FAMS(), famDay = fo.off === game.day;
     if(fo.inv === game.day && fo.last !== game.day && game.day % 7 === 0) go.unshift({t: '🥧 К маме и папе на пирог', cls: 'p', f: famStart});
+    fishDoor(go);
     go.push({t: 'Остаться дома', f: null});
     homeMenu(famDay ? (fo.last === game.day ? '🥧 <b>Ты уже побывал у родителей.</b> Сегодня работать не нужно: можно съездить в магазин или отдохнуть дома.' : '🥧 <b>Отгул взят!</b> Работать сегодня не нужно. Можно поехать к родителям на пирог.') : '🏖 <b>' + weekdayName(game.day) + ' — выходной!</b> Работать не нужно. Можно съездить в супермаркет или в магазин одежды.', go); return;
   }
@@ -86,6 +87,7 @@ function doorGo(job, car, lateBus, skipWarn){
   if(car && game.clock <= BUS_DEP) tr.push({t: '🚌 На автобусе ' + wn + ' (уходит в 08:05)', f: function(){ leaveHome(true); }});
   if(FAMS().inv === game.day && FAMS().last !== game.day) go.unshift({t: '🥧 Отпроситься и поехать к родителям', cls: 'p', f: famCall});
   go = tr.concat(go);
+  fishDoor(go);
   go.push({t: lateBus ? 'Остаться дома' : 'Ещё минутку', f: null});
   homeMenu((job === 'cafe' ? '☕ <b>Сегодня смена в «МУРЛАБ».</b> ' : '') + (car ? (lateBus ? '🚗 Выезжать нужно было до 08:20. Опоздание: −10% заработка.' : '🚗 Выехать нужно до 08:20, сейчас ' + fmtClock(game.clock) + '. Работа начнётся в 08:30.')
     : (lateBus ? '🚌 Автобус в 08:05 уже ушёл. Придётся бежать пешком: усталость и −10% заработка за опоздание.' : '🚌 Автобус уходит в 08:05, сейчас ' + fmtClock(game.clock) + '. Работа начнётся в 08:30.')), go);

@@ -5,7 +5,7 @@
    - Заправка: только на АЗС. Туда ведёт пункт «⛽ АЗС» в меню «Куда едем?» (по дороге домой с работы) и кнопка у двери в выходной.
    - Цена литра меняется каждый день (GAS_MIN..GAS_MIN+1.3). Платишь за каждый залитый литр.
    - Бак пуст: машина не едет, остаётся автобус. На АЗС тогда можно купить только канистру (дороже), её выльют в бак дома. */
-var FUEL_L = 40, FUEL_USE = {work: 6, home: 6, food: 4, cloth: 5, gas: 3}, FUEL_COUNTRY = 14;
+var FUEL_L = 40, FUEL_USE = {work: 6, home: 6, food: 4, cloth: 5, gas: 3, chefup: 3, lake: 6, chefdrop: 3}, FUEL_COUNTRY = 14;
 var GAS_MIN = 2.2, CAN_L = 10, CAN_MARK = 1.4, CAN_MAX = 2;
 var GAS = null;
 function gasPrice(day){ day = day == null ? game.day : day; return GAS_MIN + ((day * 37 + 5) % 14) / 10; }
